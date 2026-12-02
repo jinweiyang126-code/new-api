@@ -63,12 +63,24 @@ export function useTextChatModels({
     return map
   }, [pricingModels])
 
+  // /api/pricing already hides unpriced models (unless self-use / accept-unset).
+  // Intersect so experience chat only offers models the square would show.
+  const pricedModelNames = useMemo(() => {
+    const names = new Set<string>()
+    for (const item of pricingModels) {
+      names.add(item.model_name)
+    }
+    return names
+  }, [pricingModels])
+
   const models: ModelOption[] = useMemo(() => {
     const source = modelsQuery.data ?? []
-    return source.filter((option) =>
-      isTextChatModel(option.value, endpointByName.get(option.value))
+    return source.filter(
+      (option) =>
+        pricedModelNames.has(option.value) &&
+        isTextChatModel(option.value, endpointByName.get(option.value))
     )
-  }, [endpointByName, modelsQuery.data])
+  }, [endpointByName, modelsQuery.data, pricedModelNames])
 
   const groups: GroupOption[] = useMemo(
     () => groupsQuery.data ?? [],

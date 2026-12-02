@@ -3,7 +3,9 @@ package controller
 import (
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/relay/helper"
 	"github.com/QuantumNous/new-api/service"
+	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 
 	"github.com/gin-gonic/gin"
@@ -33,6 +35,38 @@ func filterPricingByUsableGroups(pricing []model.Pricing, usableGroup map[string
 	return filtered
 }
 
+// filterPricingByBillingConfig hides models that have no configured price/ratio/
+// billing expression, matching /v1/models ListModels behavior. Callers that opt
+// into unset pricing (self-use mode or AcceptUnsetRatioModel) skip this filter.
+func filterPricingByBillingConfig(pricing []model.Pricing, acceptUnset bool) []model.Pricing {
+	if acceptUnset || len(pricing) == 0 {
+		return pricing
+	}
+	filtered := make([]model.Pricing, 0, len(pricing))
+	for _, item := range pricing {
+		if helper.HasModelBillingConfig(item.ModelName) {
+			filtered = append(filtered, item)
+		}
+	}
+	return filtered
+}
+
+func acceptUnsetPricingModels(c *gin.Context) bool {
+	if operation_setting.SelfUseModeEnabled {
+		return true
+	}
+	userId, exists := c.Get("id")
+	if !exists {
+		return false
+	}
+	id, ok := userId.(int)
+	if !ok || id <= 0 {
+		return false
+	}
+	userSettings, _ := model.GetUserSetting(id, false)
+	return userSettings.AcceptUnsetRatioModel
+}
+
 func GetPricing(c *gin.Context) {
 	pricing := model.GetPricing()
 	userId, exists := c.Get("id")
@@ -57,6 +91,7 @@ func GetPricing(c *gin.Context) {
 
 	usableGroup = service.GetUserUsableGroups(group)
 	pricing = filterPricingByUsableGroups(pricing, usableGroup)
+	pricing = filterPricingByBillingConfig(pricing, acceptUnsetPricingModels(c))
 	// check groupRatio contains usableGroup
 	for group := range ratio_setting.GetGroupRatioCopy() {
 		if _, ok := usableGroup[group]; !ok {
