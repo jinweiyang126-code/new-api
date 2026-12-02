@@ -21,6 +21,7 @@ import axios from 'axios'
 import { api } from '@/lib/api'
 
 import { EXPERIENCE_API } from './constants'
+import { isNoiseUpstreamMessage } from './lib/video-constraints'
 import type {
   GeneratedImageItem,
   ImageGenerationRequest,
@@ -29,6 +30,18 @@ import type {
   VideoSubmitRequest,
   VideoTaskResponse,
 } from './types'
+
+function pickMeaningfulMessage(
+  ...candidates: Array<string | undefined | null>
+): string | undefined {
+  for (const candidate of candidates) {
+    if (!candidate) continue
+    const trimmed = candidate.trim()
+    if (!trimmed || isNoiseUpstreamMessage(trimmed)) continue
+    return trimmed
+  }
+  return undefined
+}
 
 export function extractRelayErrorMessage(
   error: unknown,
@@ -40,20 +53,30 @@ export function extractRelayErrorMessage(
           error?: { message?: string; Message?: string }
           message?: string
           Message?: string
+          data?: { errorMessage?: string; message?: string }
         }
       | string
       | undefined
 
-    if (typeof data === 'string' && data.trim()) return data
-    if (data && typeof data === 'object') {
-      const nested = data.error?.message || data.error?.Message
-      if (nested) return nested
-      if (data.message) return data.message
-      if (data.Message) return data.Message
+    if (typeof data === 'string') {
+      return pickMeaningfulMessage(data) ?? fallback
     }
-    if (error.message) return error.message
+    if (data && typeof data === 'object') {
+      const picked = pickMeaningfulMessage(
+        data.error?.message,
+        data.error?.Message,
+        data.data?.errorMessage,
+        data.data?.message,
+        data.message,
+        data.Message
+      )
+      if (picked) return picked
+    }
+    return pickMeaningfulMessage(error.message) ?? fallback
   }
-  if (error instanceof Error && error.message) return error.message
+  if (error instanceof Error) {
+    return pickMeaningfulMessage(error.message) ?? fallback
+  }
   return fallback
 }
 

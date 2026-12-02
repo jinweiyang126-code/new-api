@@ -62,6 +62,12 @@ import {
 } from './constants'
 import { useExperiencePricing } from './hooks/use-experience-pricing'
 import { mapVideoPixelSize } from './lib/estimate-cost'
+import {
+  coerceVideoDuration,
+  getVideoDurationsForModel,
+  isVideoDurationAllowed,
+  sanitizeVideoFailureMessage,
+} from './lib/video-constraints'
 import type { VideoTaskResponse } from './types'
 
 type PreviewState = 'empty' | 'loading' | 'result' | 'failed'
@@ -89,8 +95,6 @@ const RATIO_OPTIONS = [
   { value: '4:3', label: '4:3', box: 'h-4 w-6' },
   { value: '3:4', label: '3:4', box: 'h-6 w-4' },
 ]
-
-const DURATION_OPTIONS = ['4', '5', '6', '8', '10', '12', '15'] as const
 
 function sleep(ms: number, signal?: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -138,7 +142,7 @@ export function ExperienceVideosPage() {
   const [prompt, setPrompt] = useState('')
   const [resolution, setResolution] = useState('720p')
   const [ratio, setRatio] = useState('16:9')
-  const [duration, setDuration] = useState('4')
+  const [duration, setDuration] = useState('5')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [previewState, setPreviewState] = useState<PreviewState>('empty')
   const [progressLabel, setProgressLabel] = useState('')
@@ -177,6 +181,16 @@ export function ExperienceVideosPage() {
       setModel(modelOptions[0].value)
     }
   }, [modelOptions, model])
+
+  const durationOptions = useMemo(
+    () => getVideoDurationsForModel(model),
+    [model]
+  )
+
+  useEffect(() => {
+    if (!model) return
+    setDuration((current) => coerceVideoDuration(model, current))
+  }, [model])
 
   useEffect(() => {
     return () => {
@@ -224,7 +238,10 @@ export function ExperienceVideosPage() {
       if (label === 'completed') return status
       if (label === 'failed') {
         throw new Error(
-          status.error?.message || t('Generation failed')
+          sanitizeVideoFailureMessage(
+            status.error?.message,
+            t('Generation failed')
+          )
         )
       }
 
@@ -246,6 +263,17 @@ export function ExperienceVideosPage() {
     }
     if (isImageToVideo && !referenceFile) {
       toast.error(t('Please upload a first-frame image'))
+      return
+    }
+    if (!isVideoDurationAllowed(model, duration)) {
+      const allowed = getVideoDurationsForModel(model).join(', ')
+      toast.error(
+        t(
+          'This model does not support {{seconds}}s clips. Allowed: {{allowed}}s',
+          { seconds: duration, allowed }
+        )
+      )
+      setDuration(coerceVideoDuration(model, duration))
       return
     }
 
@@ -304,8 +332,8 @@ export function ExperienceVideosPage() {
       setPreviewState('result')
     } catch (error) {
       if (controller.signal.aborted) return
-      const message = extractRelayErrorMessage(
-        error,
+      const message = sanitizeVideoFailureMessage(
+        extractRelayErrorMessage(error, t('Video generation failed')),
         t('Video generation failed')
       )
       setErrorMessage(message)
@@ -494,7 +522,7 @@ export function ExperienceVideosPage() {
                 <div className='grid gap-2'>
                   <p className='text-sm font-medium'>{t('Clip duration')}</p>
                   <div className='grid grid-cols-4 gap-2'>
-                    {DURATION_OPTIONS.map((item) => (
+                    {durationOptions.map((item) => (
                       <OptionChip
                         key={item}
                         selected={duration === item}

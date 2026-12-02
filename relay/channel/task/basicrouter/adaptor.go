@@ -507,7 +507,8 @@ func (a *TaskAdaptor) ParseTaskResult(respBody []byte) (*relaycommon.TaskInfo, e
 		taskResult.Status = model.TaskStatusFailure
 		taskResult.Progress = taskcommon.ProgressComplete
 		taskResult.Reason = errMsg
-		if taskResult.Reason == "" {
+		// Outer envelope often says "success"/"ok" even when data.status failed.
+		if taskResult.Reason == "" && !isNoisePollMessage(poll.Message) {
 			taskResult.Reason = poll.Message
 		}
 		if taskResult.Reason == "" {
@@ -550,7 +551,19 @@ func extractPollErrorMessage(poll pollEnvelope) string {
 	if msg := readStructuredErrorMessage(poll.Data.ErrorMessage); msg != "" {
 		return msg
 	}
-	return strings.TrimSpace(poll.Message)
+	if msg := strings.TrimSpace(poll.Message); msg != "" && !isNoisePollMessage(msg) {
+		return msg
+	}
+	return ""
+}
+
+func isNoisePollMessage(message string) bool {
+	switch strings.ToLower(strings.TrimSpace(message)) {
+	case "", "success", "ok", "okay", "done", "completed", "succeed", "succeeded":
+		return true
+	default:
+		return false
+	}
 }
 
 func readStructuredErrorMessage(raw json.RawMessage) string {
@@ -708,11 +721,17 @@ func (a *TaskAdaptor) ConvertToOpenAIVideo(originTask *model.Task) ([]byte, erro
 		}
 		if originTask.Status == model.TaskStatusFailure {
 			msg := common.JsonRawMessageToString(poll.Data.ErrorMessage)
-			if msg == "" {
+			if isNoisePollMessage(msg) {
+				msg = ""
+			}
+			if msg == "" && !isNoisePollMessage(poll.Message) {
 				msg = poll.Message
 			}
 			if msg == "" {
 				msg = originTask.FailReason
+			}
+			if isNoisePollMessage(msg) {
+				msg = "generation failed"
 			}
 			code := "basicrouter_video_failed"
 			if originTask.Action == constant.TaskActionImageGenerate {
