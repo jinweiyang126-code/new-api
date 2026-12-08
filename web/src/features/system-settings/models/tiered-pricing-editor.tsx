@@ -93,6 +93,7 @@ import {
   createDefaultVisualConfig,
   evalExprLocally,
   exprUsesExtraVars,
+  exprUsesTaskVars,
   generateExprFromVisualConfig,
   getTierCacheMode,
   normalizeVisualConfig,
@@ -308,6 +309,57 @@ const PRESET_GROUPS: PresetGroup[] = [
             multiplier: '0.8',
           },
         ],
+      },
+      {
+        key: 'deepseek-peak-offpeak',
+        label: 'DeepSeek peak / off-peak',
+        expr:
+          'hour("Asia/Shanghai") >= 9 && hour("Asia/Shanghai") < 21 ? tier("peak", p * 0.56 + c * 1.68) : tier("off_peak", p * 0.28 + c * 0.84)',
+      },
+    ],
+  },
+  {
+    // Task/video expressions return USD (same unit as model_price), not $/1M.
+    group: 'Task / video (USD)',
+    presets: [
+      {
+        key: 'task-per-second',
+        label: 'Per second',
+        expr: 'tier("per_second", seconds * 0.03)',
+      },
+      {
+        key: 'task-seconds-resolution',
+        label: 'Seconds × resolution (Berry)',
+        expr:
+          'tier("berry", seconds * (resolution == "720p" || resolution == "1080p" ? 0.03 : 0.015))',
+      },
+      {
+        key: 'task-seconds-resolution-2k4k',
+        label: 'Seconds × resolution (2k/4k)',
+        expr:
+          'tier("video", seconds * (resolution == "4k" ? 0.18 : (resolution == "2k" ? 0.168 : 0.168)))',
+      },
+      {
+        key: 'task-seconds-resolution-audio',
+        label: 'Seconds × resolution + audio',
+        expr:
+          'tier("video_audio", seconds * (resolution == "1080p" ? (audio == 1 ? 0.05625 : 0.028125) : (audio == 1 ? 0.0375 : 0.01875)))',
+      },
+      {
+        key: 'task-input-output-seconds',
+        label: '(input + output) seconds × rate',
+        expr:
+          'tier("videoedit", (input_seconds + output_seconds) * (resolution == "1080p" ? 0.1125 : 0.075))',
+      },
+      {
+        key: 'task-per-call',
+        label: 'Fixed per call',
+        expr: 'tier("per_call", 0.05)',
+      },
+      {
+        key: 'task-per-image',
+        label: 'Per image count',
+        expr: 'tier("per_image", image_count * 0.02)',
       },
     ],
   },
@@ -887,16 +939,24 @@ function RawExprEditor({ exprString, onChange }: RawExprEditorProps) {
       <Alert>
         <AlertDescription className='space-y-1 text-xs'>
           <div>
-            {t('Variables')}: <code>len</code>, <code>p</code>, <code>c</code>,{' '}
-            <code>cr</code>, <code>cc</code>, <code>cc1h</code>,{' '}
+            {t('Chat variables')}: <code>len</code>, <code>p</code>,{' '}
+            <code>c</code>, <code>cr</code>, <code>cc</code>, <code>cc1h</code>,{' '}
             <code>img</code>, <code>img_o</code>, <code>ai</code>,{' '}
-            <code>ao</code>
+            <code>ao</code> ({PRICE_SUFFIX})
+          </div>
+          <div>
+            {t('Task / video variables (USD)')}: <code>seconds</code>,{' '}
+            <code>duration</code>, <code>input_seconds</code>,{' '}
+            <code>output_seconds</code>, <code>resolution</code>,{' '}
+            <code>image_count</code>, <code>input_image_count</code>,{' '}
+            <code>audio</code>
           </div>
           <div>
             {t('Functions')}: <code>tier(name, value)</code>, <code>max</code>,{' '}
             <code>min</code>, <code>ceil</code>, <code>floor</code>,{' '}
             <code>abs</code>, <code>header(name)</code>,{' '}
-            <code>param(path)</code>, <code>has(source, text)</code>
+            <code>param(path)</code>, <code>has(source, text)</code>,{' '}
+            <code>hour(tz)</code>
           </div>
         </AlertDescription>
       </Alert>
@@ -1362,6 +1422,9 @@ function CostEstimator({ effectiveExpr }: EstimatorProps) {
   const { t } = useTranslation()
   const [promptTokens, setPromptTokens] = useState(0)
   const [completionTokens, setCompletionTokens] = useState(0)
+  const [taskSeconds, setTaskSeconds] = useState(5)
+  const [taskResolution, setTaskResolution] = useState('720p')
+  const [taskImageCount, setTaskImageCount] = useState(1)
   const [extras, setExtras] = useState<ExtraTokenValues>({
     cacheReadTokens: 0,
     cacheCreateTokens: 0,
@@ -1376,23 +1439,78 @@ function CostEstimator({ effectiveExpr }: EstimatorProps) {
     () => exprUsesExtraVars(effectiveExpr),
     [effectiveExpr]
   )
+  const usesTaskVars = useMemo(
+    () => exprUsesTaskVars(effectiveExpr),
+    [effectiveExpr]
+  )
 
   const result = useMemo(
     () =>
-      evalExprLocally(effectiveExpr, promptTokens, completionTokens, extras),
-    [effectiveExpr, promptTokens, completionTokens, extras]
+      evalExprLocally(effectiveExpr, promptTokens, completionTokens, extras, {
+        seconds: taskSeconds,
+        duration: taskSeconds,
+        resolution: taskResolution,
+        imageCount: taskImageCount,
+      }),
+    [
+      effectiveExpr,
+      promptTokens,
+      completionTokens,
+      extras,
+      taskSeconds,
+      taskResolution,
+      taskImageCount,
+    ]
   )
 
   return (
     <div className='bg-muted/30 space-y-3 rounded-md border p-3'>
       <div className='space-y-1'>
-        <h4 className='text-sm font-medium'>{t('Token estimator')}</h4>
+        <h4 className='text-sm font-medium'>
+          {usesTaskVars ? t('Task estimator') : t('Token estimator')}
+        </h4>
         <p className='text-muted-foreground text-xs'>
-          {t(
-            'Enter token counts to preview the estimated cost (excluding group multipliers).'
-          )}
+          {usesTaskVars
+            ? t(
+                'Preview task/video cost in USD (excluding group multipliers). Example: 5s × 720p.'
+              )
+            : t(
+                'Enter token counts to preview the estimated cost (excluding group multipliers).'
+              )}
         </p>
       </div>
+      {usesTaskVars ? (
+        <div className='grid grid-cols-3 gap-3'>
+          <div className='space-y-1'>
+            <Label className='text-xs'>{t('Seconds')}</Label>
+            <DraftNumberInput
+              min={0}
+              value={taskSeconds}
+              onValueChange={setTaskSeconds}
+            />
+          </div>
+          <div className='space-y-1'>
+            <Label className='text-xs'>{t('Resolution')}</Label>
+            <select
+              className='border-input bg-background h-9 w-full rounded-md border px-2 text-xs'
+              value={taskResolution}
+              onChange={(e) => setTaskResolution(e.target.value)}
+            >
+              <option value='480p'>480p</option>
+              <option value='720p'>720p</option>
+              <option value='1080p'>1080p</option>
+            </select>
+          </div>
+          <div className='space-y-1'>
+            <Label className='text-xs'>{t('Image count')}</Label>
+            <DraftNumberInput
+              min={1}
+              value={taskImageCount}
+              onValueChange={setTaskImageCount}
+            />
+          </div>
+        </div>
+      ) : (
       <div className='grid grid-cols-2 gap-3'>
         <div className='space-y-1'>
           <Label className='text-xs'>{t('Input tokens')}</Label>
@@ -1411,7 +1529,8 @@ function CostEstimator({ effectiveExpr }: EstimatorProps) {
           />
         </div>
       </div>
-      {usesExtras && (
+      )}
+      {usesExtras && !usesTaskVars && (
         <div className='grid grid-cols-2 gap-3'>
           {BILLING_EXTRA_VARS.map((variable) => {
             // BILLING_EXTRA_VARS only contains pricing variables; they are
@@ -1455,7 +1574,9 @@ function CostEstimator({ effectiveExpr }: EstimatorProps) {
         ) : (
           <div className='flex items-center gap-2'>
             <span className='font-medium'>
-              {t('Estimated quota cost')}: {result.cost.toLocaleString()}
+              {usesTaskVars
+                ? `${t('Estimated USD')}: $${result.cost.toFixed(4)}`
+                : `${t('Estimated quota cost')}: ${result.cost.toLocaleString()}`}
             </span>
             {result.matchedTier && (
               <Badge variant='outline' className='text-xs'>
@@ -1513,7 +1634,19 @@ Important: len is NOT affected by auto-exclusion. Tier conditions should use len
 
 ### Price Coefficients
 
-Numbers in the expression are $/1M tokens prices. For example, p * 2.5 means input $2.50/1M tokens.
+Chat expressions: numbers are $/1M tokens prices. For example, p * 2.5 means input $2.50/1M tokens.
+
+Task / video expressions (when using seconds / duration / input_seconds / output_seconds / resolution / image_count / input_image_count): numbers are USD, same unit as model_price. Example: seconds * 0.015 means $0.015 per second.
+
+### Task Variables
+
+- seconds / duration — video length in seconds
+- input_seconds / output_seconds — VIDEO_INPUT_OUTPUT models (e.g. videoedit); bill both
+- resolution — string like "480p" / "720p" / "1080p"
+- image_count — output image count / n (default 1)
+- input_image_count — reference / input image count (default 0)
+- audio — 1 when request enables audio, else 0
+- cr — cache-read tokens (chat); when used, subtracted from p automatically
 
 ## Expression Examples
 

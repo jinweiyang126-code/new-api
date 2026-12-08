@@ -268,11 +268,19 @@ export type EvalResult = {
   error: string | null
 }
 
+export type TaskUsageValues = {
+  seconds?: number
+  duration?: number
+  resolution?: string
+  imageCount?: number
+}
+
 export function evalExprLocally(
   exprStr: string,
   promptTokens: number,
   completionTokens: number,
-  extraTokenValues: ExtraTokenValues
+  extraTokenValues: ExtraTokenValues,
+  taskUsage: TaskUsageValues = {}
 ): EvalResult {
   try {
     if (!exprStr || !exprStr.trim()) {
@@ -288,16 +296,31 @@ export function evalExprLocally(
     const cacheCreate1hTokens = extraTokenValues.cacheCreate1hTokens || 0
     const len =
       promptTokens + cacheReadTokens + cacheCreateTokens + cacheCreate1hTokens
+    const seconds = taskUsage.seconds ?? 5
+    const duration = taskUsage.duration ?? seconds
     const env: Record<string, unknown> = {
       p: promptTokens,
       c: completionTokens,
       len,
+      seconds,
+      duration,
+      resolution: taskUsage.resolution ?? '480p',
+      image_count: taskUsage.imageCount ?? 1,
       tier: tierFn,
       max: Math.max,
       min: Math.min,
       abs: Math.abs,
       ceil: Math.ceil,
       floor: Math.floor,
+      hour: () => new Date().getHours(),
+      minute: () => new Date().getMinutes(),
+      weekday: () => new Date().getDay(),
+      month: () => new Date().getMonth() + 1,
+      day: () => new Date().getDate(),
+      header: () => '',
+      param: () => null,
+      has: (source: unknown, substr: string) =>
+        String(source ?? '').includes(String(substr ?? '')),
     }
     for (const field of ESTIMATOR_VARS) {
       env[field.var] = extraTokenValues[field.stateKey] || 0
@@ -318,6 +341,11 @@ export function exprUsesExtraVars(exprStr: string): boolean {
   if (!exprStr) return false
   const varNames = ESTIMATOR_VARS.map((f) => f.var).join('|')
   return new RegExp(`\\b(${varNames})\\b`).test(exprStr)
+}
+
+export function exprUsesTaskVars(exprStr: string): boolean {
+  if (!exprStr) return false
+  return /\b(seconds|duration|resolution|image_count)\b/.test(exprStr)
 }
 
 export const ESTIMATOR_EXTRA_FIELDS = ESTIMATOR_VARS

@@ -4900,6 +4900,7 @@
         "Upstream price sync": "Synchronisation amont des prix",
         "Upstream prices fetched successfully": "Prix amont récupérés avec succès",
         "Upstream ratios fetched successfully": "Ratios en amont récupérés avec succès",
+        "Upstream Task ID": "ID de tâche en amont",
         "Upstream Request ID": "ID de requête en amont",
         "Upstream Response": "Réponse amont",
         "Upstream Response (billing-usage-anthropic-estimated)": "Réponse amont (billing-usage-anthropic-estimated)",

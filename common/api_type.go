@@ -83,6 +83,9 @@ func ChannelType2APIType(channelType int) (int, bool) {
 		apiType = constant.APITypeNewAPI
 	case constant.ChannelTypeBasicRouter:
 		apiType = constant.APITypeBasicRouter
+	case constant.ChannelTypeMioRouter:
+		// Chat/completions are OpenAI-compatible; video uses the task adaptor.
+		apiType = constant.APITypeMioRouter
 	}
 	if apiType == -1 {
 		return constant.APITypeOpenAI, false

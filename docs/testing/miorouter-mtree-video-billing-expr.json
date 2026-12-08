@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "source": "official getPartnerApiPrice videoPricing",
+    "unit": "USD (task mode)",
+    "vars": [
+      "seconds",
+      "resolution",
+      "audio"
+    ]
+  },
+  "billing_mode": {
+    "mtree/Berry0.2_i2v_lora": "tiered_expr",
+    "mtree/Berry0.2_i2v_pro": "tiered_expr",
+    "mtree/Berry0.5_i2v_preview": "tiered_expr",
+    "mtree/Berry0.6_i2v_flash": "tiered_expr",
+    "mtree/Berry0.7_i2v": "tiered_expr",
+    "mtree/Berry0.7_i2v_pro": "tiered_expr",
+    "mtree/Berry0.7_r2v": "tiered_expr",
+    "mtree/Berry0.7_videoedit": "tiered_expr",
+    "mtree/Berry1.0": "tiered_expr",
+    "mtree/Berry1.0_FHD": "tiered_expr",
+    "mtree/Berry1.0_FHD_Turbo": "tiered_expr",
+    "mtree/Berry1.0_HD": "tiered_expr",
+    "mtree/Berry1.0_HD_Turbo": "tiered_expr",
+    "mtree/Berry1.0_SD": "tiered_expr",
+    "mtree/Berry1.0_SD_Turbo": "tiered_expr",
+    "mtree/Berry1.0_Turbo": "tiered_expr",
+    "mtree/Blueberry1.1": "tiered_expr",
+    "mtree/Flashvsr": "tiered_expr",
+    "mtree/W_animate": "tiered_expr"
+  },
+  "billing_expr": {
+    "mtree/Berry0.2_i2v_lora": "tier(\"Berry0.2_i2v_lora\", seconds * (resolution == \"720p\" ? 0.03 : (resolution == \"480p\" ? 0.015 : 0.015)))",
+    "mtree/Berry0.2_i2v_pro": "tier(\"Berry0.2_i2v_pro\", seconds * (resolution == \"720p\" ? 0.03 : (resolution == \"480p\" ? 0.015 : 0.015)))",
+    "mtree/Berry0.5_i2v_preview": "tier(\"Berry0.5_i2v_preview\", seconds * (resolution == \"1080p\" ? 0.1125 : (resolution == \"720p\" ? 0.075 : (resolution == \"480p\" ? 0.0375 : 0.0375))))",
+    "mtree/Berry0.6_i2v_flash": "tier(\"Berry0.6_i2v_flash\", seconds * (resolution == \"1080p\" ? (audio == 1 ? 0.05625 : 0.028125) : (resolution == \"720p\" ? (audio == 1 ? 0.0375 : 0.01875) : 0.01875)))",
+    "mtree/Berry0.7_i2v": "tier(\"Berry0.7_i2v\", seconds * (resolution == \"1080p\" ? 0.1125 : (resolution == \"720p\" ? 0.075 : 0.075)))",
+    "mtree/Berry0.7_i2v_pro": "tier(\"Berry0.7_i2v_pro\", seconds * (resolution == \"1080p\" ? 0.15 : (resolution == \"720p\" ? 0.0975 : 0.0975)))",
+    "mtree/Berry0.7_r2v": "tier(\"Berry0.7_r2v\", seconds * (resolution == \"1080p\" ? 0.1125 : (resolution == \"720p\" ? 0.075 : 0.075)))",
+    "mtree/Berry0.7_videoedit": "tier(\"Berry0.7_videoedit\", (input_seconds + output_seconds) * (resolution == \"1080p\" ? 0.1125 : (resolution == \"720p\" ? 0.075 : 0.075)))",
+    "mtree/Berry1.0": "tier(\"Berry1.0\", seconds * (resolution == \"1080p\" ? 0.1 : (resolution == \"720p\" ? 0.05 : (resolution == \"480p\" ? 0.025 : 0.025))))",
+    "mtree/Berry1.0_FHD": "tier(\"Berry1.0_FHD\", seconds * (resolution == \"4k\" ? 0.125 : (resolution == \"2k\" ? 0.115 : 0.115)))",
+    "mtree/Berry1.0_FHD_Turbo": "tier(\"Berry1.0_FHD_Turbo\", seconds * (resolution == \"4k\" ? 0.18 : (resolution == \"2k\" ? 0.168 : 0.168)))",
+    "mtree/Berry1.0_HD": "tier(\"Berry1.0_HD\", seconds * (resolution == \"4k\" ? 0.075 : (resolution == \"2k\" ? 0.065 : (resolution == \"1080p\" ? 0.06 : 0.06))))",
+    "mtree/Berry1.0_HD_Turbo": "tier(\"Berry1.0_HD_Turbo\", seconds * (resolution == \"4k\" ? 0.102 : (resolution == \"2k\" ? 0.09 : (resolution == \"1080p\" ? 0.084 : 0.084))))",
+    "mtree/Berry1.0_SD": "tier(\"Berry1.0_SD\", seconds * (resolution == \"4k\" ? 0.05 : (resolution == \"2k\" ? 0.0375 : (resolution == \"1080p\" ? 0.035 : (resolution == \"720p\" ? 0.03 : 0.03)))))",
+    "mtree/Berry1.0_SD_Turbo": "tier(\"Berry1.0_SD_Turbo\", seconds * (resolution == \"4k\" ? 0.072 : (resolution == \"2k\" ? 0.06 : (resolution == \"1080p\" ? 0.051 : (resolution == \"720p\" ? 0.045 : 0.045)))))",
+    "mtree/Berry1.0_Turbo": "tier(\"Berry1.0_Turbo\", seconds * (resolution == \"1080p\" ? 0.168 : (resolution == \"720p\" ? 0.084 : (resolution == \"480p\" ? 0.0408 : 0.0408))))",
+    "mtree/Blueberry1.1": "tier(\"Blueberry1.1\", seconds * (resolution == \"1080p\" ? 0.135 : (resolution == \"720p\" ? 0.105 : (resolution == \"480p\" ? 0.0525 : 0.0525))))",
+    "mtree/Flashvsr": "tier(\"Flashvsr\", seconds * (resolution == \"4k\" ? 0.03975 : (resolution == \"2k\" ? 0.024 : (resolution == \"1080p\" ? 0.018 : (resolution == \"720p\" ? 0.012 : 0.012)))))",
+    "mtree/W_animate": "tier(\"W_animate\", seconds * (resolution == \"720p\" ? 0.0825 : (resolution == \"480p\" ? 0.03975 : 0.03975)))"
+  }
+}

@@ -4900,6 +4900,7 @@
         "Upstream price sync": "Đồng bộ giá thượng nguồn",
         "Upstream prices fetched successfully": "Lấy giá upstream thành công",
         "Upstream ratios fetched successfully": "Đã lấy tỷ lệ upstream thành công",
+        "Upstream Task ID": "ID tác vụ thượng nguồn",
         "Upstream Request ID": "ID yêu cầu thượng nguồn",
         "Upstream Response": "Upstream feedback",
         "Upstream Response (billing-usage-anthropic-estimated)": "Phản hồi upstream (billing-usage-anthropic-estimated)",

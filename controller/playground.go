@@ -60,9 +60,10 @@ func PlaygroundImage(c *gin.Context) {
 		writePlaygroundSetupError(c, newAPIError)
 		return
 	}
-	// BasicRouter image generation is async (upstream task + poll); avoid holding
-	// the HTTP request open for minutes (gateway/client cancel → context canceled).
-	if c.GetInt("channel_type") == constant.ChannelTypeBasicRouter {
+	// BasicRouter / MioRouter image generation is async (upstream task + poll);
+	// avoid holding the HTTP request open for minutes (gateway/client cancel).
+	channelType := c.GetInt("channel_type")
+	if channelType == constant.ChannelTypeBasicRouter || channelType == constant.ChannelTypeMioRouter {
 		c.Set("relay_mode", relayconstant.RelayModeVideoSubmit)
 		RelayTask(c)
 		return

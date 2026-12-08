@@ -549,9 +549,8 @@ func doRequest(c *gin.Context, req *http.Request, info *common.RelayInfo) (*http
 		))
 	}
 
-	if upID := resp.Header.Get(common2.RequestIdKey); upID != "" {
-		c.Set(common2.UpstreamRequestIdKey, upID)
-	}
+	// Prefer X-Oneapi-Request-Id, then common X-Request-Id / Request-Id headers.
+	service.CaptureUpstreamRequestIDFromHeaders(c, resp.Header)
 
 	_ = req.Body.Close()
 	_ = c.Request.Body.Close()
@@ -584,6 +583,9 @@ func DoTaskApiRequest(a TaskAdaptor, c *gin.Context, info *common.RelayInfo, req
 	resp, err := doRequest(c, req, info)
 	if err != nil {
 		return nil, fmt.Errorf("do request failed: %w", err)
+	}
+	if resp != nil {
+		service.CaptureUpstreamRequestIDFromHeaders(c, resp.Header)
 	}
 	return resp, nil
 }

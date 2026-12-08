@@ -1,0 +1,2713 @@
+{
+  "mtree/deepseek_v4.1_flash": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7223,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 6646,
+        "modelName": "mtree/deepseek_v4.1_flash",
+        "modelType": "LLM",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [
+            {
+              "tieredFrom": 0,
+              "tieredTo": null,
+              "pricing": {
+                "completion_tokens": "0.9",
+                "prompt_tokens": "0.225",
+                "prompt_tokens_details.cached_tokens": "0.0045"
+              }
+            }
+          ],
+          "videoPricing": [],
+          "imagePricing": [],
+          "pricingMode": "LEGACY",
+          "timePricing": {
+            "timezone": "UTC",
+            "windows": [
+              {
+                "daysOfWeek": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "start": "14:00",
+                "end": "24:00",
+                "mode": "PRICES",
+                "multiplier": null,
+                "prices": {
+                  "tieredPricing": [
+                    {
+                      "tieredFrom": 0,
+                      "tieredTo": null,
+                      "pricing": {
+                        "completion_tokens": "0.45",
+                        "prompt_tokens": "0.1125",
+                        "prompt_tokens_details.cached_tokens": "0.00225"
+                      }
+                    }
+                  ],
+                  "imagePricing": [],
+                  "videoPricing": []
+                }
+              }
+            ]
+          },
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "deepseek_v4.1_flash",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_text\"]",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ]
+      }
+    }
+  },
+  "mtree/deepseek_v4_flash_0731": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7229,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 93,
+        "modelName": "mtree/deepseek_v4_flash_0731",
+        "modelType": "LLM",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [
+            {
+              "tieredFrom": 0,
+              "tieredTo": null,
+              "pricing": {
+                "completion_tokens": "0.99",
+                "prompt_tokens": "0.33",
+                "prompt_tokens_details.cached_tokens": "0.033"
+              }
+            }
+          ],
+          "videoPricing": [],
+          "imagePricing": [],
+          "pricingMode": "LEGACY",
+          "timePricing": {
+            "timezone": "UTC",
+            "windows": [
+              {
+                "daysOfWeek": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "start": "14:00",
+                "end": "24:00",
+                "mode": "PRICES",
+                "multiplier": null,
+                "prices": {
+                  "tieredPricing": [
+                    {
+                      "tieredFrom": 0,
+                      "tieredTo": null,
+                      "pricing": {
+                        "completion_tokens": "0.495",
+                        "prompt_tokens": "0.165",
+                        "prompt_tokens_details.cached_tokens": "0.0165"
+                      }
+                    }
+                  ],
+                  "imagePricing": [],
+                  "videoPricing": []
+                }
+              }
+            ]
+          },
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "deepseek_v4_flash_0731",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_text\"]",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ]
+      }
+    }
+  },
+  "mtree/Papaya1.0": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 29,
+        "gmtCreate": "2026-10-14T07:40:11Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "type": "partner_model",
+        "parentId": null,
+        "modelName": "mtree/Papaya1.0",
+        "modelType": "LLM",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [
+            {
+              "tieredFrom": 0,
+              "tieredTo": null,
+              "pricing": {
+                "completion_tokens": "0.45",
+                "prompt_tokens": "0.15"
+              }
+            }
+          ],
+          "videoPricing": [],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Papaya1.0",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_text\"]",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa_plus_character": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7239,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 92,
+        "modelName": "mtree/Quenepa_plus_character",
+        "modelType": "LLM",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [
+            {
+              "tieredFrom": 0,
+              "tieredTo": null,
+              "pricing": {
+                "completion_tokens": "1.05",
+                "prompt_tokens": "0.375",
+                "prompt_tokens_details.cached_tokens": "0.075"
+              }
+            }
+          ],
+          "videoPricing": [],
+          "imagePricing": [],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa_plus_character",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_text\"]",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa3.8_flash": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7228,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 95,
+        "modelName": "mtree/Quenepa3.8_flash",
+        "modelType": "LLM",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [
+            {
+              "tieredFrom": 0,
+              "tieredTo": null,
+              "pricing": {
+                "prompt_tokens_details.cache_write_tokens": "0.15",
+                "completion_tokens": "0.3525",
+                "prompt_tokens": "0.1125",
+                "prompt_tokens_details.explicit_cached_tokens": "0.012",
+                "prompt_tokens_details.cached_tokens": "0.012"
+              }
+            }
+          ],
+          "videoPricing": [],
+          "imagePricing": [],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa3.8_flash",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_text\"]",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa3.8_max": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 94,
+        "gmtCreate": "2026-10-21T14:01:58Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "type": "partner_model",
+        "parentId": null,
+        "modelName": "mtree/Quenepa3.8_max",
+        "modelType": "LLM",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [
+            {
+              "tieredFrom": 0,
+              "tieredTo": null,
+              "pricing": {
+                "prompt_tokens_details.cache_write_tokens": "2.5",
+                "completion_tokens": "6",
+                "prompt_tokens": "2",
+                "prompt_tokens_details.explicit_cached_tokens": "0.17",
+                "prompt_tokens_details.cached_tokens": "0.25"
+              }
+            }
+          ],
+          "videoPricing": [],
+          "imagePricing": [],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa3.8_max",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_text\"]",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.2_pro_prompt": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 38,
+        "gmtCreate": "2026-10-14T15:39:22Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "type": "partner_model",
+        "parentId": null,
+        "modelName": "mtree/Berry0.2_pro_prompt",
+        "modelType": "LLM",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [
+            {
+              "tieredFrom": 0,
+              "tieredTo": null,
+              "pricing": {
+                "request_count": "0.001"
+              }
+            }
+          ],
+          "videoPricing": [],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.2_pro_prompt",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_text\", \"prompt_generation\", \"image_to_text\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ]
+      }
+    }
+  },
+  "mtree/Zimage1.0_pro_prompt": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 37,
+        "gmtCreate": "2026-10-14T15:39:20Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "type": "partner_model",
+        "parentId": null,
+        "modelName": "mtree/Zimage1.0_pro_prompt",
+        "modelType": "LLM",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [
+            {
+              "tieredFrom": 0,
+              "tieredTo": null,
+              "pricing": {
+                "request_count": "0.001"
+              }
+            }
+          ],
+          "videoPricing": [],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Zimage1.0_pro_prompt",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_text\", \"prompt_generation\"]",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "text"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.7_image": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7233,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 87,
+        "modelName": "mtree/Berry0.7_image",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "output_image_count": "0.0225"
+              }
+            }
+          ],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.7_image",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_image\", \"image_to_image\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.7_image_pro": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7234,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 88,
+        "modelName": "mtree/Berry0.7_image_pro",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "output_image_count": "0.05625"
+              }
+            }
+          ],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.7_image_pro",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_image\", \"image_to_image\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Faces_swap": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7248,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 35,
+        "modelName": "mtree/Faces_swap",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "output_image_count": "0.00975"
+              }
+            }
+          ],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Faces_swap",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_image\"]",
+        "inputs": [
+          "image"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Head_swap": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7247,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 36,
+        "modelName": "mtree/Head_swap",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "output_image_count": "0.00975"
+              }
+            }
+          ],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Head_swap",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_image\"]",
+        "inputs": [
+          "image"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa_image_2.0": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7238,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 83,
+        "modelName": "mtree/Quenepa_image_2.0",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "output_image_count": "0.02625"
+              }
+            }
+          ],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa_image_2.0",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_image\", \"image_to_image\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa_image_2.0_pro": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7237,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 84,
+        "modelName": "mtree/Quenepa_image_2.0_pro",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "output_image_count": "0.05625"
+              }
+            }
+          ],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa_image_2.0_pro",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_image\", \"image_to_image\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa_image_3.0": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7235,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 85,
+        "modelName": "mtree/Quenepa_image_3.0",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "1k",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "input_image_count": "0.00225",
+                "output_image_count": "0.0225"
+              }
+            },
+            {
+              "resolution": "2k",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "input_image_count": "0.00225",
+                "output_image_count": "0.0225"
+              }
+            }
+          ],
+          "pricingMode": "IMAGE_INPUT_OUTPUT",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa_image_3.0",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_image\", \"image_to_image\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa_image_3.0_pro": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7236,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 86,
+        "modelName": "mtree/Quenepa_image_3.0_pro",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "1k",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "input_image_count": "0.00225",
+                "output_image_count": "0.03"
+              }
+            },
+            {
+              "resolution": "2k",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "input_image_count": "0.00225",
+                "output_image_count": "0.05625"
+              }
+            }
+          ],
+          "pricingMode": "IMAGE_INPUT_OUTPUT",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa_image_3.0_pro",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_image\", \"image_to_image\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa_image_edit_pro": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7249,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 34,
+        "modelName": "mtree/Quenepa_image_edit_pro",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": 1,
+              "inputCountTo": 1,
+              "pricing": {
+                "output_image_count": "0.03"
+              }
+            },
+            {
+              "resolution": "0",
+              "inputCountFrom": 2,
+              "inputCountTo": 2,
+              "pricing": {
+                "output_image_count": "0.03225"
+              }
+            },
+            {
+              "resolution": "0",
+              "inputCountFrom": 3,
+              "inputCountTo": 3,
+              "pricing": {
+                "output_image_count": "0.0345"
+              }
+            }
+          ],
+          "pricingMode": "IMAGE_INPUT_COUNT",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa_image_edit_pro",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_image\"]",
+        "inputs": [
+          "image"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa_image_edit2.1_pro": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7224,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 110,
+        "modelName": "mtree/Quenepa_image_edit2.1_pro",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": 1,
+              "inputCountTo": 1,
+              "pricing": {
+                "output_image_count": "0.0375"
+              }
+            },
+            {
+              "resolution": "0",
+              "inputCountFrom": 2,
+              "inputCountTo": 2,
+              "pricing": {
+                "output_image_count": "0.03975"
+              }
+            },
+            {
+              "resolution": "0",
+              "inputCountFrom": 3,
+              "inputCountTo": 3,
+              "pricing": {
+                "output_image_count": "0.042"
+              }
+            }
+          ],
+          "pricingMode": "IMAGE_INPUT_COUNT",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa_image_edit2.1_pro",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_image\"]",
+        "inputs": [
+          "image"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa-Image-2.1-pro": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7227,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 96,
+        "modelName": "mtree/Quenepa-Image-2.1-pro",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "output_image_count": "0.03"
+              }
+            }
+          ],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa-Image-2.1-pro",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_image\", \"image_to_image\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Quenepa-Image-2.1-turbo": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7226,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 97,
+        "modelName": "mtree/Quenepa-Image-2.1-turbo",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "output_image_count": "0.012"
+              }
+            }
+          ],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Quenepa-Image-2.1-turbo",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_image\", \"image_to_image\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Zimage1.0_pro": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7250,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 33,
+        "modelName": "mtree/Zimage1.0_pro",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "output_image_count": "0.00975"
+              }
+            }
+          ],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Zimage1.0_pro",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_image\"]",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Zimage2.0_pro": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7251,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 32,
+        "modelName": "mtree/Zimage2.0_pro",
+        "modelType": "Image",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [],
+          "imagePricing": [
+            {
+              "resolution": "0",
+              "inputCountFrom": null,
+              "inputCountTo": null,
+              "pricing": {
+                "request_count": "0.015"
+              }
+            }
+          ],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Zimage2.0_pro",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_image\"]",
+        "inputs": [
+          "text"
+        ],
+        "outputs": [
+          "image"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.2_i2v_lora": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7245,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 7,
+        "modelName": "mtree/Berry0.2_i2v_lora",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "480p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.015"
+              }
+            },
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.03"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.2_i2v_lora",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_video\", \"text_to_video\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.2_i2v_pro": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7246,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 5,
+        "modelName": "mtree/Berry0.2_i2v_pro",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "480p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.015"
+              }
+            },
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.03"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.2_i2v_pro",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_video\"]",
+        "inputs": [
+          "image",
+          "text"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.5_i2v_preview": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7230,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 90,
+        "modelName": "mtree/Berry0.5_i2v_preview",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "480p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.0375"
+              }
+            },
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.075"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.1125"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.5_i2v_preview",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_video\"]",
+        "inputs": [
+          "image"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.6_i2v_flash": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7232,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 89,
+        "modelName": "mtree/Berry0.6_i2v_flash",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.01875"
+              }
+            },
+            {
+              "sr": "720p",
+              "audio": true,
+              "pricing": {
+                "total_duration": "0.0375"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.028125"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": true,
+              "pricing": {
+                "total_duration": "0.05625"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.6_i2v_flash",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_video\"]",
+        "inputs": [
+          "image"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.7_i2v": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7241,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 98,
+        "modelName": "mtree/Berry0.7_i2v",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.075"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.1125"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.7_i2v",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_video\", \"video_to_video\"]",
+        "inputs": [
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.7_i2v_pro": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7244,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 6,
+        "modelName": "mtree/Berry0.7_i2v_pro",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.0975"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.15"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.7_i2v_pro",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_video\"]",
+        "inputs": [
+          "image",
+          "text",
+          "audio"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.7_r2v": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7225,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 99,
+        "modelName": "mtree/Berry0.7_r2v",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.075"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.1125"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.7_r2v",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_video\", \"video_to_video\"]",
+        "inputs": [
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry0.7_videoedit": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7231,
+        "gmtCreate": "2026-12-02T08:28:48Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 91,
+        "modelName": "mtree/Berry0.7_videoedit",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "input_video_duration": "0.075",
+                "output_video_duration": "0.075"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "input_video_duration": "0.1125",
+                "output_video_duration": "0.1125"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": "VIDEO_INPUT_OUTPUT",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry0.7_videoedit",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"video_to_video\"]",
+        "inputs": [
+          "video"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry1.0": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7259,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 8,
+        "modelName": "mtree/Berry1.0",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "480p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.025"
+              }
+            },
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.05"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.1"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry1.0",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_video\", \"image_to_video\", \"video_to_video\", \"audio_to_video\"]",
+        "inputs": [
+          "image",
+          "text",
+          "video",
+          "audio"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry1.0_FHD": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7256,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 107,
+        "modelName": "mtree/Berry1.0_FHD",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "2k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.115"
+              }
+            },
+            {
+              "sr": "4k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.125"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry1.0_FHD",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_video\", \"image_to_video\", \"video_to_video\", \"audio_to_video\"]",
+        "inputs": [
+          "image",
+          "text",
+          "video",
+          "audio"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry1.0_FHD_Turbo": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7252,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 109,
+        "modelName": "mtree/Berry1.0_FHD_Turbo",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "2k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.168"
+              }
+            },
+            {
+              "sr": "4k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.18"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry1.0_FHD_Turbo",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_video\", \"image_to_video\", \"video_to_video\"]",
+        "inputs": [
+          "image",
+          "text",
+          "video"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry1.0_HD": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7257,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 106,
+        "modelName": "mtree/Berry1.0_HD",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.06"
+              }
+            },
+            {
+              "sr": "2k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.065"
+              }
+            },
+            {
+              "sr": "4k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.075"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry1.0_HD",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_video\", \"image_to_video\", \"video_to_video\", \"audio_to_video\"]",
+        "inputs": [
+          "image",
+          "text",
+          "video",
+          "audio"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry1.0_HD_Turbo": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7253,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 108,
+        "modelName": "mtree/Berry1.0_HD_Turbo",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.084"
+              }
+            },
+            {
+              "sr": "2k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.09"
+              }
+            },
+            {
+              "sr": "4k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.102"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry1.0_HD_Turbo",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_video\", \"image_to_video\", \"video_to_video\"]",
+        "inputs": [
+          "image",
+          "text",
+          "video"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry1.0_SD": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7258,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 3,
+        "modelName": "mtree/Berry1.0_SD",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.03"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.035"
+              }
+            },
+            {
+              "sr": "2k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.0375"
+              }
+            },
+            {
+              "sr": "4k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.05"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry1.0_SD",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_video\", \"image_to_video\", \"video_to_video\", \"audio_to_video\"]",
+        "inputs": [
+          "image",
+          "text",
+          "video",
+          "audio"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry1.0_SD_Turbo": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7254,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 31,
+        "modelName": "mtree/Berry1.0_SD_Turbo",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.045"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.051"
+              }
+            },
+            {
+              "sr": "2k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.06"
+              }
+            },
+            {
+              "sr": "4k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.072"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry1.0_SD_Turbo",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_video\", \"image_to_video\", \"video_to_video\"]",
+        "inputs": [
+          "image",
+          "text",
+          "video"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Berry1.0_Turbo": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7255,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 9,
+        "modelName": "mtree/Berry1.0_Turbo",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "480p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.0408"
+              }
+            },
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.084"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.168"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Berry1.0_Turbo",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"text_to_video\", \"image_to_video\", \"video_to_video\", \"audio_to_video\"]",
+        "inputs": [
+          "image",
+          "text",
+          "video",
+          "audio"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Blueberry1.1": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7240,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 100,
+        "modelName": "mtree/Blueberry1.1",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "480p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.0525"
+              }
+            },
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.105"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.135"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": "LEGACY",
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Blueberry1.1",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_video\"]",
+        "inputs": [
+          "image"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/Flashvsr": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7242,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 1,
+        "modelName": "mtree/Flashvsr",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.012"
+              }
+            },
+            {
+              "sr": "1080p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.018"
+              }
+            },
+            {
+              "sr": "2k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.024"
+              }
+            },
+            {
+              "sr": "4k",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.03975"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "Flashvsr",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"video_to_video\"]",
+        "inputs": [
+          "video"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  },
+  "mtree/W_animate": {
+    "status": 200,
+    "body": {
+      "code": 200,
+      "message": "OK",
+      "data": {
+        "id": 7243,
+        "gmtCreate": "2026-12-02T08:28:49Z",
+        "gmtModified": null,
+        "partnerId": 1,
+        "userId": "usr_7Rs8ygVrR3u0ApYaaYT2iw",
+        "type": "partner_user_model",
+        "parentId": 4,
+        "modelName": "mtree/W_animate",
+        "modelType": "Video",
+        "priceExtend": {
+          "llmInput": null,
+          "llmOutput": null,
+          "vlmInput": null,
+          "vlmOutput": null,
+          "image": null,
+          "imageEa": null,
+          "imageStep": null,
+          "video": null,
+          "audio": null,
+          "tieredPricing": [],
+          "videoPricing": [
+            {
+              "sr": "480p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.03975"
+              }
+            },
+            {
+              "sr": "720p",
+              "audio": false,
+              "pricing": {
+                "total_duration": "0.0825"
+              }
+            }
+          ],
+          "imagePricing": [],
+          "pricingMode": null,
+          "timePricing": null,
+          "customerPriceMode": null,
+          "discountMultiplier": null,
+          "validFromUtc": null,
+          "validUntilUtc": null
+        },
+        "originProvider": "mtree",
+        "modelFullName": "W_animate",
+        "seriesProvider": "mtree",
+        "capabilities": "[\"image_to_video\", \"video_to_video\"]",
+        "inputs": [
+          "image",
+          "video"
+        ],
+        "outputs": [
+          "video"
+        ]
+      }
+    }
+  }
+}

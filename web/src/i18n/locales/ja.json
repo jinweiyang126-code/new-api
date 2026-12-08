@@ -4900,6 +4900,7 @@
         "Upstream price sync": "アップストリーム価格同期",
         "Upstream prices fetched successfully": "上流価格を正常に取得しました",
         "Upstream ratios fetched successfully": "アップストリーム比率が正常に取得されました",
+        "Upstream Task ID": "上流タスクID",
         "Upstream Request ID": "上流リクエストID",
         "Upstream Response": "アップストリームレスポンス",
         "Upstream Response (billing-usage-anthropic-estimated)": "アップストリームレスポンス (billing-usage-anthropic-estimated)",

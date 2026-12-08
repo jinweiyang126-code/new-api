@@ -35,6 +35,22 @@ type DurationRule = {
  */
 const DURATION_RULES: readonly DurationRule[] = [
   {
+    match: 'berry0.2',
+    durations: ['1', '5', '8'],
+    defaultDuration: '5',
+  },
+  // Before generic "berry" — "blueberry" contains "berry" as a substring.
+  {
+    match: 'blueberry',
+    durations: ['3', '5', '8', '10', '12', '15'],
+    defaultDuration: '5',
+  },
+  {
+    match: 'berry',
+    durations: ['5', '8'],
+    defaultDuration: '5',
+  },
+  {
     match: 'kling',
     durations: ['5', '10'],
     defaultDuration: '5',
@@ -70,6 +86,98 @@ const DURATION_RULES: readonly DurationRule[] = [
     defaultDuration: '4',
   },
 ]
+
+export type ExperienceVideoMode = 't2v' | 'i2v-first-frame'
+
+/**
+ * Models that need a first-frame / reference image and are not pure text-to-video.
+ * Matched case-insensitively against the model id.
+ */
+const IMAGE_REQUIRED_MARKERS = [
+  'i2v',
+  'blueberry',
+  'img2video',
+  'image2video',
+  'image-to-video',
+] as const
+
+/**
+ * Models that need a video (or reference video) input — not suited to the
+ * experience center's text-only or first-frame-image UX.
+ */
+const VIDEO_INPUT_REQUIRED_MARKERS = [
+  'videoedit',
+  'r2v',
+  'flashvsr',
+  'w_animate',
+] as const
+
+/**
+ * Non-video SKUs that may still be tagged openai-video in pricing metadata
+ * (image edit / face swap / chat / prompt-gen). Hide from Video experience.
+ */
+const NON_VIDEO_EXPERIENCE_MARKERS = [
+  'faces_swap',
+  'head_swap',
+  '_image',
+  '-image',
+  'image_edit',
+  'image-edit',
+  'pro_prompt',
+  'deepseek',
+  'papaya',
+  'quenepa3.8',
+  'quenepa_plus',
+  'zimage',
+] as const
+
+function includesAnyMarker(lower: string, markers: readonly string[]): boolean {
+  return markers.some((marker) => lower.includes(marker))
+}
+
+/** True when the catalog model expects an image / first-frame input. */
+export function isVideoModelImageRequired(modelName: string): boolean {
+  const lower = (modelName ?? '').trim().toLowerCase()
+  if (!lower) return false
+  return includesAnyMarker(lower, IMAGE_REQUIRED_MARKERS)
+}
+
+/** True when the catalog model expects video / reference-video input. */
+export function isVideoModelVideoInputRequired(modelName: string): boolean {
+  const lower = (modelName ?? '').trim().toLowerCase()
+  if (!lower) return false
+  return includesAnyMarker(lower, VIDEO_INPUT_REQUIRED_MARKERS)
+}
+
+/** True when the model is not a video-generation SKU for the experience UI. */
+export function isNonVideoExperienceModel(modelName: string): boolean {
+  const lower = (modelName ?? '').trim().toLowerCase()
+  if (!lower) return false
+  return includesAnyMarker(lower, NON_VIDEO_EXPERIENCE_MARKERS)
+}
+
+/**
+ * Whether a model should appear in the experience center for the given mode.
+ * - Always hide non-video / video-input-only SKUs
+ * - t2v: also hide image-required SKUs
+ */
+export function isVideoModelAllowedForMode(
+  modelName: string,
+  mode: ExperienceVideoMode
+): boolean {
+  if (!modelName) return false
+  if (isNonVideoExperienceModel(modelName)) return false
+  if (isVideoModelVideoInputRequired(modelName)) return false
+  if (mode === 't2v' && isVideoModelImageRequired(modelName)) return false
+  return true
+}
+
+export function filterVideoModelsForMode<T extends { model_name: string }>(
+  models: T[],
+  mode: ExperienceVideoMode
+): T[] {
+  return models.filter((m) => isVideoModelAllowedForMode(m.model_name, mode))
+}
 
 export function getVideoDurationsForModel(modelName: string): string[] {
   const lower = modelName.trim().toLowerCase()
@@ -109,6 +217,92 @@ export function isVideoDurationAllowed(
   duration: string
 ): boolean {
   return getVideoDurationsForModel(modelName).includes(duration)
+}
+
+/**
+ * Experience clarity options. Values are lowercase ids used by the UI / size map;
+ * MioRouter payloads use uppercase (1080P / 2K / 4K) via the relay adaptor.
+ *
+ * Source: MioRouter partner getPartnerApiPrice videoPricing.sr.
+ */
+export const DEFAULT_VIDEO_RESOLUTIONS = ['480p', '720p', '1080p'] as const
+
+type ResolutionRule = {
+  match: string
+  resolutions: readonly string[]
+  defaultResolution: string
+}
+
+const RESOLUTION_RULES: readonly ResolutionRule[] = [
+  // More specific Berry1.0 SKUs before the generic "berry1.0" rule.
+  {
+    match: 'berry1.0_fhd',
+    resolutions: ['2k', '4k'],
+    defaultResolution: '2k',
+  },
+  {
+    match: 'berry1.0_hd',
+    resolutions: ['1080p', '2k', '4k'],
+    defaultResolution: '1080p',
+  },
+  {
+    match: 'berry1.0_sd',
+    resolutions: ['720p', '1080p', '2k', '4k'],
+    defaultResolution: '720p',
+  },
+  {
+    match: 'berry1.0',
+    resolutions: ['480p', '720p', '1080p'],
+    defaultResolution: '720p',
+  },
+  {
+    match: 'berry0.7_i2v',
+    resolutions: ['720p', '1080p'],
+    defaultResolution: '1080p',
+  },
+  {
+    match: 'berry0.6_i2v',
+    resolutions: ['720p', '1080p'],
+    defaultResolution: '720p',
+  },
+  {
+    match: 'berry0.5_i2v',
+    resolutions: ['480p', '720p', '1080p'],
+    defaultResolution: '720p',
+  },
+]
+
+export function getVideoResolutionsForModel(modelName: string): string[] {
+  const lower = modelName.trim().toLowerCase()
+  if (!lower) return [...DEFAULT_VIDEO_RESOLUTIONS]
+  for (const rule of RESOLUTION_RULES) {
+    if (lower.includes(rule.match)) {
+      return [...rule.resolutions]
+    }
+  }
+  return [...DEFAULT_VIDEO_RESOLUTIONS]
+}
+
+export function getDefaultVideoResolution(modelName: string): string {
+  const lower = modelName.trim().toLowerCase()
+  if (!lower) return '720p'
+  for (const rule of RESOLUTION_RULES) {
+    if (lower.includes(rule.match)) {
+      return rule.defaultResolution
+    }
+  }
+  return '720p'
+}
+
+/** Keep current resolution when still allowed; otherwise snap to the model default. */
+export function coerceVideoResolution(
+  modelName: string,
+  currentResolution: string
+): string {
+  const allowed = getVideoResolutionsForModel(modelName)
+  if (allowed.includes(currentResolution)) return currentResolution
+  const preferred = getDefaultVideoResolution(modelName)
+  return allowed.includes(preferred) ? preferred : (allowed[0] ?? '720p')
 }
 
 /** Envelope chatter that must not be shown as the failure reason. */

@@ -36,6 +36,7 @@ import {
   type AudioClip,
 } from '../dialogs/audio-preview-dialog'
 import { FailReasonDialog } from '../dialogs/fail-reason-dialog'
+import { LogCostDisplay } from '../log-cost-display'
 import { useUsageLogsContext } from '../usage-logs-provider'
 import {
   createDurationColumn,
@@ -83,6 +84,29 @@ function readErrorMessage(value: unknown): string {
   for (const key of ['message', 'errorMessage', 'error_message', 'msg', 'reason']) {
     const nested = obj[key]
     if (typeof nested === 'string' && nested.trim()) return nested.trim()
+  }
+  return ''
+}
+
+/** Prefer API field; fall back to data.output.task_id when distinct from public task_id. */
+function getUpstreamTaskId(log: TaskLog): string {
+  const publicId = typeof log.task_id === 'string' ? log.task_id.trim() : ''
+  const fromField =
+    typeof log.upstream_task_id === 'string' ? log.upstream_task_id.trim() : ''
+  if (fromField && fromField !== publicId) return fromField
+
+  const root = parseTaskDataObject(log.data)
+  if (!root) return ''
+
+  const candidates: unknown[] = []
+  const output = parseTaskDataObject(root.output)
+  if (output) candidates.push(output.task_id)
+  candidates.push(root.task_id)
+
+  for (const value of candidates) {
+    if (typeof value !== 'string') continue
+    const id = value.trim()
+    if (id && id !== publicId) return id
   }
   return ''
 }
@@ -238,11 +262,12 @@ export function useTaskLogsColumns(isAdmin: boolean): ColumnDef<TaskLog>[] {
       cell: ({ row }) => {
         const log = row.original
         const taskId = row.getValue('task_id') as string
+        const upstreamTaskId = getUpstreamTaskId(log)
         if (!taskId) {
           return <span className='text-muted-foreground/60 text-xs'>-</span>
         }
         return (
-          <div className='flex max-w-[170px] flex-col gap-0.5'>
+          <div className='flex max-w-[220px] flex-col gap-0.5'>
             <StatusBadge
               label={taskId}
               copyText={taskId}
@@ -250,6 +275,16 @@ export function useTaskLogsColumns(isAdmin: boolean): ColumnDef<TaskLog>[] {
               size='sm'
               className='border-border/60 bg-muted/30 !text-foreground max-w-full truncate rounded-md border px-1.5 py-0.5 font-mono'
             />
+            {upstreamTaskId ? (
+              <StatusBadge
+                label={upstreamTaskId}
+                copyText={upstreamTaskId}
+                variant='neutral'
+                size='sm'
+                className='border-border/40 bg-muted/10 text-muted-foreground max-w-full truncate rounded-md border px-1.5 py-0.5 font-mono text-[11px]'
+                title={`${t('Upstream Task ID')}: ${upstreamTaskId}`}
+              />
+            ) : null}
             <span className='text-muted-foreground/60 truncate text-[11px]'>
               {t(log.platform)} · {t(taskActionMapper.getLabel(log.action))}
             </span>
@@ -282,6 +317,18 @@ export function useTaskLogsColumns(isAdmin: boolean): ColumnDef<TaskLog>[] {
       },
     },
     createProgressColumn<TaskLog>({ headerLabel: t('Progress') }),
+    {
+      accessorKey: 'quota',
+      header: t('Cost'),
+      cell: ({ row }) => {
+        const quota = Number(row.getValue('quota') ?? row.original.quota ?? 0)
+        if (!Number.isFinite(quota) || quota <= 0) {
+          return <span className='text-muted-foreground/60 text-xs'>-</span>
+        }
+        return <LogCostDisplay quota={quota} other={null} />
+      },
+      size: 120,
+    },
     {
       accessorKey: 'fail_reason',
       header: t('Details'),

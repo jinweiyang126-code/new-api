@@ -292,15 +292,19 @@ export interface TaskLog {
   username?: string
   platform: string // suno, kling, runway, etc.
   task_id: string
+  /** Provider-side task id when distinct from task_id */
+  upstream_task_id?: string
   action: string // MUSIC, LYRICS, GENERATE, TEXT_GENERATE, etc.
   channel_id: number
   channel_name?: string
   upstream_source?: string
+  /** Final settled quota for the task (0 while unpaid / refunded). */
+  quota?: number
   submit_time: number // seconds
   finish_time?: number // seconds
   progress?: string
   progress_message_en?: string
-  data?: string // JSON string
+  data?: string | Record<string, unknown> // JSON string or object
   fail_reason?: string
   status: string // NOT_START, SUBMITTED, IN_PROGRESS, SUCCESS, FAILURE, QUEUED, UNKNOWN
   other?: string

@@ -350,6 +350,7 @@ var streamSupportedChannels = map[int]bool{
 	constant.ChannelTypeNewAPI:         true,
 	constant.ChannelTypeTencent:        true,
 	constant.ChannelTypeBasicRouter:    true,
+	constant.ChannelTypeMioRouter:      true,
 }
 
 func GenRelayInfoWs(c *gin.Context, ws *websocket.Conn) *RelayInfo {
@@ -932,6 +933,14 @@ type TaskInfo struct {
 	Progress         string `json:"progress,omitempty"`
 	CompletionTokens int    `json:"completion_tokens,omitempty"` // 用于按倍率计费
 	TotalTokens      int    `json:"total_tokens,omitempty"`      // 用于按倍率计费
+	InputSeconds       float64 `json:"input_seconds,omitempty"`     // videoedit 等：上游实际输入时长（保留小数，对齐 Mio 计量）
+	OutputSeconds      float64 `json:"output_seconds,omitempty"`    // videoedit 等：上游实际输出时长
+	InputImageCount    float64 `json:"input_image_count,omitempty"` // Quenepa 等：上游实际输入图数
+	ImageCount         float64 `json:"image_count,omitempty"`       // 上游实际输出图数
+	Resolution         string  `json:"resolution,omitempty"`        // 上游实际分辨率档（1k/2k/720p…）
+	HasUpstreamUsage   bool    `json:"-"`                           // ParseTaskResult 是否解析到可用 usage
+	HasInputImageCount bool    `json:"-"`                           // usage 明确带了 input_image_count（可为 0）
+	HasImageCount      bool    `json:"-"`                           // usage 明确带了 output_image_count
 }
 
 func FailTaskInfo(reason string) *TaskInfo {

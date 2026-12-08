@@ -12,6 +12,20 @@ type RequestInput struct {
 	Body    []byte
 }
 
+// TaskUsage holds async-task dimensions for simple-env expressions
+// (seconds / input_seconds / output_seconds / resolution / image_count /
+// input_image_count / audio). Chat expressions ignore these.
+type TaskUsage struct {
+	Seconds         float64
+	Duration        float64 // alias of Seconds when Duration is 0
+	InputSeconds    float64 // input media duration (e.g. videoedit)
+	OutputSeconds   float64 // output media duration (e.g. videoedit)
+	Resolution      string  // e.g. "480p", "720p", "1k", "2k", "4k"
+	ImageCount      float64 // output image count (n); default 1
+	InputImageCount float64 // reference / input image count; default 0
+	Audio           float64 // 1 when request enables audio; 0 otherwise
+}
+
 // TokenParams holds all token dimensions passed into an Expr evaluation.
 // Fields beyond P and C are optional — when absent they default to 0,
 // which means cache-unaware expressions keep working unchanged.
@@ -53,6 +67,16 @@ type BillingSnapshot struct {
 	EstimatedTier             string  `json:"estimated_tier"`
 	QuotaPerUnit              float64 `json:"quota_per_unit"`
 	ExprVersion               int     `json:"expr_version"`
+	// TaskMode: expression returns USD (task / video), not $/1M token prices.
+	TaskMode bool `json:"task_mode,omitempty"`
+	// Frozen task usage for settlement / audit.
+	TaskSeconds         float64 `json:"task_seconds,omitempty"`
+	TaskInputSeconds    float64 `json:"task_input_seconds,omitempty"`
+	TaskOutputSeconds   float64 `json:"task_output_seconds,omitempty"`
+	TaskResolution      string  `json:"task_resolution,omitempty"`
+	TaskImageCount      float64 `json:"task_image_count,omitempty"`
+	TaskInputImageCount float64 `json:"task_input_image_count,omitempty"`
+	TaskAudio           float64 `json:"task_audio,omitempty"`
 }
 
 // TieredResult holds everything needed after running tiered settlement.

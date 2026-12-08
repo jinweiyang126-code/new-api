@@ -492,6 +492,12 @@ func RelayTaskFetch(c *gin.Context) {
 	}
 }
 
+func RelayTaskDelete(c *gin.Context) {
+	if taskErr := relay.RelayTaskDelete(c); taskErr != nil {
+		respondTaskError(c, taskErr)
+	}
+}
+
 func RelayTask(c *gin.Context) {
 	relayInfo, err := relaycommon.GenRelayInfo(c, types.RelayFormatTask, nil, nil)
 	if err != nil {
@@ -593,7 +599,7 @@ func RelayTask(c *gin.Context) {
 		task.PrivateData.SubscriptionId = relayInfo.SubscriptionId
 		task.PrivateData.TokenId = relayInfo.TokenId
 		task.PrivateData.NodeName = common.NodeName
-		task.PrivateData.BillingContext = &model.TaskBillingContext{
+		bc := &model.TaskBillingContext{
 			ModelPrice:      relayInfo.PriceData.ModelPrice,
 			GroupRatio:      relayInfo.PriceData.GroupRatioInfo.GroupRatio,
 			ModelRatio:      relayInfo.PriceData.ModelRatio,
@@ -601,6 +607,21 @@ func RelayTask(c *gin.Context) {
 			OriginModelName: relayInfo.OriginModelName,
 			PerCallBilling:  common.StringsContains(constant.TaskPricePatches, relayInfo.OriginModelName) || relayInfo.PriceData.UsePrice,
 		}
+		if snap := relayInfo.TieredBillingSnapshot; snap != nil && snap.TaskMode {
+			bc.BillingMode = snap.BillingMode
+			bc.ExprString = snap.ExprString
+			bc.ExprHash = snap.ExprHash
+			bc.TaskSeconds = snap.TaskSeconds
+			bc.TaskInputSeconds = snap.TaskInputSeconds
+			bc.TaskOutputSeconds = snap.TaskOutputSeconds
+			bc.TaskResolution = snap.TaskResolution
+			bc.TaskImageCount = snap.TaskImageCount
+			bc.TaskInputImageCount = snap.TaskInputImageCount
+			bc.TaskAudio = snap.TaskAudio
+			bc.TaskExprMode = true
+			bc.PerCallBilling = true
+		}
+		task.PrivateData.BillingContext = bc
 		task.Quota = result.Quota
 		task.Data = result.TaskData
 		task.Action = relayInfo.Action

@@ -120,7 +120,8 @@ func SetRelayRouter(router *gin.Engine) {
 			controller.Relay(c, types.RelayFormatOpenAIImage)
 		})
 		httpRouter.POST("/images/generations", func(c *gin.Context) {
-			if c.GetInt("channel_type") == constant.ChannelTypeBasicRouter {
+			channelType := c.GetInt("channel_type")
+			if channelType == constant.ChannelTypeBasicRouter || channelType == constant.ChannelTypeMioRouter {
 				c.Set("relay_mode", relayconstant.RelayModeVideoSubmit)
 				controller.RelayTask(c)
 				return

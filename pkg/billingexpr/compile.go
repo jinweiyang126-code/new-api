@@ -39,30 +39,58 @@ var (
 
 // compileEnvPrototypeV1 is the v1 type-checking prototype used at compile time.
 var compileEnvPrototypeV1 = map[string]interface{}{
-	"p":       float64(0),
-	"c":       float64(0),
-	"len":     float64(0),
-	"cr":      float64(0),
-	"cc":      float64(0),
-	"cc1h":    float64(0),
-	"img":     float64(0),
-	"img_o":   float64(0),
-	"ai":      float64(0),
-	"ao":      float64(0),
-	"tier":    func(string, float64) float64 { return 0 },
-	"header":  func(string) string { return "" },
-	"param":   func(string) interface{} { return nil },
-	"has":     func(interface{}, string) bool { return false },
-	"hour":    func(string) int { return 0 },
-	"minute":  func(string) int { return 0 },
-	"weekday": func(string) int { return 0 },
-	"month":   func(string) int { return 0 },
-	"day":     func(string) int { return 0 },
-	"max":     math.Max,
-	"min":     math.Min,
-	"abs":     math.Abs,
-	"ceil":    math.Ceil,
-	"floor":   math.Floor,
+	"p":           float64(0),
+	"c":           float64(0),
+	"len":         float64(0),
+	"cr":          float64(0),
+	"cc":          float64(0),
+	"cc1h":        float64(0),
+	"img":         float64(0),
+	"img_o":       float64(0),
+	"ai":          float64(0),
+	"ao":          float64(0),
+	"seconds":           float64(0),
+	"duration":          float64(0),
+	"input_seconds":     float64(0),
+	"output_seconds":    float64(0),
+	"resolution":        "",
+	"image_count":       float64(0),
+	"input_image_count": float64(0),
+	"audio":             float64(0),
+	"tier":        func(string, float64) float64 { return 0 },
+	"header":      func(string) string { return "" },
+	"param":       func(string) interface{} { return nil },
+	"has":         func(interface{}, string) bool { return false },
+	"hour":        func(string) int { return 0 },
+	"minute":      func(string) int { return 0 },
+	"weekday":     func(string) int { return 0 },
+	"month":       func(string) int { return 0 },
+	"day":         func(string) int { return 0 },
+	"max":         math.Max,
+	"min":         math.Min,
+	"abs":         math.Abs,
+	"ceil":        math.Ceil,
+	"floor":       math.Floor,
+}
+
+// TaskUsageVarNames are identifiers that mark a task/USD expression.
+var TaskUsageVarNames = []string{
+	"seconds", "duration", "input_seconds", "output_seconds",
+	"resolution", "image_count", "input_image_count", "audio",
+}
+
+// UsesTaskUsageVars reports whether the expression references task billing env vars.
+func UsesTaskUsageVars(exprStr string) bool {
+	vars := UsedVars(exprStr)
+	if len(vars) == 0 {
+		return false
+	}
+	for _, name := range TaskUsageVarNames {
+		if vars[name] {
+			return true
+		}
+	}
+	return false
 }
 
 func getCompileEnv(version int) map[string]interface{} {

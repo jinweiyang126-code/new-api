@@ -82,3 +82,9 @@ type TaskAdaptor interface {
 type OpenAIVideoConverter interface {
 	ConvertToOpenAIVideo(originTask *model.Task) ([]byte, error)
 }
+
+// TaskDeleter is an optional TaskAdaptor capability for upstream task cancellation.
+// Platforms that expose DELETE (e.g. MioRouter generation) should implement it.
+type TaskDeleter interface {
+	DeleteTask(baseUrl, key string, body map[string]any, proxy string) (*http.Response, error)
+}

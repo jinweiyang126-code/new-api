@@ -39,6 +39,12 @@ func GetEndpointTypesByChannelType(channelType int, modelName string) []constant
 			return []constant.EndpointType{constant.EndpointTypeOpenAIVideo}
 		}
 		endpointTypes = []constant.EndpointType{constant.EndpointTypeOpenAI}
+	case constant.ChannelTypeMioRouter:
+		// Vendor generation models + OpenAI chat on the same channel type.
+		endpointTypes = []constant.EndpointType{
+			constant.EndpointTypeOpenAIVideo,
+			constant.EndpointTypeOpenAI,
+		}
 	case constant.ChannelTypeSub2API, constant.ChannelTypeNewAPI:
 		endpointTypes = []constant.EndpointType{
 			constant.EndpointTypeOpenAI,

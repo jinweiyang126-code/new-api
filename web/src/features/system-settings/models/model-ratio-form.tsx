@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Code2, Eye, RotateCcw, Save } from 'lucide-react'
+import { Code2, Eye, FileJson, RotateCcw, Save } from 'lucide-react'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -25,6 +25,14 @@ import { toast } from 'sonner'
 
 import { JsonCodeEditor } from '@/components/json-code-editor'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import {
   Form,
   FormControl,
@@ -35,6 +43,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import { getEnabledModels } from '@/features/channels/api'
 
 import {
@@ -42,6 +51,12 @@ import {
   SettingsSwitchContent,
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
+import {
+  mergeMioRouterPricingImport,
+  parseMioRouterPricingImport,
+  stringifyPricingMap,
+  stringifyStringMap,
+} from './miorouter-pricing-import'
 import {
   ModelRatioVisualEditor,
   type ModelRatioVisualEditorHandle,
@@ -176,6 +191,9 @@ export const ModelRatioForm = memo(function ModelRatioForm({
   const { t } = useTranslation()
   const isUnsetVariant = variant === 'unset'
   const [editMode, setEditMode] = useState<'visual' | 'json'>('visual')
+  const [importOpen, setImportOpen] = useState(false)
+  const [importDraft, setImportDraft] = useState('')
+  const [importOverwrite, setImportOverwrite] = useState(true)
   const visualEditorRef = useRef<ModelRatioVisualEditorHandle>(null)
 
   const enabledModelsQuery = useQuery({
@@ -219,10 +237,116 @@ export const ModelRatioForm = memo(function ModelRatioForm({
     await form.handleSubmit(onSave)()
   }, [editMode, form, onSave])
 
+  const handleImportMioRouterPricing = useCallback(() => {
+    try {
+      const draft = parseMioRouterPricingImport(importDraft)
+      const merged = mergeMioRouterPricingImport(
+        draft,
+        {
+          modelPriceJson: form.getValues('ModelPrice'),
+          modelRatioJson: form.getValues('ModelRatio'),
+          completionRatioJson: form.getValues('CompletionRatio'),
+          billingModeJson: form.getValues('BillingMode'),
+          billingExprJson: form.getValues('BillingExpr'),
+        },
+        { overwrite: importOverwrite }
+      )
+      form.setValue('ModelPrice', stringifyPricingMap(merged.modelPrice), {
+        shouldDirty: true,
+        shouldValidate: true,
+      })
+      form.setValue('ModelRatio', stringifyPricingMap(merged.modelRatio), {
+        shouldDirty: true,
+        shouldValidate: true,
+      })
+      form.setValue(
+        'CompletionRatio',
+        stringifyPricingMap(merged.completionRatio),
+        { shouldDirty: true, shouldValidate: true }
+      )
+      form.setValue('BillingMode', stringifyStringMap(merged.billingMode), {
+        shouldDirty: true,
+        shouldValidate: true,
+      })
+      form.setValue('BillingExpr', stringifyStringMap(merged.billingExpr), {
+        shouldDirty: true,
+        shouldValidate: true,
+      })
+      const total =
+        merged.applied.modelPrice.length +
+        merged.applied.modelRatio.length +
+        merged.applied.completionRatio.length +
+        merged.applied.billingMode.length +
+        merged.applied.billingExpr.length
+      toast.success(
+        t('Imported {{count}} MioRouter pricing entries (save to apply)', {
+          count: total,
+        })
+      )
+      setImportOpen(false)
+      setImportDraft('')
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t('Invalid MioRouter pricing JSON')
+      )
+    }
+  }, [form, importDraft, importOverwrite, t])
+
   return (
     <div className='space-y-6'>
+      <Dialog open={importOpen} onOpenChange={setImportOpen}>
+        <DialogContent className='max-w-2xl'>
+          <DialogHeader>
+            <DialogTitle>{t('Import MioRouter pricing')}</DialogTitle>
+            <DialogDescription>
+              {t(
+                'Paste docs/testing/miorouter-mtree-pricing-import.json. Merges ModelPrice / ModelRatio / CompletionRatio / BillingMode / BillingExpr; video models use tiered_expr. Click Save afterward.'
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <Textarea
+            value={importDraft}
+            onChange={(event) => setImportDraft(event.target.value)}
+            rows={14}
+            className='font-mono text-xs'
+            placeholder='{ "model_price": { ... }, "billing_expr": { ... } }'
+          />
+          <div className='flex items-center justify-between gap-3'>
+            <span className='text-muted-foreground text-sm'>
+              {t('Overwrite existing keys')}
+            </span>
+            <Switch
+              checked={importOverwrite}
+              onCheckedChange={setImportOverwrite}
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={() => setImportOpen(false)}
+            >
+              {t('Cancel')}
+            </Button>
+            <Button type='button' onClick={handleImportMioRouterPricing}>
+              {t('Merge into editor')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {!isUnsetVariant && (
         <div className='flex flex-wrap justify-end gap-2'>
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            onClick={() => setImportOpen(true)}
+          >
+            <FileJson data-icon='inline-start' />
+            {t('Import MioRouter pricing')}
+          </Button>
           <Button
             type='button'
             variant='destructive'

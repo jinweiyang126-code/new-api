@@ -777,3 +777,71 @@ function buildRuleGroupFactor(group: RequestRuleGroup): string {
 export function buildRequestRuleExpr(groups: RequestRuleGroup[]): string {
   return (groups || []).map(buildRuleGroupFactor).filter(Boolean).join(' * ')
 }
+
+/** Mirrors backend billingexpr.TaskUsageVarNames. */
+export const TASK_USAGE_VAR_NAMES = [
+  'seconds',
+  'duration',
+  'resolution',
+  'image_count',
+  'audio',
+] as const
+
+const CHAT_TOKEN_VAR_NAMES = ['p', 'c', 'cr', 'cc', 'it', 'ct'] as const
+
+const IDENTIFIER_RE = /\b([A-Za-z_][A-Za-z0-9_]*)\b/g
+
+function collectExprIdentifiers(expr: string): Set<string> {
+  const out = new Set<string>()
+  if (!expr) return out
+  let match: RegExpExecArray | null
+  IDENTIFIER_RE.lastIndex = 0
+  while ((match = IDENTIFIER_RE.exec(expr)) !== null) {
+    out.add(match[1])
+  }
+  return out
+}
+
+export function usesTaskUsageVars(expr: string): boolean {
+  const vars = collectExprIdentifiers(expr)
+  return TASK_USAGE_VAR_NAMES.some((name) => vars.has(name))
+}
+
+export function usesChatTokenVars(expr: string): boolean {
+  const vars = collectExprIdentifiers(expr)
+  return CHAT_TOKEN_VAR_NAMES.some((name) => vars.has(name))
+}
+
+/**
+ * Soft/hard checks when saving a tiered_expr model.
+ * Returns blocking errors (must fix) and warnings (shown but allow save).
+ */
+export function validateTieredExprSave(input: {
+  expr: string
+  fixedPrice?: string
+}): { errors: string[]; warnings: string[] } {
+  const errors: string[] = []
+  const warnings: string[] = []
+  const expr = (input.expr || '').trim()
+  if (!expr) {
+    errors.push('Billing expression is required for expression mode.')
+    return { errors, warnings }
+  }
+
+  const isTask = usesTaskUsageVars(expr)
+  const isChat = usesChatTokenVars(expr)
+  if (isTask && isChat) {
+    warnings.push(
+      'Expression mixes task vars (seconds/resolution/image_count) with chat token vars (p/c). Prefer one billing family per model.'
+    )
+  }
+
+  const priceNum = Number.parseFloat(String(input.fixedPrice ?? '').trim())
+  if (isTask && Number.isFinite(priceNum) && priceNum > 0) {
+    warnings.push(
+      'Task expression already returns USD. Keeping a non-zero fixed model_price can double-count if fallback pricing is applied — prefer clearing fixed price or setting it to 0 for task expr models.'
+    )
+  }
+
+  return { errors, warnings }
+}

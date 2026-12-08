@@ -116,12 +116,24 @@ type TaskPrivateData struct {
 
 // TaskBillingContext 记录任务提交时的计费参数，以便轮询阶段可以重新计算额度。
 type TaskBillingContext struct {
-	ModelPrice      float64            `json:"model_price,omitempty"`       // 模型单价
+	ModelPrice      float64            `json:"model_price,omitempty"`       // 模型单价（或任务表达式得出的 USD）
 	GroupRatio      float64            `json:"group_ratio,omitempty"`       // 分组倍率
 	ModelRatio      float64            `json:"model_ratio,omitempty"`       // 模型倍率
 	OtherRatios     map[string]float64 `json:"other_ratios,omitempty"`      // 附加倍率（时长、分辨率等）
 	OriginModelName string             `json:"origin_model_name,omitempty"` // 模型名称，必须为OriginModelName
 	PerCallBilling  bool               `json:"per_call_billing,omitempty"`  // 按次计费：跳过轮询阶段的差额结算
+	// 任务表达式计费快照（简单 env：seconds / input_seconds / output_seconds / resolution / …）
+	BillingMode         string  `json:"billing_mode,omitempty"`
+	ExprString          string  `json:"expr_string,omitempty"`
+	ExprHash            string  `json:"expr_hash,omitempty"`
+	TaskSeconds         float64 `json:"task_seconds,omitempty"`
+	TaskInputSeconds    float64 `json:"task_input_seconds,omitempty"`
+	TaskOutputSeconds   float64 `json:"task_output_seconds,omitempty"`
+	TaskResolution      string  `json:"task_resolution,omitempty"`
+	TaskImageCount      float64 `json:"task_image_count,omitempty"`
+	TaskInputImageCount float64 `json:"task_input_image_count,omitempty"`
+	TaskAudio           float64 `json:"task_audio,omitempty"`
+	TaskExprMode        bool    `json:"task_expr_mode,omitempty"`
 }
 
 // GetUpstreamTaskID 获取上游真实 task ID（用于与 provider 通信）

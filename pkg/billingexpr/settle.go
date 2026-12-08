@@ -3,9 +3,13 @@ package billingexpr
 import "github.com/QuantumNous/new-api/common"
 
 // quotaConversion converts raw expression output to quota based on the
-// expression version. This is the central dispatch point for future versions
-// that may use a different conversion formula.
+// expression version / task mode. This is the central dispatch point for
+// future versions that may use a different conversion formula.
 func quotaConversion(exprOutput float64, snap *BillingSnapshot) float64 {
+	if snap != nil && snap.TaskMode {
+		// Task expressions return USD directly (same unit as model_price).
+		return exprOutput * snap.QuotaPerUnit
+	}
 	switch snap.ExprVersion {
 	default: // v1: coefficients are $/1M tokens prices
 		return exprOutput / 1_000_000 * snap.QuotaPerUnit
@@ -19,7 +23,23 @@ func ComputeTieredQuota(snap *BillingSnapshot, params TokenParams) (TieredResult
 }
 
 func ComputeTieredQuotaWithRequest(snap *BillingSnapshot, params TokenParams, request RequestInput) (TieredResult, error) {
-	cost, trace, err := RunExprByHashWithRequest(snap.ExprString, snap.ExprHash, params, request)
+	return ComputeTieredQuotaWithUsage(snap, params, request, TaskUsage{})
+}
+
+func ComputeTieredQuotaWithUsage(snap *BillingSnapshot, params TokenParams, request RequestInput, usage TaskUsage) (TieredResult, error) {
+	if snap != nil && snap.TaskMode && usage == (TaskUsage{}) {
+		usage = TaskUsage{
+			Seconds:         snap.TaskSeconds,
+			Duration:        snap.TaskSeconds,
+			InputSeconds:    snap.TaskInputSeconds,
+			OutputSeconds:   snap.TaskOutputSeconds,
+			Resolution:      snap.TaskResolution,
+			ImageCount:      snap.TaskImageCount,
+			InputImageCount: snap.TaskInputImageCount,
+			Audio:           snap.TaskAudio,
+		}
+	}
+	cost, trace, err := RunExprByHashWithUsage(snap.ExprString, snap.ExprHash, params, request, usage)
 	if err != nil {
 		return TieredResult{}, err
 	}

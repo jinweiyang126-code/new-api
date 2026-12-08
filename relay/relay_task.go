@@ -2,6 +2,7 @@ package relay
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -177,29 +178,52 @@ func RelayTaskSubmit(c *gin.Context, info *relaycommon.RelayInfo) (*TaskSubmitRe
 		info.PublicTaskID = model.GenerateTaskID()
 	}
 
-	// 4. 价格计算：基础模型价格
-	info.OriginModelName = modelName
-	priceData, err := helper.ModelPriceHelperPerCall(c, info)
-	if err != nil {
-		return nil, service.TaskErrorWrapper(err, "model_price_error", http.StatusBadRequest)
-	}
-	info.PriceData = priceData
-
-	// 5. 计费估算：让适配器根据用户请求提供 OtherRatios（时长、分辨率等）
-	//    必须在 ModelPriceHelperPerCall 之后调用（它会重建 PriceData）。
+	// 4. 计费估算：先拿适配器 OtherRatios / 用量（时长、分辨率等）
 	//    ResolveOriginTask 可能已在 remix 路径中预设了 OtherRatios，此处合并。
-	if estimatedRatios := adaptor.EstimateBilling(c, info); len(estimatedRatios) > 0 {
-		for k, v := range estimatedRatios {
-			info.PriceData.AddOtherRatio(k, v)
+	info.OriginModelName = modelName
+	estimatedRatios := adaptor.EstimateBilling(c, info)
+	if len(estimatedRatios) == 0 {
+		estimatedRatios = map[string]float64{}
+	}
+	for k, v := range info.PriceData.OtherRatios() {
+		if _, exists := estimatedRatios[k]; !exists {
+			estimatedRatios[k] = v
 		}
 	}
 
-	// 6. 将 OtherRatios 应用到基础额度（饱和转换，防止溢出成负数）
-	if !common.StringsContains(constant.TaskPricePatches, modelName) {
-		quotaWithRatios := info.PriceData.ApplyOtherRatiosToFloat(float64(info.PriceData.Quota))
-		quota, clamp := common.QuotaFromFloatChecked(quotaWithRatios)
-		info.PriceData.Quota = quota
-		noteTaskQuotaClamp(info, clamp)
+	// 5. 价格计算：任务表达式（秒/分辨率等）优先；否则按次 model_price × OtherRatios
+	taskReq, reqErr := relaycommon.GetTaskRequest(c)
+	useTaskExpr := helper.ModelUsesTaskTieredExpr(modelName)
+	var err error
+	if useTaskExpr {
+		usage := helper.ResolveTaskUsageFromRequest(taskReq, estimatedRatios)
+		if reqErr != nil {
+			usage = helper.ResolveTaskUsageFromRequest(relaycommon.TaskSubmitReq{}, estimatedRatios)
+		}
+		info.PriceData, err = helper.ModelPriceHelperPerCallTiered(c, info, usage)
+	} else {
+		info.PriceData, err = helper.ModelPriceHelperPerCall(c, info)
+	}
+	if err != nil {
+		return nil, service.TaskErrorWrapper(err, "model_price_error", http.StatusBadRequest)
+	}
+
+	// 6. OtherRatios：表达式路径不再乘 seconds/size/image_count（防双计 A4）
+	if !useTaskExpr {
+		for k, v := range estimatedRatios {
+			info.PriceData.AddOtherRatio(k, v)
+		}
+		if !common.StringsContains(constant.TaskPricePatches, modelName) {
+			quotaWithRatios := info.PriceData.ApplyOtherRatiosToFloat(float64(info.PriceData.Quota))
+			quota, clamp := common.QuotaFromFloatChecked(quotaWithRatios)
+			info.PriceData.Quota = quota
+			noteTaskQuotaClamp(info, clamp)
+		}
+	} else {
+		// Keep usage ratios in PriceData for logs / header only (not multiplied again).
+		for k, v := range estimatedRatios {
+			info.PriceData.AddOtherRatio(k, v)
+		}
 	}
 
 	// 7. 预扣费（仅首次 — 重试时 info.Billing 已存在，跳过）
@@ -221,7 +245,8 @@ func RelayTaskSubmit(c *gin.Context, info *relaycommon.RelayInfo) (*TaskSubmitRe
 	if err != nil {
 		return nil, service.TaskErrorWrapper(err, "do_request_failed", http.StatusInternalServerError)
 	}
-	if resp != nil && resp.StatusCode != http.StatusOK {
+	// Async gateways (MioRouter / MuleRouter-style) may accept with 200 or 202.
+	if resp != nil && resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusAccepted {
 		responseBody, _ := io.ReadAll(resp.Body)
 		return nil, service.TaskErrorWrapper(fmt.Errorf("%s", string(responseBody)), "fail_to_fetch_task", resp.StatusCode)
 	}
@@ -240,11 +265,16 @@ func RelayTaskSubmit(c *gin.Context, info *relaycommon.RelayInfo) (*TaskSubmitRe
 		return nil, taskErr
 	}
 
-	// 11. 提交后计费调整：让适配器根据上游实际返回调整 OtherRatios
+	// 12. 提交后计费调整：上游实际参数与预估不一致时补差
 	finalQuota := info.PriceData.Quota
 	if adjustedRatios := adaptor.AdjustBillingOnSubmit(info, taskData); len(adjustedRatios) > 0 {
-		if adjustedQuota, ok := recalcQuotaFromRatios(info, adjustedRatios); ok {
-			// 基于调整后的 ratios 重新计算 quota
+		if useTaskExpr {
+			if adjustedQuota, ok := recalcQuotaFromTaskExpr(c, info, adjustedRatios); ok {
+				finalQuota = adjustedQuota
+				info.PriceData.ReplaceOtherRatios(adjustedRatios)
+				info.PriceData.Quota = finalQuota
+			}
+		} else if adjustedQuota, ok := recalcQuotaFromRatios(info, adjustedRatios); ok {
 			finalQuota = adjustedQuota
 			info.PriceData.ReplaceOtherRatios(adjustedRatios)
 			info.PriceData.Quota = finalQuota
@@ -273,6 +303,22 @@ func recalcQuotaFromRatios(info *relaycommon.RelayInfo, ratios map[string]float6
 	quota, clamp := common.QuotaFromFloatChecked(result)
 	noteTaskQuotaClamp(info, clamp)
 	return quota, true
+}
+
+// recalcQuotaFromTaskExpr re-runs the USD task expression with updated usage.
+func recalcQuotaFromTaskExpr(c *gin.Context, info *relaycommon.RelayInfo, ratios map[string]float64) (int, bool) {
+	if info == nil || info.TieredBillingSnapshot == nil || !info.TieredBillingSnapshot.TaskMode {
+		return 0, false
+	}
+	req, _ := relaycommon.GetTaskRequest(c)
+	usage := helper.ResolveTaskUsageFromRequest(req, ratios)
+	priceData, err := helper.ModelPriceHelperPerCallTiered(c, info, usage)
+	if err != nil {
+		return 0, false
+	}
+	noteTaskQuotaClamp(info, nil)
+	info.PriceData.ModelPrice = priceData.ModelPrice
+	return priceData.Quota, true
 }
 
 // noteTaskQuotaClamp records the first quota saturation event onto the task's
@@ -437,7 +483,7 @@ func tryRealtimeFetch(task *model.Task, isOpenAIVideoAPI bool) []byte {
 		return nil
 	}
 	switch channelModel.Type {
-	case constant.ChannelTypeVertexAi, constant.ChannelTypeGemini, constant.ChannelTypeBasicRouter:
+	case constant.ChannelTypeVertexAi, constant.ChannelTypeGemini, constant.ChannelTypeBasicRouter, constant.ChannelTypeMioRouter:
 	default:
 		return nil
 	}
@@ -452,9 +498,14 @@ func tryRealtimeFetch(task *model.Task, isOpenAIVideoAPI bool) []byte {
 		return nil
 	}
 
+	pollModel := task.Properties.UpstreamModelName
+	if pollModel == "" {
+		pollModel = task.Properties.OriginModelName
+	}
 	resp, err := adaptor.FetchTask(baseURL, channelModel.Key, map[string]any{
 		"task_id": task.GetUpstreamTaskID(),
 		"action":  task.Action,
+		"model":   pollModel,
 	}, proxy)
 	if err != nil || resp == nil {
 		return nil
@@ -559,25 +610,171 @@ func mapTaskStatusToSimple(status model.TaskStatus) string {
 
 func TaskModel2Dto(task *model.Task) *dto.TaskDto {
 	return &dto.TaskDto{
-		ID:         task.ID,
-		CreatedAt:  task.CreatedAt,
-		UpdatedAt:  task.UpdatedAt,
-		TaskID:     task.TaskID,
-		Platform:   string(task.Platform),
-		UserId:     task.UserId,
-		Group:      task.Group,
-		ChannelId:  task.ChannelId,
-		Quota:      task.Quota,
-		Action:     task.Action,
-		Status:     string(task.Status),
-		FailReason: task.FailReason,
-		ResultURL:  task.GetResultURL(),
-		SubmitTime: task.SubmitTime,
-		StartTime:  task.StartTime,
-		FinishTime: task.FinishTime,
-		Progress:   task.Progress,
-		Properties: task.Properties,
-		Username:   task.Username,
-		Data:       task.Data,
+		ID:             task.ID,
+		CreatedAt:      task.CreatedAt,
+		UpdatedAt:      task.UpdatedAt,
+		TaskID:         task.TaskID,
+		UpstreamTaskID: publicUpstreamTaskID(task),
+		Platform:       string(task.Platform),
+		UserId:         task.UserId,
+		Group:          task.Group,
+		ChannelId:      task.ChannelId,
+		UpstreamSource: task.UpstreamSource,
+		Quota:          task.Quota,
+		Action:         task.Action,
+		Status:         string(task.Status),
+		FailReason:     task.FailReason,
+		ResultURL:      task.GetResultURL(),
+		SubmitTime:     task.SubmitTime,
+		StartTime:      task.StartTime,
+		FinishTime:     task.FinishTime,
+		Progress:       task.Progress,
+		Properties:     task.Properties,
+		Username:       task.Username,
+		Data:           task.Data,
 	}
+}
+
+// publicUpstreamTaskID returns the provider task id for API/UI when it is
+// distinct from our public TaskID. Prefers PrivateData, then data.output.task_id.
+func publicUpstreamTaskID(task *model.Task) string {
+	if task == nil {
+		return ""
+	}
+	candidates := make([]string, 0, 3)
+	if id := strings.TrimSpace(task.PrivateData.UpstreamTaskID); id != "" {
+		candidates = append(candidates, id)
+	}
+	candidates = append(candidates, extractUpstreamTaskIDFromData(task.Data)...)
+	publicID := strings.TrimSpace(task.TaskID)
+	for _, id := range candidates {
+		if id != "" && id != publicID {
+			return id
+		}
+	}
+	return ""
+}
+
+func extractUpstreamTaskIDFromData(raw json.RawMessage) []string {
+	if len(raw) == 0 {
+		return nil
+	}
+	var root map[string]any
+	if err := common.Unmarshal(raw, &root); err != nil || root == nil {
+		return nil
+	}
+	out := make([]string, 0, 2)
+	appendID := func(v any) {
+		if s, ok := v.(string); ok {
+			if id := strings.TrimSpace(s); id != "" {
+				out = append(out, id)
+			}
+		}
+	}
+	if output, ok := root["output"].(map[string]any); ok {
+		appendID(output["task_id"])
+	}
+	appendID(root["task_id"])
+	return out
+}
+
+// RelayTaskDelete cancels/deletes an upstream async generation task when the
+// platform adaptor implements channel.TaskDeleter (MioRouter DELETE generation).
+func RelayTaskDelete(c *gin.Context) *dto.TaskError {
+	taskID := c.Param("task_id")
+	if taskID == "" {
+		taskID = c.Param("video_id")
+	}
+	if taskID == "" {
+		return service.TaskErrorWrapperLocal(errors.New("task_id is required"), "invalid_request", http.StatusBadRequest)
+	}
+	userId := c.GetInt("id")
+
+	originTask, exist, err := model.GetByTaskId(userId, taskID)
+	if err != nil {
+		return service.TaskErrorWrapper(err, "get_task_failed", http.StatusInternalServerError)
+	}
+	if !exist {
+		return service.TaskErrorWrapperLocal(errors.New("task_not_exist"), "task_not_exist", http.StatusNotFound)
+	}
+
+	if originTask.Status == model.TaskStatusSuccess || originTask.Status == model.TaskStatusFailure {
+		return service.TaskErrorWrapperLocal(errors.New("task already finished"), "task_already_finished", http.StatusConflict)
+	}
+
+	channelModel, err := model.GetChannelById(originTask.ChannelId, true)
+	if err != nil {
+		return service.TaskErrorWrapper(err, "get_channel_failed", http.StatusInternalServerError)
+	}
+
+	adaptor := GetTaskAdaptor(constant.TaskPlatform(strconv.Itoa(channelModel.Type)))
+	if adaptor == nil {
+		adaptor = GetTaskAdaptor(originTask.Platform)
+	}
+	deleter, ok := adaptor.(channel.TaskDeleter)
+	if !ok || deleter == nil {
+		return service.TaskErrorWrapperLocal(fmt.Errorf("delete not supported for platform %s", originTask.Platform), "not_implemented", http.StatusNotImplemented)
+	}
+
+	baseURL := constant.ChannelBaseURLs[channelModel.Type]
+	if channelModel.GetBaseURL() != "" {
+		baseURL = channelModel.GetBaseURL()
+	}
+	pollModel := originTask.Properties.UpstreamModelName
+	if pollModel == "" {
+		pollModel = originTask.Properties.OriginModelName
+	}
+	resp, err := deleter.DeleteTask(baseURL, channelModel.Key, map[string]any{
+		"task_id": originTask.GetUpstreamTaskID(),
+		"model":   pollModel,
+		"action":  originTask.Action,
+	}, channelModel.GetSetting().Proxy)
+	if err != nil {
+		return service.TaskErrorWrapper(err, "delete_upstream_failed", http.StatusBadGateway)
+	}
+	if resp != nil {
+		body, _ := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
+		if resp.StatusCode >= 400 && resp.StatusCode != http.StatusNotFound {
+			return service.TaskErrorWrapper(
+				fmt.Errorf("upstream delete status %d: %s", resp.StatusCode, string(body)),
+				"delete_upstream_rejected",
+				resp.StatusCode,
+			)
+		}
+	}
+
+	fromStatus := originTask.Status
+	originTask.Status = model.TaskStatusFailure
+	originTask.Progress = taskcommon.ProgressComplete
+	originTask.FailReason = "canceled by user"
+	originTask.FinishTime = common.GetTimestamp()
+	won, err := originTask.UpdateWithStatus(fromStatus)
+	if err != nil {
+		return service.TaskErrorWrapper(err, "update_task_failed", http.StatusInternalServerError)
+	}
+	if !won {
+		return service.TaskErrorWrapperLocal(errors.New("task status changed concurrently"), "task_status_conflict", http.StatusConflict)
+	}
+
+	// Refund pre-charged quota for canceled in-flight tasks.
+	service.RefundTaskQuota(c.Request.Context(), originTask, "task canceled by user")
+
+	path := c.Request.URL.Path
+	if strings.HasPrefix(path, "/v1/videos/") || strings.HasPrefix(path, "/pg/videos/") {
+		c.JSON(http.StatusOK, gin.H{
+			"id":      originTask.TaskID,
+			"object":  "video",
+			"deleted": true,
+		})
+		return nil
+	}
+	c.JSON(http.StatusOK, dto.TaskResponse[any]{
+		Code: "success",
+		Data: gin.H{
+			"task_id": originTask.TaskID,
+			"deleted": true,
+		},
+	})
+	return nil
 }

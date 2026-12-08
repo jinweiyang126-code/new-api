@@ -1,0 +1,1174 @@
+{
+  "_meta": {
+    "source": "GET https://miorouter.com/xt-console/api/models/getPartnerApiPrice?modelName=<id>",
+    "captured_at": "2026-12-03",
+    "via": "logged-in Chrome session Console batch fetch",
+    "note": "Official partner API price tiers (Use Serverless equivalent). videoPricing.total_duration=USD/sec; imagePricing.request_count=USD/call; tieredPricing token fields=USD per 1M tokens; deepseek_* use timePricing peak/off-peak.",
+    "model_count": 41,
+    "kind_counts": {
+      "video_seconds": 19,
+      "image_count": 14,
+      "token": 4,
+      "per_call": 2,
+      "peak_offpeak_token": 2,
+      "other": 0
+    }
+  },
+  "models": {
+    "mtree/deepseek_v4.1_flash": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "LLM",
+      "kind": "peak_offpeak_token",
+      "timezone": "UTC",
+      "windows": [
+        {
+          "daysOfWeek": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "start": "14:00",
+          "end": "24:00",
+          "mode": "PRICES",
+          "prices": {
+            "tieredPricing": [
+              {
+                "tieredFrom": 0,
+                "tieredTo": null,
+                "pricing": {
+                  "completion_tokens": "0.45",
+                  "prompt_tokens": "0.1125",
+                  "prompt_tokens_details.cached_tokens": "0.00225"
+                }
+              }
+            ],
+            "imagePricing": [],
+            "videoPricing": []
+          }
+        }
+      ],
+      "base_tieredPricing": [
+        {
+          "tieredFrom": 0,
+          "tieredTo": null,
+          "usd_per_M": {
+            "completion_tokens": 0.9,
+            "prompt_tokens": 0.225,
+            "prompt_tokens_details.cached_tokens": 0.0045
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/deepseek_v4_flash_0731": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "LLM",
+      "kind": "peak_offpeak_token",
+      "timezone": "UTC",
+      "windows": [
+        {
+          "daysOfWeek": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "start": "14:00",
+          "end": "24:00",
+          "mode": "PRICES",
+          "prices": {
+            "tieredPricing": [
+              {
+                "tieredFrom": 0,
+                "tieredTo": null,
+                "pricing": {
+                  "completion_tokens": "0.495",
+                  "prompt_tokens": "0.165",
+                  "prompt_tokens_details.cached_tokens": "0.0165"
+                }
+              }
+            ],
+            "imagePricing": [],
+            "videoPricing": []
+          }
+        }
+      ],
+      "base_tieredPricing": [
+        {
+          "tieredFrom": 0,
+          "tieredTo": null,
+          "usd_per_M": {
+            "completion_tokens": 0.99,
+            "prompt_tokens": 0.33,
+            "prompt_tokens_details.cached_tokens": 0.033
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Papaya1.0": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "LLM",
+      "kind": "token",
+      "tiers": [
+        {
+          "tieredFrom": 0,
+          "tieredTo": null,
+          "usd_per_M": {
+            "completion_tokens": 0.45,
+            "prompt_tokens": 0.15
+          }
+        }
+      ],
+      "pricingMode": null
+    },
+    "mtree/Quenepa_plus_character": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "LLM",
+      "kind": "token",
+      "tiers": [
+        {
+          "tieredFrom": 0,
+          "tieredTo": null,
+          "usd_per_M": {
+            "completion_tokens": 1.05,
+            "prompt_tokens": 0.375,
+            "prompt_tokens_details.cached_tokens": 0.075
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Quenepa3.8_flash": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "LLM",
+      "kind": "token",
+      "tiers": [
+        {
+          "tieredFrom": 0,
+          "tieredTo": null,
+          "usd_per_M": {
+            "prompt_tokens_details.cache_write_tokens": 0.15,
+            "completion_tokens": 0.3525,
+            "prompt_tokens": 0.1125,
+            "prompt_tokens_details.explicit_cached_tokens": 0.012,
+            "prompt_tokens_details.cached_tokens": 0.012
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Quenepa3.8_max": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "LLM",
+      "kind": "token",
+      "tiers": [
+        {
+          "tieredFrom": 0,
+          "tieredTo": null,
+          "usd_per_M": {
+            "prompt_tokens_details.cache_write_tokens": 2.5,
+            "completion_tokens": 6.0,
+            "prompt_tokens": 2.0,
+            "prompt_tokens_details.explicit_cached_tokens": 0.17,
+            "prompt_tokens_details.cached_tokens": 0.25
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Berry0.2_pro_prompt": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "LLM",
+      "kind": "per_call",
+      "tiers": [
+        {
+          "tieredFrom": 0,
+          "tieredTo": null,
+          "usd": 0.001,
+          "unit": "Completed Tasks"
+        }
+      ],
+      "pricingMode": null
+    },
+    "mtree/Zimage1.0_pro_prompt": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "LLM",
+      "kind": "per_call",
+      "tiers": [
+        {
+          "tieredFrom": 0,
+          "tieredTo": null,
+          "usd": 0.001,
+          "unit": "Completed Tasks"
+        }
+      ],
+      "pricingMode": null
+    },
+    "mtree/Berry0.7_image": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "output_image_count": 0.0225
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Berry0.7_image_pro": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "output_image_count": 0.05625
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Faces_swap": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "output_image_count": 0.00975
+          }
+        }
+      ],
+      "pricingMode": null
+    },
+    "mtree/Head_swap": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "output_image_count": 0.00975
+          }
+        }
+      ],
+      "pricingMode": null
+    },
+    "mtree/Quenepa_image_2.0": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "output_image_count": 0.02625
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Quenepa_image_2.0_pro": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "output_image_count": 0.05625
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Quenepa_image_3.0": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "1k",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "input_image_count": 0.00225,
+            "output_image_count": 0.0225
+          }
+        },
+        {
+          "resolution": "2k",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "input_image_count": 0.00225,
+            "output_image_count": 0.0225
+          }
+        }
+      ],
+      "pricingMode": "IMAGE_INPUT_OUTPUT"
+    },
+    "mtree/Quenepa_image_3.0_pro": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "1k",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "input_image_count": 0.00225,
+            "output_image_count": 0.03
+          }
+        },
+        {
+          "resolution": "2k",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "input_image_count": 0.00225,
+            "output_image_count": 0.05625
+          }
+        }
+      ],
+      "pricingMode": "IMAGE_INPUT_OUTPUT"
+    },
+    "mtree/Quenepa_image_edit_pro": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": 1,
+          "inputCountTo": 1,
+          "usd_keys": {
+            "output_image_count": 0.03
+          }
+        },
+        {
+          "resolution": "0",
+          "inputCountFrom": 2,
+          "inputCountTo": 2,
+          "usd_keys": {
+            "output_image_count": 0.03225
+          }
+        },
+        {
+          "resolution": "0",
+          "inputCountFrom": 3,
+          "inputCountTo": 3,
+          "usd_keys": {
+            "output_image_count": 0.0345
+          }
+        }
+      ],
+      "pricingMode": "IMAGE_INPUT_COUNT"
+    },
+    "mtree/Quenepa_image_edit2.1_pro": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": 1,
+          "inputCountTo": 1,
+          "usd_keys": {
+            "output_image_count": 0.0375
+          }
+        },
+        {
+          "resolution": "0",
+          "inputCountFrom": 2,
+          "inputCountTo": 2,
+          "usd_keys": {
+            "output_image_count": 0.03975
+          }
+        },
+        {
+          "resolution": "0",
+          "inputCountFrom": 3,
+          "inputCountTo": 3,
+          "usd_keys": {
+            "output_image_count": 0.042
+          }
+        }
+      ],
+      "pricingMode": "IMAGE_INPUT_COUNT"
+    },
+    "mtree/Quenepa-Image-2.1-pro": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "output_image_count": 0.03
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Quenepa-Image-2.1-turbo": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "output_image_count": 0.012
+          }
+        }
+      ],
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Zimage1.0_pro": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "output_image_count": 0.00975
+          }
+        }
+      ],
+      "pricingMode": null
+    },
+    "mtree/Zimage2.0_pro": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Image",
+      "kind": "image_count",
+      "tiers": [
+        {
+          "resolution": "0",
+          "inputCountFrom": null,
+          "inputCountTo": null,
+          "usd_keys": {
+            "request_count": 0.015
+          }
+        }
+      ],
+      "pricingMode": null
+    },
+    "mtree/Berry0.2_i2v_lora": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "480p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.015,
+          "pricing_keys": {
+            "total_duration": 0.015
+          }
+        },
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.03,
+          "pricing_keys": {
+            "total_duration": 0.03
+          }
+        }
+      ],
+      "list_range": "$0.015 ~ $0.03 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Berry0.2_i2v_pro": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "480p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.015,
+          "pricing_keys": {
+            "total_duration": 0.015
+          }
+        },
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.03,
+          "pricing_keys": {
+            "total_duration": 0.03
+          }
+        }
+      ],
+      "list_range": "$0.015 ~ $0.03 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Berry0.5_i2v_preview": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "480p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.0375,
+          "pricing_keys": {
+            "total_duration": 0.0375
+          }
+        },
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.075,
+          "pricing_keys": {
+            "total_duration": 0.075
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.1125,
+          "pricing_keys": {
+            "total_duration": 0.1125
+          }
+        }
+      ],
+      "list_range": "$0.0375 ~ $0.1125 /Seconds",
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Berry0.6_i2v_flash": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.01875,
+          "pricing_keys": {
+            "total_duration": 0.01875
+          }
+        },
+        {
+          "resolution": "720p",
+          "audio": true,
+          "unit": "Seconds",
+          "usd": 0.0375,
+          "pricing_keys": {
+            "total_duration": 0.0375
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.028125,
+          "pricing_keys": {
+            "total_duration": 0.028125
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": true,
+          "unit": "Seconds",
+          "usd": 0.05625,
+          "pricing_keys": {
+            "total_duration": 0.05625
+          }
+        }
+      ],
+      "list_range": "$0.01875 ~ $0.05625 /Seconds",
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Berry0.7_i2v": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.075,
+          "pricing_keys": {
+            "total_duration": 0.075
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.1125,
+          "pricing_keys": {
+            "total_duration": 0.1125
+          }
+        }
+      ],
+      "list_range": "$0.075 ~ $0.1125 /Seconds",
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Berry0.7_i2v_pro": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.0975,
+          "pricing_keys": {
+            "total_duration": 0.0975
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.15,
+          "pricing_keys": {
+            "total_duration": 0.15
+          }
+        }
+      ],
+      "list_range": "$0.0975 ~ $0.15 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Berry0.7_r2v": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.075,
+          "pricing_keys": {
+            "total_duration": 0.075
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.1125,
+          "pricing_keys": {
+            "total_duration": 0.1125
+          }
+        }
+      ],
+      "list_range": "$0.075 ~ $0.1125 /Seconds",
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Berry0.7_videoedit": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.075,
+          "pricing_keys": {
+            "input_video_duration": 0.075,
+            "output_video_duration": 0.075
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.1125,
+          "pricing_keys": {
+            "input_video_duration": 0.1125,
+            "output_video_duration": 0.1125
+          }
+        }
+      ],
+      "list_range": "$0.075 ~ $0.1125 /Seconds",
+      "pricingMode": "VIDEO_INPUT_OUTPUT"
+    },
+    "mtree/Berry1.0": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "480p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.025,
+          "pricing_keys": {
+            "total_duration": 0.025
+          }
+        },
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.05,
+          "pricing_keys": {
+            "total_duration": 0.05
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.1,
+          "pricing_keys": {
+            "total_duration": 0.1
+          }
+        }
+      ],
+      "list_range": "$0.025 ~ $0.1 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Berry1.0_FHD": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "2k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.115,
+          "pricing_keys": {
+            "total_duration": 0.115
+          }
+        },
+        {
+          "resolution": "4k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.125,
+          "pricing_keys": {
+            "total_duration": 0.125
+          }
+        }
+      ],
+      "list_range": "$0.115 ~ $0.125 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Berry1.0_FHD_Turbo": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "2k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.168,
+          "pricing_keys": {
+            "total_duration": 0.168
+          }
+        },
+        {
+          "resolution": "4k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.18,
+          "pricing_keys": {
+            "total_duration": 0.18
+          }
+        }
+      ],
+      "list_range": "$0.168 ~ $0.18 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Berry1.0_HD": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.06,
+          "pricing_keys": {
+            "total_duration": 0.06
+          }
+        },
+        {
+          "resolution": "2k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.065,
+          "pricing_keys": {
+            "total_duration": 0.065
+          }
+        },
+        {
+          "resolution": "4k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.075,
+          "pricing_keys": {
+            "total_duration": 0.075
+          }
+        }
+      ],
+      "list_range": "$0.06 ~ $0.075 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Berry1.0_HD_Turbo": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.084,
+          "pricing_keys": {
+            "total_duration": 0.084
+          }
+        },
+        {
+          "resolution": "2k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.09,
+          "pricing_keys": {
+            "total_duration": 0.09
+          }
+        },
+        {
+          "resolution": "4k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.102,
+          "pricing_keys": {
+            "total_duration": 0.102
+          }
+        }
+      ],
+      "list_range": "$0.084 ~ $0.102 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Berry1.0_SD": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.03,
+          "pricing_keys": {
+            "total_duration": 0.03
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.035,
+          "pricing_keys": {
+            "total_duration": 0.035
+          }
+        },
+        {
+          "resolution": "2k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.0375,
+          "pricing_keys": {
+            "total_duration": 0.0375
+          }
+        },
+        {
+          "resolution": "4k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.05,
+          "pricing_keys": {
+            "total_duration": 0.05
+          }
+        }
+      ],
+      "list_range": "$0.03 ~ $0.05 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Berry1.0_SD_Turbo": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.045,
+          "pricing_keys": {
+            "total_duration": 0.045
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.051,
+          "pricing_keys": {
+            "total_duration": 0.051
+          }
+        },
+        {
+          "resolution": "2k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.06,
+          "pricing_keys": {
+            "total_duration": 0.06
+          }
+        },
+        {
+          "resolution": "4k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.072,
+          "pricing_keys": {
+            "total_duration": 0.072
+          }
+        }
+      ],
+      "list_range": "$0.045 ~ $0.072 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Berry1.0_Turbo": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "480p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.0408,
+          "pricing_keys": {
+            "total_duration": 0.0408
+          }
+        },
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.084,
+          "pricing_keys": {
+            "total_duration": 0.084
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.168,
+          "pricing_keys": {
+            "total_duration": 0.168
+          }
+        }
+      ],
+      "list_range": "$0.0408 ~ $0.168 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/Blueberry1.1": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "480p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.0525,
+          "pricing_keys": {
+            "total_duration": 0.0525
+          }
+        },
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.105,
+          "pricing_keys": {
+            "total_duration": 0.105
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.135,
+          "pricing_keys": {
+            "total_duration": 0.135
+          }
+        }
+      ],
+      "list_range": "$0.0525 ~ $0.135 /Seconds",
+      "pricingMode": "LEGACY"
+    },
+    "mtree/Flashvsr": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.012,
+          "pricing_keys": {
+            "total_duration": 0.012
+          }
+        },
+        {
+          "resolution": "1080p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.018,
+          "pricing_keys": {
+            "total_duration": 0.018
+          }
+        },
+        {
+          "resolution": "2k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.024,
+          "pricing_keys": {
+            "total_duration": 0.024
+          }
+        },
+        {
+          "resolution": "4k",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.03975,
+          "pricing_keys": {
+            "total_duration": 0.03975
+          }
+        }
+      ],
+      "list_range": "$0.012 ~ $0.03975 /Seconds",
+      "pricingMode": null
+    },
+    "mtree/W_animate": {
+      "http_status": 200,
+      "api_code": 200,
+      "modelType": "Video",
+      "kind": "video_seconds",
+      "tiers": [
+        {
+          "resolution": "480p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.03975,
+          "pricing_keys": {
+            "total_duration": 0.03975
+          }
+        },
+        {
+          "resolution": "720p",
+          "audio": false,
+          "unit": "Seconds",
+          "usd": 0.0825,
+          "pricing_keys": {
+            "total_duration": 0.0825
+          }
+        }
+      ],
+      "list_range": "$0.03975 ~ $0.0825 /Seconds",
+      "pricingMode": null
+    }
+  }
+}

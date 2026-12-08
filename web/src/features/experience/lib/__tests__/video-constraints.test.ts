@@ -21,9 +21,13 @@ import { describe, test } from 'node:test'
 
 import {
   coerceVideoDuration,
+  coerceVideoResolution,
   getVideoDurationsForModel,
+  getVideoResolutionsForModel,
   isNoiseUpstreamMessage,
   isVideoDurationAllowed,
+  isVideoModelAllowedForMode,
+  isVideoModelImageRequired,
   sanitizeVideoFailureMessage,
 } from '../video-constraints'
 
@@ -58,5 +62,72 @@ describe('video-constraints', () => {
       'Generation failed'
     )
     assert.match(clarified, /Duration 4s is not supported/)
+  })
+
+  test('Blueberry is not trapped by the generic berry duration rule', () => {
+    assert.deepEqual(getVideoDurationsForModel('mtree/Blueberry1.1'), [
+      '3',
+      '5',
+      '8',
+      '10',
+      '12',
+      '15',
+    ])
+    assert.equal(coerceVideoDuration('mtree/Blueberry1.1', '10'), '10')
+    assert.deepEqual(getVideoDurationsForModel('mtree/Berry1.0_HD'), [
+      '5',
+      '8',
+    ])
+  })
+
+  test('Berry1.0 HD/FHD resolution options follow Mio videoPricing.sr', () => {
+    assert.deepEqual(getVideoResolutionsForModel('mtree/Berry1.0_HD'), [
+      '1080p',
+      '2k',
+      '4k',
+    ])
+    assert.deepEqual(getVideoResolutionsForModel('mtree/Berry1.0_FHD_Turbo'), [
+      '2k',
+      '4k',
+    ])
+    assert.equal(coerceVideoResolution('mtree/Berry1.0_HD', '720p'), '1080p')
+    assert.equal(coerceVideoResolution('mtree/Berry1.0_FHD', '1080p'), '2k')
+    assert.equal(coerceVideoResolution('mtree/Berry1.0_FHD', '4k'), '4k')
+  })
+
+  test('t2v mode hides i2v / media-required models', () => {
+    assert.equal(isVideoModelImageRequired('mtree/Berry0.2_i2v_lora'), true)
+    assert.equal(
+      isVideoModelAllowedForMode('mtree/Berry0.2_i2v_lora', 't2v'),
+      false
+    )
+    assert.equal(
+      isVideoModelAllowedForMode('mtree/Berry0.2_i2v_lora', 'i2v-first-frame'),
+      true
+    )
+    assert.equal(
+      isVideoModelAllowedForMode('mtree/Berry1.0', 't2v'),
+      true
+    )
+    assert.equal(
+      isVideoModelAllowedForMode('mtree/Flashvsr', 't2v'),
+      false
+    )
+    assert.equal(
+      isVideoModelAllowedForMode('mtree/Flashvsr', 'i2v-first-frame'),
+      false
+    )
+    assert.equal(
+      isVideoModelAllowedForMode('mtree/Faces_swap', 't2v'),
+      false
+    )
+    assert.equal(
+      isVideoModelAllowedForMode('mtree/deepseek_v4.1_flash', 't2v'),
+      false
+    )
+    assert.equal(
+      isVideoModelAllowedForMode('mtree/Berry0.7_image', 'i2v-first-frame'),
+      false
+    )
   })
 })

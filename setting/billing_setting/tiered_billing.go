@@ -91,14 +91,30 @@ func smokeTestExpr(exprStr string) error {
 		},
 	}
 
+	taskUsages := []billingexpr.TaskUsage{{}}
+	if billingexpr.UsesTaskUsageVars(exprStr) {
+		taskUsages = []billingexpr.TaskUsage{
+			{Seconds: 5, Duration: 5, Resolution: "480p", ImageCount: 1},
+			{Seconds: 8, Duration: 8, Resolution: "720p", ImageCount: 1},
+			{Seconds: 1, Duration: 1, Resolution: "720p", ImageCount: 3},
+			{Seconds: 5, Duration: 5, Resolution: "2k", ImageCount: 1},
+			{Seconds: 5, Duration: 5, Resolution: "4k", ImageCount: 1, Audio: 1},
+			{Seconds: 1, Duration: 1, Resolution: "1k", ImageCount: 1, InputImageCount: 2},
+		}
+	}
+
 	for _, v := range vectors {
 		for _, request := range requests {
-			result, _, err := billingexpr.RunExprWithRequest(exprStr, v, request)
-			if err != nil {
-				return fmt.Errorf("vector {p=%g, c=%g}: run failed: %w", v.P, v.C, err)
-			}
-			if result < 0 {
-				return fmt.Errorf("vector {p=%g, c=%g}: result %f < 0", v.P, v.C, result)
+			for _, usage := range taskUsages {
+				result, _, err := billingexpr.RunExprWithUsage(exprStr, v, request, usage)
+				if err != nil {
+					return fmt.Errorf("vector {p=%g, c=%g, seconds=%g, resolution=%q}: run failed: %w",
+						v.P, v.C, usage.Seconds, usage.Resolution, err)
+				}
+				if result < 0 {
+					return fmt.Errorf("vector {p=%g, c=%g, seconds=%g, resolution=%q}: result %f < 0",
+						v.P, v.C, usage.Seconds, usage.Resolution, result)
+				}
 			}
 		}
 	}

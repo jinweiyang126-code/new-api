@@ -4900,6 +4900,7 @@
         "Upstream price sync": "Синхронизация цен upstream",
         "Upstream prices fetched successfully": "Цены провайдера успешно получены",
         "Upstream ratios fetched successfully": "Коэффициенты upstream успешно получены",
+        "Upstream Task ID": "ID вышестоящей задачи",
         "Upstream Request ID": "ID вышестоящего запроса",
         "Upstream Response": "Ответ Upstream",
         "Upstream Response (billing-usage-anthropic-estimated)": "Ответ upstream (billing-usage-anthropic-estimated)",

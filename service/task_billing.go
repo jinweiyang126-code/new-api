@@ -162,6 +162,13 @@ func taskBillingOther(task *model.Task) map[string]interface{} {
 				other[k] = v
 			}
 		}
+		if bc.TaskExprMode {
+			other["billing_mode"] = bc.BillingMode
+			other["task_expr_mode"] = true
+			other["task_seconds"] = bc.TaskSeconds
+			other["task_resolution"] = bc.TaskResolution
+			other["task_image_count"] = bc.TaskImageCount
+		}
 	}
 	props := task.Properties
 	if props.UpstreamModelName != "" && props.UpstreamModelName != props.OriginModelName {

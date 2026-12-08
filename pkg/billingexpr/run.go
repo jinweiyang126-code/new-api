@@ -26,11 +26,16 @@ func RunExpr(exprStr string, params TokenParams) (float64, TraceResult, error) {
 }
 
 func RunExprWithRequest(exprStr string, params TokenParams, request RequestInput) (float64, TraceResult, error) {
+	return RunExprWithUsage(exprStr, params, request, TaskUsage{})
+}
+
+// RunExprWithUsage evaluates an expression with optional task usage env vars.
+func RunExprWithUsage(exprStr string, params TokenParams, request RequestInput, usage TaskUsage) (float64, TraceResult, error) {
 	prog, err := CompileFromCache(exprStr)
 	if err != nil {
 		return 0, TraceResult{}, err
 	}
-	return runProgram(prog, params, request)
+	return runProgram(prog, params, request, usage)
 }
 
 // RunExprByHash is like RunExpr but accepts a pre-computed hash for the cache
@@ -41,28 +46,69 @@ func RunExprByHash(exprStr, hash string, params TokenParams) (float64, TraceResu
 }
 
 func RunExprByHashWithRequest(exprStr, hash string, params TokenParams, request RequestInput) (float64, TraceResult, error) {
+	return RunExprByHashWithUsage(exprStr, hash, params, request, TaskUsage{})
+}
+
+func RunExprByHashWithUsage(exprStr, hash string, params TokenParams, request RequestInput, usage TaskUsage) (float64, TraceResult, error) {
 	prog, err := CompileFromCacheByHash(exprStr, hash)
 	if err != nil {
 		return 0, TraceResult{}, err
 	}
-	return runProgram(prog, params, request)
+	return runProgram(prog, params, request, usage)
 }
 
-func runProgram(prog *vm.Program, params TokenParams, request RequestInput) (float64, TraceResult, error) {
+func runProgram(prog *vm.Program, params TokenParams, request RequestInput, usage TaskUsage) (float64, TraceResult, error) {
 	trace := TraceResult{}
 	headers := normalizeHeaders(request.Headers)
 
+	seconds := usage.Seconds
+	if seconds <= 0 {
+		seconds = usage.Duration
+	}
+	duration := usage.Duration
+	if duration <= 0 {
+		duration = seconds
+	}
+	inputSeconds := usage.InputSeconds
+	if inputSeconds < 0 {
+		inputSeconds = 0
+	}
+	outputSeconds := usage.OutputSeconds
+	if outputSeconds < 0 {
+		outputSeconds = 0
+	}
+	// When only the legacy single seconds dimension is set, keep aliases usable.
+	if inputSeconds == 0 && outputSeconds == 0 && seconds > 0 {
+		outputSeconds = seconds
+	}
+	imageCount := usage.ImageCount
+	if imageCount <= 0 {
+		imageCount = 1
+	}
+	inputImageCount := usage.InputImageCount
+	if inputImageCount < 0 {
+		inputImageCount = 0
+	}
+
 	env := map[string]interface{}{
-		"p":     params.P,
-		"c":     params.C,
-		"len":   params.Len,
-		"cr":    params.CR,
-		"cc":    params.CC,
-		"cc1h":  params.CC1h,
-		"img":   params.Img,
-		"img_o": params.ImgO,
-		"ai":    params.AI,
-		"ao":    params.AO,
+		"p":                 params.P,
+		"c":                 params.C,
+		"len":               params.Len,
+		"cr":                params.CR,
+		"cc":                params.CC,
+		"cc1h":              params.CC1h,
+		"img":               params.Img,
+		"img_o":             params.ImgO,
+		"ai":                params.AI,
+		"ao":                params.AO,
+		"seconds":           seconds,
+		"duration":          duration,
+		"input_seconds":     inputSeconds,
+		"output_seconds":    outputSeconds,
+		"resolution":        usage.Resolution,
+		"image_count":       imageCount,
+		"input_image_count": inputImageCount,
+		"audio":             usage.Audio,
 		"tier": func(name string, value float64) float64 {
 			trace.MatchedTier = name
 			trace.Cost = value

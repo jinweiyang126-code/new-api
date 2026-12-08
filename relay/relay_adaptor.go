@@ -22,6 +22,7 @@ import (
 	"github.com/QuantumNous/new-api/relay/channel/jimeng"
 	"github.com/QuantumNous/new-api/relay/channel/jina"
 	"github.com/QuantumNous/new-api/relay/channel/minimax"
+	"github.com/QuantumNous/new-api/relay/channel/miorouter"
 	"github.com/QuantumNous/new-api/relay/channel/mistral"
 	"github.com/QuantumNous/new-api/relay/channel/mokaai"
 	"github.com/QuantumNous/new-api/relay/channel/moonshot"
@@ -37,6 +38,7 @@ import (
 	taskali "github.com/QuantumNous/new-api/relay/channel/task/ali"
 	taskbasicrouter "github.com/QuantumNous/new-api/relay/channel/task/basicrouter"
 	taskdoubao "github.com/QuantumNous/new-api/relay/channel/task/doubao"
+	taskmiorouter "github.com/QuantumNous/new-api/relay/channel/task/miorouter"
 	taskGemini "github.com/QuantumNous/new-api/relay/channel/task/gemini"
 	"github.com/QuantumNous/new-api/relay/channel/task/hailuo"
 	taskjimeng "github.com/QuantumNous/new-api/relay/channel/task/jimeng"
@@ -133,6 +135,8 @@ func GetAdaptor(apiType int) channel.Adaptor {
 		return &newapi.Adaptor{}
 	case constant.APITypeBasicRouter:
 		return &basicrouter.Adaptor{}
+	case constant.APITypeMioRouter:
+		return &miorouter.Adaptor{}
 	}
 	return nil
 }
@@ -174,6 +178,8 @@ func GetTaskAdaptor(platform constant.TaskPlatform) channel.TaskAdaptor {
 			return &hailuo.TaskAdaptor{}
 		case constant.ChannelTypeBasicRouter:
 			return &taskbasicrouter.TaskAdaptor{}
+		case constant.ChannelTypeMioRouter:
+			return &taskmiorouter.TaskAdaptor{}
 		}
 	}
 	return nil
