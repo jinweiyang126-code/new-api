@@ -5786,6 +5786,10 @@
     "Invalid verification code": "验证码无效",
     "Enter your user name": "请输入用户名",
     "Enter your email address": "请输入邮箱地址",
-    "Create a password": "创建密码"
+    "Create a password": "创建密码",
+    "Protocol baseline for endpoint {{endpoint}}. Model-specific fields may differ — prefer upstream docs or a catalog override.": "以下为端点 {{endpoint}} 的协议基线参数。模型实际字段可能不同 — 请以官方文档或模型目录覆盖为准。",
+    "Parameters come from this model catalog configuration.": "参数来自该模型的目录配置。",
+    "Parameter catalog (JSON)": "参数目录（JSON）",
+    "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline.": "可选 JSON 数组，展示在模型广场 API 选项卡。填写后覆盖端点协议基线；留空则使用协议基线。"
   }
 }

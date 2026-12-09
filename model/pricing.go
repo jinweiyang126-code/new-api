@@ -1,6 +1,7 @@
 package model
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -33,9 +34,12 @@ type Pricing struct {
 	AudioCompletionRatio   *float64                `json:"audio_completion_ratio,omitempty"`
 	EnableGroup            []string                `json:"enable_groups"`
 	SupportedEndpointTypes []constant.EndpointType `json:"supported_endpoint_types"`
-	BillingMode            string                  `json:"billing_mode,omitempty"`
-	BillingExpr            string                  `json:"billing_expr,omitempty"`
-	PricingVersion         string                  `json:"pricing_version,omitempty"`
+	// SupportedParameters is model-catalog JSON (array). When present it is the
+	// authoritative parameter list for the model square API tab.
+	SupportedParameters json.RawMessage `json:"supported_parameters,omitempty"`
+	BillingMode         string          `json:"billing_mode,omitempty"`
+	BillingExpr         string          `json:"billing_expr,omitempty"`
+	PricingVersion      string          `json:"pricing_version,omitempty"`
 }
 
 type PricingVendor struct {
@@ -372,6 +376,7 @@ func updatePricing() {
 			pricing.Icon = meta.Icon
 			pricing.Tags = meta.Tags
 			pricing.VendorID = meta.VendorID
+			pricing.SupportedParameters = parseSupportedParametersJSON(meta.SupportedParameters)
 		}
 		modelPrice, findPrice := ratio_setting.GetModelPrice(model, false)
 		if findPrice {
@@ -425,6 +430,20 @@ func updatePricing() {
 	modelEnableGroupsLock.Unlock()
 
 	lastGetPricingTime = time.Now()
+}
+
+// parseSupportedParametersJSON returns a JSON array payload when the catalog
+// field is a non-empty array; otherwise nil so the pricing API omits the field.
+func parseSupportedParametersJSON(raw string) json.RawMessage {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" || trimmed == "null" || trimmed == "[]" {
+		return nil
+	}
+	var arr []json.RawMessage
+	if err := common.Unmarshal([]byte(trimmed), &arr); err != nil || len(arr) == 0 {
+		return nil
+	}
+	return json.RawMessage(trimmed)
 }
 
 // GetSupportedEndpointMap 返回全局端点到路径的映射

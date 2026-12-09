@@ -92,7 +92,10 @@ export const pricingPreviewData: PricingData = {
     default: { desc: 'Default', ratio: 1 },
     premium: { desc: 'Premium', ratio: 1.2 },
   },
-  supported_endpoint: { openai: '/v1/chat/completions' },
+  supported_endpoint: {
+    openai: '/v1/chat/completions',
+    'image-generation': '/v1/images/generations',
+  },
   auto_groups: [],
   data: entries.map(([model_name, vendor_name, icon, description], index) => ({
     id: index + 1,
@@ -107,7 +110,8 @@ export const pricingPreviewData: PricingData = {
     cache_ratio: index % 2 === 0 ? 0.25 : undefined,
     enable_groups: ['default', 'premium'],
     tags: index === 7 ? 'reasoning,code' : 'chat,multimodal',
-    supported_endpoint_types: ['openai'],
+    supported_endpoint_types:
+      index === 8 ? ['image-generation'] : (['openai'] as string[]),
     context_length: 128000,
     max_output_tokens: 8192,
   })),

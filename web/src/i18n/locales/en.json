@@ -5785,7 +5785,11 @@
     "Invalid verification code": "Invalid verification code",
     "Enter your user name": "Enter your user name",
     "Enter your email address": "Enter your email address",
-    "Create a password": "Create a password"
+    "Create a password": "Create a password",
+    "Protocol baseline for endpoint {{endpoint}}. Model-specific fields may differ — prefer upstream docs or a catalog override.": "Protocol baseline for endpoint {{endpoint}}. Model-specific fields may differ — prefer upstream docs or a catalog override.",
+    "Parameters come from this model catalog configuration.": "Parameters come from this model catalog configuration.",
+    "Parameter catalog (JSON)": "Parameter catalog (JSON)",
+    "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline.": "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline."
   },
   "Privacy Policy": "Privacy Policy",
   "Categories of Personal Data": "Categories of Personal Data",

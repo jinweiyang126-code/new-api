@@ -41,13 +41,13 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useStatus } from '@/hooks/use-status'
 import { resolvePublicApiAddress } from '@/lib/public-api-address'
 
-import {
-  buildRateLimits,
-  buildSupportedParameters,
-  formatRateLimit,
-  type SupportedParameter,
-} from '../lib/mock-stats'
+import { buildRateLimits, formatRateLimit } from '../lib/mock-stats'
 import { replaceModelInPath } from '../lib/model-helpers'
+import {
+  pickPrimaryEndpointType,
+  resolveSupportedParameters,
+  type SupportedParameter,
+} from '../lib/supported-parameters'
 import type { PricingModel } from '../types'
 
 // ---------------------------------------------------------------------------
@@ -444,6 +444,8 @@ function buildSample(
 function CodeSamplesSection(props: {
   model: PricingModel
   endpointMap: Record<string, { path?: string; method?: string }>
+  endpointType: string
+  onEndpointTypeChange: (type: string) => void
 }) {
   const { t } = useTranslation()
   const { status } = useStatus()
@@ -470,14 +472,13 @@ function CodeSamplesSection(props: {
       .filter((e) => Boolean(e.path))
   }, [props.model, props.endpointMap])
 
-  const [endpointType, setEndpointType] = useState<string>(
-    endpoints[0]?.type ?? ''
-  )
   const [lang, setLang] = useState<Lang>('curl')
 
   const activeEndpoint = useMemo(() => {
-    return endpoints.find((e) => e.type === endpointType) ?? endpoints[0]
-  }, [endpointType, endpoints])
+    return (
+      endpoints.find((e) => e.type === props.endpointType) ?? endpoints[0]
+    )
+  }, [props.endpointType, endpoints])
 
   if (endpoints.length === 0 || !activeEndpoint) {
     return null
@@ -497,7 +498,10 @@ function CodeSamplesSection(props: {
 
       <div className='flex flex-wrap items-center gap-2'>
         {endpoints.length > 1 && (
-          <Tabs value={endpointType} onValueChange={setEndpointType}>
+          <Tabs
+            value={activeEndpoint.type}
+            onValueChange={props.onEndpointTypeChange}
+          >
             <TabsList className='bg-muted/40 h-8 p-0.5'>
               {endpoints.map((ep) => (
                 <TabsTrigger
@@ -548,18 +552,34 @@ function CodeSamplesSection(props: {
 // Supported parameters table
 // ---------------------------------------------------------------------------
 
-function SupportedParametersSection(props: { model: PricingModel }) {
+function SupportedParametersSection(props: {
+  model: PricingModel
+  endpointType?: string
+}) {
   const { t } = useTranslation()
-  const params = useMemo(
-    () => buildSupportedParameters(props.model),
-    [props.model]
+  const resolved = useMemo(
+    () => resolveSupportedParameters(props.model, props.endpointType),
+    [props.model, props.endpointType]
   )
+  const params = resolved.params
 
   if (params.length === 0) return null
 
   return (
     <section>
       <SectionTitle icon={Sigma}>{t('Supported parameters')}</SectionTitle>
+      {resolved.source === 'endpoint' ? (
+        <p className='text-muted-foreground mb-2 text-xs leading-relaxed'>
+          {t(
+            'Protocol baseline for endpoint {{endpoint}}. Model-specific fields may differ — prefer upstream docs or a catalog override.',
+            { endpoint: resolved.endpointType || 'unknown' }
+          )}
+        </p>
+      ) : (
+        <p className='text-muted-foreground mb-2 text-xs leading-relaxed'>
+          {t('Parameters come from this model catalog configuration.')}
+        </p>
+      )}
       <StaticDataTable
         className={tableStyles.sectionContainer}
         headerRowClassName={tableStyles.mutedHeaderRow}
@@ -758,11 +778,24 @@ export function ModelDetailsApi(props: {
   model: PricingModel
   endpointMap: Record<string, { path?: string; method?: string }>
 }) {
+  const endpointTypes = props.model.supported_endpoint_types || []
+  const [endpointType, setEndpointType] = useState<string>(
+    () => pickPrimaryEndpointType(endpointTypes) ?? ''
+  )
+
   return (
     <div className='space-y-6'>
-      <CodeSamplesSection model={props.model} endpointMap={props.endpointMap} />
+      <CodeSamplesSection
+        model={props.model}
+        endpointMap={props.endpointMap}
+        endpointType={endpointType}
+        onEndpointTypeChange={setEndpointType}
+      />
       <AuthSection />
-      <SupportedParametersSection model={props.model} />
+      <SupportedParametersSection
+        model={props.model}
+        endpointType={endpointType}
+      />
       <RateLimitsSection model={props.model} />
     </div>
   )

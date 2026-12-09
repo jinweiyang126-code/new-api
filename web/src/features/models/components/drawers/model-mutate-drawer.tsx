@@ -95,6 +95,21 @@ const extendedModelFormSchema = z.object({
   tags: z.array(z.string()),
   vendor_id: z.number().optional(),
   endpoints: z.string(),
+  supported_parameters: z
+    .string()
+    .refine(
+      (value) => {
+        const trimmed = value.trim()
+        if (!trimmed) return true
+        try {
+          const parsed = JSON.parse(trimmed) as unknown
+          return Array.isArray(parsed)
+        } catch {
+          return false
+        }
+      },
+      { message: 'Supported parameters must be a JSON array or empty' }
+    ),
   name_rule: z.number(),
   status: z.boolean(),
   sync_official: z.boolean(),
@@ -366,6 +381,7 @@ export function ModelMutateDrawer({
       tags: [],
       vendor_id: undefined,
       endpoints: '',
+      supported_parameters: '',
       name_rule: 0,
       status: true,
       sync_official: true,
@@ -434,6 +450,7 @@ export function ModelMutateDrawer({
         tags: parseModelTags(model.tags),
         vendor_id: model.vendor_id,
         endpoints: model.endpoints || '',
+        supported_parameters: model.supported_parameters || '',
         name_rule: model.name_rule || 0,
         status: model.status === 1,
         sync_official: model.sync_official === 1,
@@ -459,6 +476,7 @@ export function ModelMutateDrawer({
         tags: [],
         vendor_id: undefined,
         endpoints: '',
+        supported_parameters: '',
         name_rule: 0,
         status: true,
         sync_official: true,
@@ -977,6 +995,38 @@ export function ModelMutateDrawer({
                     </FormControl>
                     <FormDescription>
                       {t('Define API endpoints for this model (JSON format)')}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </SideDrawerSection>
+
+            <SideDrawerSection>
+              <h3 className='text-sm font-semibold'>
+                {t('Supported parameters')}
+              </h3>
+              <FormField
+                control={form.control}
+                name='supported_parameters'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Parameter catalog (JSON)')}</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        rows={8}
+                        className='font-mono text-xs'
+                        placeholder={`[
+  {"name":"prompt","type":"string","required":true,"descriptionKey":"Text prompt"},
+  {"name":"first_frame","type":"string","required":true,"descriptionKey":"Reference image URL"}
+]`}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      {t(
+                        'Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline.'
+                      )}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

@@ -48,6 +48,26 @@ export type PricingModel = {
   enable_groups: string[]
   tags?: string
   supported_endpoint_types?: string[]
+  /**
+   * Optional catalog-authored request parameters for the API tab.
+   * When present, these override endpoint protocol baselines.
+   */
+  supported_parameters?: Array<{
+    name: string
+    type?:
+      | 'number'
+      | 'integer'
+      | 'boolean'
+      | 'string'
+      | 'object'
+      | 'array'
+      | 'enum'
+    defaultValue?: string | number | boolean
+    range?: string
+    enumValues?: string[]
+    descriptionKey?: string
+    required?: boolean
+  }>
   key?: string
   group_ratio?: Record<string, number>
   /** Billing mode (e.g. "tiered_expr") used to flag dynamic pricing */
