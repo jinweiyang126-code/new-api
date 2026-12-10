@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "source": "HappyWan Model Square official pricing (International)",
+    "currency": "USD",
+    "note": "Both input and output billed by duration; rate determined by output resolution. Prefer tiered_expr.",
+    "import_ui": "System Settings → Billing → Model Pricing → Import pricing JSON → Save, or edit each model to Expression mode"
+  },
+  "model_price": {
+    "happywan": 0,
+    "happywan-prime": 0
+  },
+  "billing_mode": {
+    "happywan": "tiered_expr",
+    "happywan-prime": "tiered_expr"
+  },
+  "billing_expr": {
+    "happywan": "tier(\"happywan\", (input_seconds + output_seconds) * (resolution == \"1080p\" ? 0.2 : (resolution == \"720p\" ? 0.1 : 0.05)))",
+    "happywan-prime": "tier(\"happywan-prime\", input_seconds * (resolution == \"1080p\" ? 0.168 : (resolution == \"720p\" ? 0.084 : 0.0408)) + output_seconds * (resolution == \"1080p\" ? 0.28 : (resolution == \"720p\" ? 0.14 : 0.068)))"
+  },
+  "notes": {
+    "happywan": "I/O same rate: 480P $0.05 / 720P $0.10 / 1080P $0.20 per second",
+    "happywan-prime": "input 480P $0.0408 / 720P $0.084 / 1080P $0.168; output 480P $0.068 / 720P $0.14 / 1080P $0.28"
+  }
+}

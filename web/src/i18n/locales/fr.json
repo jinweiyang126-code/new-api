@@ -5353,6 +5353,17 @@
     "Protocol baseline for endpoint {{endpoint}}. Model-specific fields may differ — prefer upstream docs or a catalog override.": "Protocol baseline for endpoint {{endpoint}}. Model-specific fields may differ — prefer upstream docs or a catalog override.",
     "Parameters come from this model catalog configuration.": "Parameters come from this model catalog configuration.",
     "Parameter catalog (JSON)": "Parameter catalog (JSON)",
-    "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline.": "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline."
+    "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline.": "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline.",
+    "HappyWan": "HappyWan",
+    "HappyWan requires a Model Studio workspace Base URL (maas.aliyuncs.com). Do not reuse dashscope-intl or mix Qwen/Wan models on this channel.": "HappyWan nécessite une URL de base d'espace de travail Model Studio (maas.aliyuncs.com). N'utilisez pas dashscope-intl et ne mélangez pas Qwen/Wan sur ce canal.",
+    "DashScope / Model Studio API Key": "Clé API DashScope / Model Studio",
+    "Required workspace host, e.g. https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com (do not use dashscope-intl)": "Hôte d'espace de travail requis, ex. https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com (pas dashscope-intl)",
+    "happywan, happywan-prime. Prefer task billing expr with input_seconds/output_seconds for prime split pricing.": "Modèles : happywan, happywan-prime. Pour le tarif prime entrée/sortie, préférez une expr. de facturation tâche (input_seconds/output_seconds).",
+    "Import pricing JSON": "Importer le JSON tarifaire",
+    "Imported {{count}} pricing entries (save to apply)": "{{count}} entrées tarifaires importées (enregistrer pour appliquer)",
+    "Invalid pricing JSON": "JSON tarifaire invalide",
+    "Merge into editor": "Fusionner dans l’éditeur",
+    "Overwrite existing keys": "Écraser les clés existantes",
+    "Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.": "Collez un JSON d’import tarifaire (ex. docs/testing/miorouter-mtree-pricing-import.json ou happywan-official-pricing-import.json). Fusionne ModelPrice / ModelRatio / CompletionRatio / BillingMode / BillingExpr ; les modèles vidéo utilisent en général tiered_expr. Enregistrez ensuite."
   }
 }

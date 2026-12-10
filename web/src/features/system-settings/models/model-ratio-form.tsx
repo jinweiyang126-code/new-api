@@ -279,7 +279,7 @@ export const ModelRatioForm = memo(function ModelRatioForm({
         merged.applied.billingMode.length +
         merged.applied.billingExpr.length
       toast.success(
-        t('Imported {{count}} MioRouter pricing entries (save to apply)', {
+        t('Imported {{count}} pricing entries (save to apply)', {
           count: total,
         })
       )
@@ -287,9 +287,7 @@ export const ModelRatioForm = memo(function ModelRatioForm({
       setImportDraft('')
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : t('Invalid MioRouter pricing JSON')
+        error instanceof Error ? error.message : t('Invalid pricing JSON')
       )
     }
   }, [form, importDraft, importOverwrite, t])
@@ -299,10 +297,10 @@ export const ModelRatioForm = memo(function ModelRatioForm({
       <Dialog open={importOpen} onOpenChange={setImportOpen}>
         <DialogContent className='max-w-2xl'>
           <DialogHeader>
-            <DialogTitle>{t('Import MioRouter pricing')}</DialogTitle>
+            <DialogTitle>{t('Import pricing JSON')}</DialogTitle>
             <DialogDescription>
               {t(
-                'Paste docs/testing/miorouter-mtree-pricing-import.json. Merges ModelPrice / ModelRatio / CompletionRatio / BillingMode / BillingExpr; video models use tiered_expr. Click Save afterward.'
+                'Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.'
               )}
             </DialogDescription>
           </DialogHeader>
@@ -345,7 +343,7 @@ export const ModelRatioForm = memo(function ModelRatioForm({
             onClick={() => setImportOpen(true)}
           >
             <FileJson data-icon='inline-start' />
-            {t('Import MioRouter pricing')}
+            {t('Import pricing JSON')}
           </Button>
           <Button
             type='button'

@@ -620,6 +620,10 @@ func RelayTask(c *gin.Context) {
 			bc.TaskAudio = snap.TaskAudio
 			bc.TaskExprMode = true
 			bc.PerCallBilling = true
+		} else if relayInfo.ChannelType == constant.ChannelTypeHappyWan {
+			// HappyWan bills by actual video seconds from upstream usage; allow
+			// AdjustBillingOnComplete true-up even when model_price UsePrice is on.
+			bc.PerCallBilling = false
 		}
 		task.PrivateData.BillingContext = bc
 		task.Quota = result.Quota

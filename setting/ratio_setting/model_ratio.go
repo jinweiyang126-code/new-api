@@ -296,6 +296,10 @@ var defaultModelPrice = map[string]float64{
 	"mj_upload":                      0.05,
 	"sora-2":                         0.3,
 	"sora-2-pro":                     0.5,
+	// HappyWan: prefer tiered_expr (I/O × resolution). Defaults are 480P $/sec
+	// bases for model_price fallback (× resolution size 1/2/4).
+	"happywan":                       0.05,
+	"happywan-prime":                 0.068,
 	"gpt-4o-mini-tts":                0.3,
 	"veo-3.0-generate-001":           0.4,
 	"veo-3.0-fast-generate-001":      0.15,

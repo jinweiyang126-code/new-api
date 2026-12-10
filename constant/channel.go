@@ -60,6 +60,7 @@ const (
 	ChannelTypeNewAPI         = 60
 	ChannelTypeBasicRouter    = 61
 	ChannelTypeMioRouter      = 62
+	ChannelTypeHappyWan       = 63
 	ChannelTypeDummy          // this one is only for count, do not add any channel after this
 
 )
@@ -128,6 +129,7 @@ var ChannelBaseURLs = []string{
 	"",                                          //60
 	"https://api.basicrouter.ai/api",            //61 BasicRouter
 	"https://api.miorouter.com",                 //62 MioRouter
+	"",                                          //63 HappyWan (workspace host required, e.g. https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com)
 }
 
 var ChannelTypeNames = map[int]string{
@@ -190,6 +192,7 @@ var ChannelTypeNames = map[int]string{
 	ChannelTypeNewAPI:         "New API",
 	ChannelTypeBasicRouter:    "BasicRouter",
 	ChannelTypeMioRouter:      "MioRouter",
+	ChannelTypeHappyWan:       "HappyWan",
 }
 
 func GetChannelTypeName(channelType int) string {

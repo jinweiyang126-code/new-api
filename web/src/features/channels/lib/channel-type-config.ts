@@ -188,6 +188,19 @@ export const CHANNEL_TYPE_CONFIGS: Record<number, ChannelTypeConfig> = {
         'Vendor models e.g. mtree/Berry0.2_i2v_lora; chat models use OpenAI-compatible paths',
     },
   },
+  63: {
+    id: 63,
+    name: CHANNEL_TYPES[63],
+    icon: 'openai',
+    defaultBaseUrl: '',
+    hints: {
+      baseUrl:
+        'Required workspace host, e.g. https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com (do not use dashscope-intl)',
+      key: 'DashScope / Model Studio API Key',
+      models:
+        'happywan, happywan-prime. Prefer task billing expr with input_seconds/output_seconds for prime split pricing.',
+    },
+  },
 }
 
 /**

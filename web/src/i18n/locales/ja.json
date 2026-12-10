@@ -5353,6 +5353,17 @@
     "Protocol baseline for endpoint {{endpoint}}. Model-specific fields may differ — prefer upstream docs or a catalog override.": "Protocol baseline for endpoint {{endpoint}}. Model-specific fields may differ — prefer upstream docs or a catalog override.",
     "Parameters come from this model catalog configuration.": "Parameters come from this model catalog configuration.",
     "Parameter catalog (JSON)": "Parameter catalog (JSON)",
-    "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline.": "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline."
+    "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline.": "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline.",
+    "HappyWan": "HappyWan",
+    "HappyWan requires a Model Studio workspace Base URL (maas.aliyuncs.com). Do not reuse dashscope-intl or mix Qwen/Wan models on this channel.": "HappyWan には Model Studio のワークスペース専用 Base URL（maas.aliyuncs.com）が必要です。dashscope-intl を使わず、このチャネルに Qwen/Wan を混在させないでください。",
+    "DashScope / Model Studio API Key": "DashScope / Model Studio API Key",
+    "Required workspace host, e.g. https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com (do not use dashscope-intl)": "必須：ワークスペース専用ホスト例 https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com（dashscope-intl は不可）",
+    "happywan, happywan-prime. Prefer task billing expr with input_seconds/output_seconds for prime split pricing.": "モデル: happywan、happywan-prime。prime の入出力別料金はタスク課金式（input_seconds/output_seconds）を推奨。",
+    "Import pricing JSON": "料金 JSON をインポート",
+    "Imported {{count}} pricing entries (save to apply)": "{{count}} 件の料金をインポートしました（保存で適用）",
+    "Invalid pricing JSON": "料金 JSON が無効です",
+    "Merge into editor": "エディタにマージ",
+    "Overwrite existing keys": "既存キーを上書き",
+    "Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.": "料金インポート JSON を貼り付けてください（例: docs/testing/miorouter-mtree-pricing-import.json または happywan-official-pricing-import.json）。ModelPrice / ModelRatio / CompletionRatio / BillingMode / BillingExpr をマージします。動画モデルは通常 tiered_expr を使います。マージ後に保存してください。"
   }
 }

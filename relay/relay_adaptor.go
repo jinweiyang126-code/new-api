@@ -38,6 +38,7 @@ import (
 	taskali "github.com/QuantumNous/new-api/relay/channel/task/ali"
 	taskbasicrouter "github.com/QuantumNous/new-api/relay/channel/task/basicrouter"
 	taskdoubao "github.com/QuantumNous/new-api/relay/channel/task/doubao"
+	taskhappywan "github.com/QuantumNous/new-api/relay/channel/task/happywan"
 	taskmiorouter "github.com/QuantumNous/new-api/relay/channel/task/miorouter"
 	taskGemini "github.com/QuantumNous/new-api/relay/channel/task/gemini"
 	"github.com/QuantumNous/new-api/relay/channel/task/hailuo"
@@ -180,6 +181,8 @@ func GetTaskAdaptor(platform constant.TaskPlatform) channel.TaskAdaptor {
 			return &taskbasicrouter.TaskAdaptor{}
 		case constant.ChannelTypeMioRouter:
 			return &taskmiorouter.TaskAdaptor{}
+		case constant.ChannelTypeHappyWan:
+			return &taskhappywan.TaskAdaptor{}
 		}
 	}
 	return nil
