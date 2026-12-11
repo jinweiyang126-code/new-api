@@ -22,7 +22,6 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ChangeEvent,
   type FocusEvent,
@@ -96,8 +95,10 @@ import {
   exprUsesTaskVars,
   generateExprFromVisualConfig,
   getTierCacheMode,
+  isVisualPlaceholderExpr,
   normalizeVisualConfig,
   normalizeVisualTier,
+  resolveTieredEditorBootstrap,
   tryParseVisualConfig,
 } from '@/features/pricing/lib/tier-expr'
 import { cn } from '@/lib/utils'
@@ -1772,9 +1773,11 @@ export const TieredPricingEditor = memo(function TieredPricingEditor({
   onRequestRuleExprChange,
 }: TieredPricingEditorProps) {
   const { t } = useTranslation()
-  const [editorMode, setEditorMode] = useState<EditorMode>('visual')
-  const [visualConfig, setVisualConfig] = useState<VisualConfig | null>(() =>
-    tryParseVisualConfig(currentExpr)
+  const [editorMode, setEditorMode] = useState<EditorMode>(
+    () => resolveTieredEditorBootstrap(currentExpr).mode
+  )
+  const [visualConfig, setVisualConfig] = useState<VisualConfig | null>(
+    () => resolveTieredEditorBootstrap(currentExpr).visualConfig
   )
   const [rawExpr, setRawExpr] = useState(() =>
     combineBillingExpr(currentExpr || '', currentRequestRuleExpr || '')
@@ -1782,30 +1785,18 @@ export const TieredPricingEditor = memo(function TieredPricingEditor({
   const [requestRuleGroups, setRequestRuleGroups] = useState<
     RequestRuleGroup[]
   >(() => tryParseRequestRuleExpr(currentRequestRuleExpr) || [])
-  const initRef = useRef(false)
 
+  // Panel usually remounts via key; re-bootstrap when switching models without remount.
   useEffect(() => {
-    if (initRef.current) return
-    initRef.current = true
-    const parsedConfig = tryParseVisualConfig(currentExpr)
-    if (parsedConfig) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setVisualConfig(parsedConfig)
-      setEditorMode('visual')
-    } else if (currentExpr) {
-      setVisualConfig(null)
-      setEditorMode('raw')
-    } else {
-      setVisualConfig(createDefaultVisualConfig())
-    }
+    const next = resolveTieredEditorBootstrap(currentExpr)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEditorMode(next.mode)
+    setVisualConfig(next.visualConfig)
     setRawExpr(
       combineBillingExpr(currentExpr || '', currentRequestRuleExpr || '')
     )
     setRequestRuleGroups(tryParseRequestRuleExpr(currentRequestRuleExpr) || [])
-  }, [currentExpr, currentRequestRuleExpr])
-
-  useEffect(() => {
-    initRef.current = false
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on model switch; typing must not reset
   }, [modelName])
 
   const canUseVisualRules = useMemo(() => {
@@ -1822,9 +1813,16 @@ export const TieredPricingEditor = memo(function TieredPricingEditor({
   }, [editorMode, visualConfig, rawExpr])
 
   useEffect(() => {
-    if (effectiveExpr !== currentExpr) {
-      onBillingExprChange(effectiveExpr)
+    if (effectiveExpr === currentExpr) return
+    // Never clobber a real task/raw expression with the empty visual default.
+    if (
+      currentExpr &&
+      !tryParseVisualConfig(currentExpr) &&
+      isVisualPlaceholderExpr(effectiveExpr)
+    ) {
+      return
     }
+    onBillingExprChange(effectiveExpr)
   }, [effectiveExpr, currentExpr, onBillingExprChange])
 
   useEffect(() => {
@@ -1860,11 +1858,17 @@ export const TieredPricingEditor = memo(function TieredPricingEditor({
         const { billingExpr, requestRuleExpr: ruleStr } =
           splitBillingExprAndRequestRules(rawExpr)
         const parsed = tryParseVisualConfig(billingExpr)
-        if (parsed) {
-          setVisualConfig(parsed)
-        } else {
-          setVisualConfig(createDefaultVisualConfig())
+        // Task/video formulas cannot be represented visually; switching would
+        // replace them with p*0+c*0. Stay in expression mode instead.
+        if (!parsed) {
+          toast.message(
+            t(
+              'This expression is too complex for the visual editor. Please switch to expression mode to edit.'
+            )
+          )
+          return
         }
+        setVisualConfig(parsed)
         const parsedGroups = tryParseRequestRuleExpr(ruleStr)
         setRequestRuleGroups(parsedGroups || [])
         onRequestRuleExprChange(ruleStr)

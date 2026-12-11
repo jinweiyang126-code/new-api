@@ -243,6 +243,45 @@ export function tryParseVisualConfig(
   }
 }
 
+export type TieredEditorMode = 'visual' | 'raw'
+
+export type TieredEditorBootstrap = {
+  mode: TieredEditorMode
+  visualConfig: VisualConfig | null
+}
+
+/**
+ * Choose visual vs raw editor mode from an existing billing expression.
+ * Task/video formulas (seconds, resolution, …) are not representable in the
+ * chat visual builder; they must open in raw mode so we do not regenerate the
+ * default `p * 0 + c * 0` placeholder and overwrite the real expression.
+ */
+export function resolveTieredEditorBootstrap(
+  exprStr: string | null | undefined
+): TieredEditorBootstrap {
+  const expr = (exprStr || '').trim()
+  const parsed = tryParseVisualConfig(expr)
+  if (parsed) {
+    return { mode: 'visual', visualConfig: parsed }
+  }
+  if (expr) {
+    return { mode: 'raw', visualConfig: null }
+  }
+  return { mode: 'visual', visualConfig: createDefaultVisualConfig() }
+}
+
+/** True when `effective` is the empty visual placeholder, not a real tariff. */
+export function isVisualPlaceholderExpr(
+  exprStr: string | null | undefined
+): boolean {
+  const expr = (exprStr || '').trim()
+  return (
+    expr === 'p * 0 + c * 0' ||
+    expr === 'tier("base", p * 0 + c * 0)' ||
+    expr === 'tier("default", p * 0 + c * 0)'
+  )
+}
+
 // ---------------------------------------------------------------------------
 // Local cost evaluator (for the estimator preview)
 // ---------------------------------------------------------------------------
