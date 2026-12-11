@@ -1,0 +1,358 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+Landing page scoped theme — Figma UnionMeta Home (Dark + Light).
+Only applies under .landing-theme; does not change global theme.css.
+Tokens follow html.light / html.dark from ThemeProvider.
+*/
+
+/* Dark — Figma Home / Dark (#1e1e1e) */
+.dark .landing-theme {
+  --background: #1e1e1e;
+  --foreground: #f4f4f4;
+  --card: #212121;
+  --card-foreground: #f4f4f4;
+  --popover: #212121;
+  --popover-foreground: #f4f4f4;
+  --primary: #DDFF00;
+  --primary-foreground: #1e1e1e;
+  --secondary: #2a2a2a;
+  --secondary-foreground: #f4f4f4;
+  --muted: #212121;
+  --muted-foreground: #a3a3a3;
+  --accent: #2a2a2a;
+  --accent-foreground: #f4f4f4;
+  --border: #3a3a3a;
+  --input: #2e2e2e;
+  --ring: #DDFF00;
+
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Light — Figma Home / Light */
+.light .landing-theme {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #fdfdfd;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #28282F;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f0f2;
+  --secondary-foreground: #141b25;
+  --muted: #f5f5f6;
+  --muted-foreground: #606060;
+  --accent: #f0f0f2;
+  --accent-foreground: #141b25;
+  --border: #e8e8e8;
+  --input: #e8e8e8;
+  --ring: #28282F;
+  --landing-org-bg: #f3f7ff;
+  --landing-org-border: #cbddfe;
+  --landing-tile-shadow: 0 0 13.15px rgba(0, 0, 0, 0.06);
+  --landing-outline: #3a3a3a;
+
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.dark .landing-theme {
+  --landing-org-bg: color-mix(in srgb, #33b1ff 12%, var(--card));
+  --landing-org-border: color-mix(in srgb, #33b1ff 35%, var(--border));
+  --landing-tile-shadow: none;
+  --landing-outline: var(--border);
+}
+
+.landing-theme .landing-hero-gradient {
+  background-image: linear-gradient(
+    123deg,
+    rgb(0, 189, 255) 7.7%,
+    rgb(159, 102, 255) 53.4%,
+    rgb(218, 86, 220) 99%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Keep paint box >= glyph ink so trailing letters are not clipped */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/*
+ * Hero glows — Figma Hero / Dark|Light ellipses on 1920×975 artboard:
+ *   6019 top   center ~50% 6%   size ~61%×28%
+ *   6018 left  center ~6% 61%   size ~61%×28%
+ *   6017 right center ~94% 43%  size ~57%×23%
+ * Ellipse size is expanded in CSS to approximate Figma Gaussian blur.
+ */
+/* Theme-linked glow colors retain the same placement and soft edges. */
+.dark .landing-theme {
+  --landing-glow-primary: rgb(221 255 0 / 15%);
+  --landing-glow-secondary: rgb(74 222 128 / 12%);
+  --landing-glow-tertiary: rgb(45 212 191 / 10%);
+}
+.light .landing-theme {
+  --landing-glow-primary: rgb(221 255 0 / 16%);
+  --landing-glow-secondary: rgb(105 190 65 / 16%);
+  --landing-glow-tertiary: rgb(96 165 250 / 18%);
+}
+.landing-theme .landing-glow {
+  background:
+    radial-gradient(ellipse 72% 58% at 50% 6%, var(--landing-glow-primary) 0%, transparent 68%),
+    radial-gradient(ellipse 72% 58% at 6% 61%, var(--landing-glow-secondary) 0%, transparent 68%),
+    radial-gradient(ellipse 68% 52% at 94% 43%, var(--landing-glow-tertiary) 0%, transparent 68%);
+}
+.landing-theme .landing-cta-glow {
+  background:
+    radial-gradient(ellipse 70% 55% at 5% 100%, var(--landing-glow-secondary) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 55% at 45% 105%, var(--landing-glow-primary) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 55% at 85% 110%, var(--landing-glow-tertiary) 0%, transparent 65%);
+}
+
+/* Paint the fixed header across the viewport; keep navigation content centered. */
+.landing-theme > header {
+  border-bottom: 1px solid transparent;
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition:
+    border-color 300ms ease,
+    background-color 300ms ease,
+    backdrop-filter 300ms ease;
+}
+
+.landing-theme > header:has(nav[class*='backdrop-blur-']) {
+  border-bottom-color: #e8e8e8;
+  background-color: rgb(255 255 255 / 70%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark .landing-theme > header:has(nav[class*='backdrop-blur-']) {
+  border-bottom-color: #2e2e2e;
+  background-color: rgb(30 30 30 / 70%);
+}
+
+.landing-theme > header > div > nav {
+  background-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Light landing footer copyright and legal links. */
+.light .landing-theme footer > div > div:last-child > p,
+.light .landing-theme footer > div > div:last-child > nav :is(a, button) {
+  color: #939393;
+}
+
+/* Figma legal article typography, shared by privacy and terms. */
+.legal-article {
+  font-family: 'Public Sans Variable', 'Public Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 26px;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.legal-article h1 {
+  margin: 0 0 16px;
+  color: var(--foreground);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 52px;
+  letter-spacing: -0.48px;
+}
+
+.legal-article-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.legal-article h2,
+.legal-article h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-weight: 500;
+  line-height: 32px;
+}
+
+.legal-article h2 {
+  font-size: 24px;
+}
+.legal-article h3 {
+  font-size: 20px;
+}
+.legal-article p {
+  margin: 0;
+  white-space: pre-line;
+}
+.legal-article ul,
+.legal-article ol {
+  margin: 0;
+  padding-left: 24px;
+}
+.legal-article ul {
+  list-style: disc;
+}
+.legal-article ol {
+  list-style: decimal;
+}
+.legal-article a,
+.legal-article a:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.legal-table-scroll {
+  margin-top: 40px;
+  overflow-x: auto;
+}
+.legal-article table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.legal-article th,
+.legal-article td {
+  padding: 16px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.legal-article th {
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.legal-article td {
+  font-size: 13px;
+  line-height: 20px;
+}
+.legal-article td > * + * {
+  margin-top: 16px;
+}
+
+/* Center shared footer content within the requested height. */
+.site-footer {
+  height: 500px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+.site-footer > div {
+  width: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Preserve the exported wordmark; adapt white lettering on light surfaces. */
+
+
+/* OpenRouter-inspired restrained accent treatment. Neutral surfaces stay unchanged. */
+.landing-theme .landing-hero-gradient {
+  background-image: none;
+  color: var(--primary);
+}
+/* Alphast accents on OpenRouter-inspired dark neutral surfaces. */
+.dark .landing-theme {
+  --background: hsl(197.1 53.8% 2.5%);
+  --foreground: #fcfcfe;
+  --card: hsl(197 30% 4.5%);
+  --card-foreground: #fcfcfe;
+  --popover: hsl(197 30% 4.5%);
+  --popover-foreground: #fcfcfe;
+  --primary: #DDFF00;
+  --primary-foreground: #03080a;
+  --secondary: rgb(252 252 254 / 6%);
+  --secondary-foreground: #fcfcfe;
+  --muted: rgb(252 252 254 / 3.1%);
+  --muted-foreground: #9fa1a4;
+  --accent: rgb(221 255 0 / 7.8%);
+  --accent-foreground: #DDFF00;
+  --border: rgb(252 252 254 / 7.8%);
+  --input: rgb(252 252 254 / 7.8%);
+  --ring: #DDFF00;
+  --landing-org-bg: var(--card);
+  --landing-org-border: var(--border);
+}
+.dark .landing-theme > header:has(nav[class*='backdrop-blur-']) {
+  border-bottom-color: var(--border);
+  background-color: color-mix(in srgb, var(--background) 85%, transparent);
+}
+
+
+/* OpenRouter-inspired light neutrals, with Alphast brand accents. */
+.light .landing-theme {
+  --background: #fcfcfe;
+  --foreground: #03080a;
+  --card: #ffffff;
+  --card-foreground: #03080a;
+  --popover: #ffffff;
+  --popover-foreground: #03080a;
+  --primary: #28282F;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(3 8 10 / 3.1%);
+  --secondary-foreground: #03080a;
+  --muted: rgb(3 8 10 / 3.1%);
+  --muted-foreground: #505456;
+  --accent: rgb(40 40 47 / 7.8%);
+  --accent-foreground: #28282F;
+  --border: rgb(3 8 10 / 7.8%);
+  --input: rgb(3 8 10 / 7.8%);
+  --ring: #28282F;
+  --landing-org-bg: var(--card);
+  --landing-org-border: var(--border);
+  --landing-outline: rgb(3 8 10 / 24%);
+  --landing-tile-shadow: 0 2px 12px rgb(3 8 10 / 3%);
+}
+.light .landing-theme > header:has(nav[class*='backdrop-blur-']) {
+  border-bottom-color: var(--border);
+  background-color: rgb(252 252 254 / 85%);
+}
+.light .landing-theme footer > div > div:last-child > p,
+.light .landing-theme footer > div > div:last-child > nav :is(a, button) {
+  color: var(--muted-foreground);
+}
+
+.light .landing-theme img[src='/landing/alphast-mark.svg'] {
+  content: url('../../public/landing/alphast-mark-light.svg');
+}
+
+.landing-theme .landing-models-glow {
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--primary) 8%, transparent), transparent 70%);
+}
+
+/* Match the dark-mode glow geometry, with the brand citron tint in light mode. */
+.light .landing-theme .landing-models-glow {
+  background: radial-gradient(ellipse at center, rgb(221 255 0 / 8%), transparent 70%);
+}
+
+/* Light CTA glow order: citron, grass green, blue. */
+.light .landing-theme .landing-cta-glow {
+  background:
+    radial-gradient(ellipse 70% 55% at 5% 100%, var(--landing-glow-primary) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 55% at 45% 105%, var(--landing-glow-secondary) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 55% at 85% 110%, var(--landing-glow-tertiary) 0%, transparent 65%);
+}
+
+.light .landing-theme .landing-glow {
+  background:
+    radial-gradient(ellipse 72% 58% at 6% 61%, var(--landing-glow-primary), transparent 68%),
+    radial-gradient(ellipse 72% 58% at 50% 6%, var(--landing-glow-secondary), transparent 68%),
+    radial-gradient(ellipse 68% 52% at 94% 43%, var(--landing-glow-tertiary), transparent 68%);
+}
+
+/* Keep the compact navigation inset before desktop side margins take over. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .landing-theme > header > div[class*='max-w-[1200px]'] {
+    padding-inline: 24px;
+  }
+}

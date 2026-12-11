@@ -1,0 +1,123 @@
+
+:root:where(:not(:has(body[data-theme-preset]))), .light:where(:not(:has(body[data-theme-preset]))), .light:where(:not(:has(body[data-theme-preset]))) .landing-theme, .light:where(:not(:has(body[data-theme-preset]))) .auth-theme {
+  --primary: #28282F;
+  --primary-foreground: #FBFBFB;
+  --ring: #28282F;
+  --sidebar-primary: #28282F;
+  --sidebar-primary-foreground: #FBFBFB;
+}
+.dark:where(:not(:has(body[data-theme-preset]))), .dark:where(:not(:has(body[data-theme-preset]))) .landing-theme, .dark:where(:not(:has(body[data-theme-preset]))) .auth-theme {
+  --primary: #DDFF00;
+  --primary-foreground: #04080A;
+  --ring: #DDFF00;
+  --sidebar-primary: #DDFF00;
+  --sidebar-primary-foreground: #04080A;
+}
+
+.light img[src='/landing/alphast-mark.svg'] {
+  content: url('../../public/landing/alphast-mark-light.svg');
+}
+
+:root:where(:not(:has(body[data-theme-preset]))) {
+  --color-black: #04080A;
+  --color-white: #FBFBFB;
+}
+:root:where(:not(:has(body[data-theme-preset]))), .light:where(:not(:has(body[data-theme-preset]))), .light:where(:not(:has(body[data-theme-preset]))) .landing-theme, .light:where(:not(:has(body[data-theme-preset]))) .auth-theme {
+  --foreground: #04080A;
+  --card-foreground: #04080A;
+  --popover-foreground: #04080A;
+  --secondary-foreground: #04080A;
+  --sidebar-foreground: #04080A;
+}
+.dark:where(:not(:has(body[data-theme-preset]))), .dark:where(:not(:has(body[data-theme-preset]))) .landing-theme, .dark:where(:not(:has(body[data-theme-preset]))) .auth-theme {
+  --foreground: #FBFBFB;
+  --card-foreground: #FBFBFB;
+  --popover-foreground: #FBFBFB;
+  --secondary-foreground: #FBFBFB;
+  --sidebar-foreground: #FBFBFB;
+}
+
+/* Shared dark form surfaces, including authentication and browser autofill. */
+.dark:where(:not(:has(body[data-theme-preset]))) :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='submit']):not([type='button']), textarea, [data-slot='select-trigger']) {
+  background-color: #0C1012;
+  color: #FBFBFB;
+}
+.dark:where(:not(:has(body[data-theme-preset]))) :is(input, textarea, [data-slot='select-trigger']):not(:focus):not([aria-invalid='true']) {
+  border-color: #24282A;
+}
+.dark:where(:not(:has(body[data-theme-preset]))) .auth-theme :is(input, textarea)::placeholder,
+.dark:where(:not(:has(body[data-theme-preset]))) :is(input, textarea)::placeholder,
+.dark:where(:not(:has(body[data-theme-preset]))) [data-slot='select-trigger'][data-placeholder] {
+  color: #565A5C;
+  opacity: 1;
+}
+.dark:where(:not(:has(body[data-theme-preset]))) input:-webkit-autofill,
+.dark:where(:not(:has(body[data-theme-preset]))) input:-webkit-autofill:hover,
+.dark:where(:not(:has(body[data-theme-preset]))) input:-webkit-autofill:focus,
+.dark:where(:not(:has(body[data-theme-preset]))) .auth-theme input:-webkit-autofill,
+.dark:where(:not(:has(body[data-theme-preset]))) .auth-theme input:-webkit-autofill:hover,
+.dark:where(:not(:has(body[data-theme-preset]))) .auth-theme input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #FBFBFB;
+  box-shadow: inset 0 0 0 1000px #0C1012;
+  caret-color: #FBFBFB;
+}
+
+/* One default page background across default dark page shells. */
+.dark:where(:not(:has(body[data-theme-preset]))),
+.dark:where(:not(:has(body[data-theme-preset]))) .landing-theme,
+.dark:where(:not(:has(body[data-theme-preset]))) .auth-theme {
+  --background: #04080A;
+  --sidebar: #04080A;
+}
+
+/* Shared management-console surfaces and selected navigation states. */
+:root:where(:not(:has(body[data-theme-preset]))), .light:where(:not(:has(body[data-theme-preset]))) {
+  --accent: rgb(40 40 47 / 7.8%);
+  --accent-foreground: #04080A;
+  --sidebar-accent: rgb(40 40 47 / 7.8%);
+  --sidebar-accent-foreground: #04080A;
+  --chart-1: #28282F;
+}
+.dark:where(:not(:has(body[data-theme-preset]))) {
+  --card: #080D0F;
+  --popover: #0C1012;
+  --secondary: #0C1012;
+  --muted: #0C1012;
+  --table-header: #0C1012;
+  --table-header-hover: var(--table-header);
+  --accent: rgb(221 255 0 / 7.8%);
+  --accent-foreground: #FBFBFB;
+  --border: rgb(251 251 251 / 7.8%);
+  --input: #24282A;
+  --sidebar-border: rgb(251 251 251 / 7.8%);
+  --sidebar-accent: rgb(221 255 0 / 7.8%);
+  --sidebar-accent-foreground: #DDFF00;
+  --chart-1: #DDFF00;
+}
+
+.dark:where(:not(:has(body[data-theme-preset]))) [data-slot='table-header'] > [data-slot='table-row']:hover {
+  background-color: transparent;
+}
+
+.dark:where(:not(:has(body[data-theme-preset]))) [data-slot='table-body'] > [data-slot='table-row']:hover,
+.dark:where(:not(:has(body[data-theme-preset]))) [data-slot='table-body'] > [data-slot='table-row']:hover > [data-slot='table-cell'].sticky {
+  background-color: var(--table-header);
+}
+
+:root:where(:not(:has(body[data-theme-preset]))) .playground-prompt-input:focus-within {
+  border-color: var(--foreground);
+  box-shadow: none;
+  transition: none;
+}
+
+/* Pointer and keyboard focus share the same crisp white input border. */
+.dark:where(:not(:has(body[data-theme-preset]))) :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='submit']):not([type='button']), textarea):focus {
+  border-color: #FBFBFB;
+  box-shadow: none;
+  outline: none;
+}
+
+.dark:where(:not(:has(body[data-theme-preset]))) input:-webkit-autofill:focus,
+.dark:where(:not(:has(body[data-theme-preset]))) .auth-theme input:-webkit-autofill:focus {
+  box-shadow: inset 0 0 0 1000px #0C1012;
+}
