@@ -215,12 +215,36 @@ func TestTaskBillingOtherFiltersHistoricalOtherRatios(t *testing.T) {
 
 	other := taskBillingOther(task)
 
+	assert.Equal(t, true, other["is_task"])
 	assert.Equal(t, 2.0, other["seconds"])
 	assert.Equal(t, 1.0, other["identity"])
 	assert.NotContains(t, other, "zero")
 	assert.NotContains(t, other, "negative")
 	assert.NotContains(t, other, "nan")
 	assert.NotContains(t, other, "inf")
+}
+
+func TestTaskBillingOtherTaskExprMode(t *testing.T) {
+	task := makeTask(1, 1, 100, 0, BillingSourceWallet, 0)
+	expr := `tier("happywan", (input_seconds + output_seconds) * 0.1)`
+	task.PrivateData.BillingContext.TaskExprMode = true
+	task.PrivateData.BillingContext.BillingMode = "tiered_expr"
+	task.PrivateData.BillingContext.ExprString = expr
+	task.PrivateData.BillingContext.ModelPrice = 0.5
+	task.PrivateData.BillingContext.TaskSeconds = 5
+	task.PrivateData.BillingContext.TaskResolution = "720p"
+
+	other := taskBillingOther(task)
+
+	assert.Equal(t, true, other["is_task"])
+	assert.Equal(t, true, other["task_expr_mode"])
+	assert.Equal(t, "tiered_expr", other["billing_mode"])
+	assert.Equal(t, 0.5, other["model_price"])
+	assert.Equal(t, 5.0, other["task_seconds"])
+	assert.Equal(t, "720p", other["task_resolution"])
+	encoded, ok := other["expr_b64"].(string)
+	require.True(t, ok)
+	require.NotEmpty(t, encoded)
 }
 
 func TestTaskBillingContextPriceDataFiltersMultiplier(t *testing.T) {

@@ -32,6 +32,8 @@ export {
   getUpstreamSourceLabel,
   getUpstreamSourceVariant,
   isViolationFeeLog,
+  isTaskExprBillingLog,
+  getTieredBillingSummary,
 } from './format'
 
 // Filter utilities

@@ -230,6 +230,9 @@ export interface LogOtherData {
   reject_reason?: string
   // Task-related fields (for refund logs, type=6)
   is_task?: boolean
+  // True when the settled amount came from a task/video USD expression
+  // (seconds/resolution/…), not chat token rates.
+  task_expr_mode?: boolean
   task_id?: string
   reason?: string
   // Subscription billing fields

@@ -344,10 +344,24 @@ export function hasAnyCacheTokens(
   )
 }
 
+/**
+ * Task / video expressions settle to a USD amount (stored as model_price).
+ * They should not use the chat-style DynamicPricingBreakdown ($/M table).
+ */
+export function isTaskExprBillingLog(
+  other: LogOtherData | null | undefined
+): boolean {
+  if (!other) return false
+  return other.task_expr_mode === true || other.is_task === true
+}
+
 export function getTieredBillingSummary(
   other: LogOtherData | null
 ): TieredBillingSummary | null {
   if (!other || other.billing_mode !== 'tiered_expr') return null
+  // Task expr tiers rarely expose chat inputPrice/outputPrice fields; skip
+  // chat-oriented summary so callers fall back to settled model_price.
+  if (isTaskExprBillingLog(other)) return null
   const exprStr = decodeBillingExprB64(other.expr_b64)
   if (!exprStr) return null
   const tiers = parseTiersFromExpr(exprStr)

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/base64"
 	"fmt"
 	"strings"
 
@@ -9,6 +10,7 @@ import (
 	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/logger"
 	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/pkg/billingexpr"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 	"github.com/QuantumNous/new-api/types"
@@ -50,6 +52,20 @@ func LogTaskConsumption(c *gin.Context, info *relaycommon.RelayInfo) {
 	if info.IsModelMapped {
 		other["is_model_mapped"] = true
 		other["upstream_model_name"] = info.UpstreamModelName
+	}
+	// Task tiered_expr settles as UsePrice (one charge), but the amount came from
+	// the expression — persist billing_mode/expr so logs show Dynamic Pricing,
+	// not the fixed "Per-call" fallback. task_expr_mode tells the UI to skip the
+	// chat-style $/M tier table.
+	if snap := info.TieredBillingSnapshot; snap != nil && snap.BillingMode != "" {
+		var tierResult *billingexpr.TieredResult
+		if snap.EstimatedTier != "" {
+			tierResult = &billingexpr.TieredResult{MatchedTier: snap.EstimatedTier}
+		}
+		InjectTieredBillingInfo(other, info, tierResult)
+		if snap.TaskMode {
+			other["task_expr_mode"] = true
+		}
 	}
 	attachQuotaSaturation(c, info, other)
 	model.RecordConsumeLog(c, info.UserId, model.RecordConsumeLogParams{
@@ -151,6 +167,7 @@ func updateTaskUsedQuota(task *model.Task, quota int) {
 // taskBillingOther 从 task 的 BillingContext 构建日志 Other 字段。
 func taskBillingOther(task *model.Task) map[string]interface{} {
 	other := make(map[string]interface{})
+	other["is_task"] = true
 	if bc := task.PrivateData.BillingContext; bc != nil {
 		other["model_price"] = bc.ModelPrice
 		if bc.ModelRatio > 0 {
@@ -163,7 +180,14 @@ func taskBillingOther(task *model.Task) map[string]interface{} {
 			}
 		}
 		if bc.TaskExprMode {
-			other["billing_mode"] = bc.BillingMode
+			if bc.BillingMode != "" {
+				other["billing_mode"] = bc.BillingMode
+			} else {
+				other["billing_mode"] = "tiered_expr"
+			}
+			if strings.TrimSpace(bc.ExprString) != "" {
+				other["expr_b64"] = base64.StdEncoding.EncodeToString([]byte(bc.ExprString))
+			}
 			other["task_expr_mode"] = true
 			other["task_seconds"] = bc.TaskSeconds
 			other["task_resolution"] = bc.TaskResolution
