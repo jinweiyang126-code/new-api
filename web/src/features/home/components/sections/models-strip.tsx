@@ -244,8 +244,8 @@ function BrandArc(props: { items: readonly IconItem[]; className?: string }) {
 function BrandStrip(props: { items: readonly IconItem[] }) {
   return (
     <>
-      <BrandRowFlat className='md:hidden' items={props.items} />
-      <div className='hidden md:block'>
+      <BrandRowFlat className='xl:hidden' items={props.items} />
+      <div className='hidden xl:block'>
         <BrandArc items={props.items} />
       </div>
     </>
@@ -259,18 +259,18 @@ export function ModelsStrip() {
     <section className='relative z-10 overflow-hidden px-6 py-16 md:py-24'>
       <div
         aria-hidden
-        className='pointer-events-none absolute inset-x-0 top-1/3 -z-10 mx-auto h-[60%] max-w-5xl rounded-[100%] bg-[radial-gradient(ellipse_at_center,rgba(123,80,227,0.08),transparent_70%)]'
+        className='pointer-events-none absolute inset-x-0 top-1/3 -z-10 mx-auto h-[60%] max-w-5xl rounded-[100%] landing-models-glow'
       />
 
       <div className='mx-auto max-w-[1200px]'>
-        <AnimateInView className='text-center'>
+        <AnimateInView className='flex flex-col items-center text-center'>
           <p className='text-muted-foreground mb-4 text-sm uppercase'>
             {t('Compatible models')}
           </p>
           <h2 className='text-foreground text-[clamp(1.75rem,4vw,46px)] leading-[1.13] font-semibold tracking-[-0.02em]'>
             {t('One protocol')}
           </h2>
-          <p className='text-muted-foreground mx-auto mt-[68px] max-w-[488px] text-base whitespace-nowrap max-sm:whitespace-normal'>
+          <p className='text-muted-foreground mx-auto mt-[108px] w-full text-center text-base xl:whitespace-nowrap'>
             {t('Models from OpenAI, Claude, Gemini, DeepSeek, Qwen, and more')}
           </p>
         </AnimateInView>

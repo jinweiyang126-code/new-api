@@ -17,8 +17,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+
+import { cn } from '@/lib/utils'
 
 import { AnimateInView } from '@/components/animate-in-view'
 import { Button } from '@/components/ui/button'
@@ -28,7 +30,6 @@ import {
   IconFeatureAccess,
   IconFeatureCost,
   IconFeatureReliability,
-  IconFigmaCheckBadge,
   IconLayers,
   IconVerify,
 } from '../landing-figma-icons'
@@ -77,7 +78,7 @@ export function Enterprise(props: EnterpriseProps) {
   return (
     <section className='relative z-10 px-6 py-16 md:py-24'>
       <div className='mx-auto max-w-[1200px]'>
-        <AnimateInView className='mb-8 text-center md:mb-10'>
+        <AnimateInView className='mb-8 flex flex-col items-center text-center md:mb-10'>
           <p className='text-muted-foreground mb-3 text-sm uppercase'>
             {t('Enterprise plan')}
           </p>
@@ -108,7 +109,7 @@ export function Enterprise(props: EnterpriseProps) {
                   <img
                     src={LANDING_LOGO_MARK_SRC}
                     alt=''
-                    className='size-6 object-contain'
+                    className='size-[27.72px] shrink-0 object-contain'
                     decoding='async'
                   />
                 </div>
@@ -120,7 +121,7 @@ export function Enterprise(props: EnterpriseProps) {
                     borderColor: 'var(--landing-org-border)',
                   }}
                 >
-                  <IconVerify className='size-5 shrink-0 text-[#33b1ff]' />
+                  <IconVerify className='size-5 shrink-0 text-primary' />
                   <div>
                     <p className='text-foreground text-sm font-semibold'>
                       {t('Organization')}
@@ -153,7 +154,7 @@ export function Enterprise(props: EnterpriseProps) {
 
               <div className='flex flex-col justify-center gap-8 px-6 py-10 md:px-10 lg:col-span-7'>
                 <div>
-                  <IconVerify className='mb-3 size-6 text-[#33b1ff]' />
+                  <IconVerify className='mb-3 size-6 text-primary' />
                   <h3 className='text-foreground text-base font-semibold'>
                     {t('Organization')}
                   </h3>
@@ -199,7 +200,13 @@ export function Enterprise(props: EnterpriseProps) {
                   <card.icon className='text-muted-foreground size-5' />
                 </div>
                 <div>
-                  <h3 className='text-foreground mb-6 text-lg font-medium capitalize'>
+                  <h3
+                    className={cn(
+                      'text-foreground mb-6 text-lg font-medium capitalize',
+                      card.title === 'Access Controls for Every Customer' &&
+                        'xl:tracking-[-0.04em]'
+                    )}
+                  >
                     {t(card.title)}
                   </h3>
                   <ul className='space-y-6'>
@@ -208,7 +215,7 @@ export function Enterprise(props: EnterpriseProps) {
                         key={bullet}
                         className='text-muted-foreground flex gap-2 text-base leading-snug'
                       >
-                        <IconFigmaCheckBadge className='mt-0.5 size-3.5 shrink-0 text-[#33b1ff]' />
+                        <Check aria-hidden='true' className='mt-0.5 size-5 shrink-0 text-primary' strokeWidth={2} />
                         <span>{t(bullet)}</span>
                       </li>
                     ))}

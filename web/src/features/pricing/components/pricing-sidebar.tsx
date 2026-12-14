@@ -114,7 +114,7 @@ function FilterRow(props: {
         'flex w-full items-center gap-2 rounded-[5px] py-2 pr-2 pl-5 text-left transition-colors',
         props.active
           ? 'bg-primary/10 text-foreground'
-          : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground'
+          : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground dark:hover:bg-[#0C1012]'
       )}
       title={props.option.label}
     >
@@ -298,7 +298,7 @@ export function PricingSidebar(props: PricingSidebarProps) {
     <aside
       style={props.style}
       className={cn(
-        'flex flex-col overflow-hidden rounded-[20px] border border-[#e8e8e8] bg-white p-5 dark:border-border/80 dark:bg-[#1E1E1F]',
+        'flex flex-col overflow-hidden rounded-[20px] border border-[#e8e8e8] bg-white p-5 dark:border-border/80 dark:bg-[#080d0f]',
         props.className
       )}
     >
@@ -323,7 +323,7 @@ export function PricingSidebar(props: PricingSidebarProps) {
         </Button>
       </div>
 
-      <div className='hover-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain'>
+      <div className='hover-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain -mr-4 pr-7 [scrollbar-gutter:stable]'>
         <FilterSection
           title={t('Groups')}
           icon={<FilterIconGroups className='size-4' />}

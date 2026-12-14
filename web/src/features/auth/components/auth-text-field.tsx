@@ -23,7 +23,7 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
 const fieldClass =
-  'h-11 rounded-[12px] border-border bg-input px-3 text-sm shadow-none hover:border-[#A3A3A3] md:text-sm focus-visible:border-[#A3A3A3] focus-visible:ring-0 focus-visible:ring-offset-0 aria-invalid:border-border aria-invalid:ring-0 aria-invalid:focus-visible:border-[#A3A3A3] dark:hover:border-[#2E2E2E] dark:aria-invalid:border-[#2E2E2E] dark:aria-invalid:ring-0 dark:aria-invalid:focus-visible:border-[#A3A3A3]'
+  'auth-text-field h-11 rounded-[12px] border-border bg-input px-3 text-sm shadow-none md:text-sm focus-visible:ring-0 focus-visible:ring-offset-0 aria-invalid:border-border aria-invalid:ring-0 dark:aria-invalid:border-[#2E2E2E]'
 
 type AuthTextFieldProps = React.ComponentProps<typeof Input> & {
   icon?: ReactNode
@@ -87,7 +87,7 @@ type AuthFieldLabelProps = {
 export function AuthFieldLabel({ label, extra }: AuthFieldLabelProps) {
   return (
     <div className='flex h-[22px] items-center justify-between'>
-      <span className='text-sm leading-[22px]'>{label}</span>
+      <span className='text-sm font-medium leading-[22px]'>{label}</span>
       {extra}
     </div>
   )

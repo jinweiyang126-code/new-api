@@ -112,6 +112,9 @@ export default defineConfig(({ envMode }) => {
       },
     },
     source: {
+      define: {
+        'process.env.ALPHAST_CONSOLE_PREVIEW': JSON.stringify(process.env.ALPHAST_CONSOLE_PREVIEW === '1'),
+      },
       entry: {
         index: './src/main.tsx',
       },
@@ -123,7 +126,7 @@ export default defineConfig(({ envMode }) => {
     },
     html: {
       template: './index.html',
-      favicon: './public/favicon.e86aaa02.ico',
+      favicon: './public/landing/alphast-mark.svg',
     },
     server: {
       // '::' so localhost (IPv6 ::1) works on Windows; dual-stack also covers IPv4

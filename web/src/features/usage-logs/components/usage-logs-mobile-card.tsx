@@ -398,7 +398,6 @@ function TaskLogsCard<TData>({
           label={t('Upstream Source')}
           cell={cells.get('upstream_source')}
         />
-        <SummaryField label={t('Cost')} cell={cells.get('quota')} />
         <SummaryField
           label={t('Result')}
           cell={cells.get('fail_reason')}

@@ -10,7 +10,7 @@
     },
     {
       "type": "p",
-      "text": "UnionMeta, Inc. (\"we\", \"us\" or \"our\") respects your privacy and we are committed to protecting it through our compliance with this Privacy Policy. We have created this Privacy Policy to inform you of our policies regarding the collection, use and disclosure of personal data and the choices you have associated with that information. Capitalized terms used but not defined in this Privacy Policy have the meaning given to them in our Terms of Service.",
+      "text": "Alphast (\"we\", \"us\" or \"our\") respects your privacy and we are committed to protecting it through our compliance with this Privacy Policy. We have created this Privacy Policy to inform you of our policies regarding the collection, use and disclosure of personal data and the choices you have associated with that information. Capitalized terms used but not defined in this Privacy Policy have the meaning given to them in our Terms of Service.",
       "weight": "normal",
       "leading": 26,
       "tracking": 0
@@ -25,7 +25,7 @@
     {
       "type": "list",
       "items": [
-        "Access the website located at https://unionmeta.ai/ and all corresponding webpages and websites that link to this Privacy Policy (the \"Site\");",
+        "Access the website located at https://alphast.ai/ and all corresponding webpages and websites that link to this Privacy Policy (the \"Site\");",
         "Interact with applications on third party websites and services, if those applications include links to this Privacy Policy;",
         "Utilize our Service."
       ],
@@ -155,7 +155,7 @@
     },
     {
       "type": "p",
-      "text": "UnionMeta does not use your Inputs or Outputs for model training.",
+      "text": "Alphast does not use your Inputs or Outputs for model training.",
       "weight": "normal",
       "leading": 26,
       "tracking": 0
@@ -187,7 +187,7 @@
     },
     {
       "type": "p",
-      "text": "If you submit image, audio or video data containing the voice or image of another person to a Model that performs biometric processing, you are responsible for ensuring that you have obtained appropriate notice and consent from that individual as required by applicable law. You should not submit another person's voice or image data to a biometric processing feature without their informed consent. UnionMeta acts as an intermediary, passing source image, audio and visual data to Models, and does not independently process or store this biometric data, or generate any biometric identifiers.",
+      "text": "If you submit image, audio or video data containing the voice or image of another person to a Model that performs biometric processing, you are responsible for ensuring that you have obtained appropriate notice and consent from that individual as required by applicable law. You should not submit another person's voice or image data to a biometric processing feature without their informed consent. Alphast acts as an intermediary, passing source image, audio and visual data to Models, and does not independently process or store this biometric data, or generate any biometric identifiers.",
       "weight": "normal",
       "leading": 26,
       "tracking": 0
@@ -364,7 +364,7 @@
         "Corporate Transactions. To a buyer or other successor in the event of a merger, divestiture, restructuring, reorganization, dissolution or sale or transfer of some or all of our assets, whether as a going concern or as part of bankruptcy, liquidation or similar proceeding, in which personal data held by us about our Site users and Users is among the assets transferred, and you agree to and do hereby consent to our assignment or transfer of rights to your personal data.",
         "Analytics. We may share aggregated, de-identified information (for example, aggregated trends about the general use of our Service) publicly and with our affiliates, subsidiaries, and partners.",
         "Consent. We may disclose your personal data for any purpose with your consent.",
-        "As Required by Law. Under certain circumstances your personal data may be subject to processing pursuant to laws, regulations, judicial or other government subpoenas, warrants, or orders. We may be required to disclose personal data in coordination with regulatory authorities in response to lawful requests by public authorities, including to meet national security or law enforcement requirements. We will preserve and disclose any and all information to law enforcement agencies or others if required to do so by law or in the good faith belief that such preservation or disclosure is reasonably necessary to: (a) comply with legal or regulatory process (such as a judicial proceeding, court order, or government inquiry) or obligations that we may owe pursuant to ethical and other professional rules, laws, and regulations; (b) enforce our Terms of Service and other policies; (c) respond to claims that any content violates the rights of third parties; or (d) protect the rights, property, or personal safety of UnionMeta, its employees, its users, its clients, and the public.",
+        "As Required by Law. Under certain circumstances your personal data may be subject to processing pursuant to laws, regulations, judicial or other government subpoenas, warrants, or orders. We may be required to disclose personal data in coordination with regulatory authorities in response to lawful requests by public authorities, including to meet national security or law enforcement requirements. We will preserve and disclose any and all information to law enforcement agencies or others if required to do so by law or in the good faith belief that such preservation or disclosure is reasonably necessary to: (a) comply with legal or regulatory process (such as a judicial proceeding, court order, or government inquiry) or obligations that we may owe pursuant to ethical and other professional rules, laws, and regulations; (b) enforce our Terms of Service and other policies; (c) respond to claims that any content violates the rights of third parties; or (d) protect the rights, property, or personal safety of Alphast, its employees, its users, its clients, and the public.",
         "With Model Providers. When you use our Service, we transmit your Inputs to the Model Provider(s) you select. Model Providers process your Inputs to generate Outputs and may, depending on their own terms and data practices, retain and use your Inputs and Outputs for their own purposes, such as model training and improvement. We contractually require Model Providers to comply with applicable data protection laws, but the Model Provider's own terms govern their independent use of your data to the extent permitted by our agreements. A list of Model Providers and links to their data practices is available here."
       ],
       "ordered": false
@@ -385,7 +385,7 @@
     },
     {
       "type": "p",
-      "text": "We strive to provide you with choices regarding the personal data you provide to us. If you do not wish to have your email address or other contact information used by us to promote our Service, you can opt-out by sending an email stating your request to support@unionmeta.com. You may also choose to stop receiving our promotional or marketing communications by following the \"unsubscribe\" instructions included in these messages. This opt out does not apply to information provided by us as a result of your participation in our product release, product service experience or other transactions. Please note that \"opt-out\" and \"unsubscribe\" requests may not take effect immediately and may take a reasonable amount of time to receive, process and apply, during which time your information shall remain subject to the prior privacy settings. Additionally, you should be aware that any information provided to third parties prior to your election to opt-out or unsubscribe will not be retrieved or rescinded, unless required by applicable law.",
+      "text": "We strive to provide you with choices regarding the personal data you provide to us. If you do not wish to have your email address or other contact information used by us to promote our Service, you can opt-out by sending an email stating your request to support@alphast.ai. You may also choose to stop receiving our promotional or marketing communications by following the \"unsubscribe\" instructions included in these messages. This opt out does not apply to information provided by us as a result of your participation in our product release, product service experience or other transactions. Please note that \"opt-out\" and \"unsubscribe\" requests may not take effect immediately and may take a reasonable amount of time to receive, process and apply, during which time your information shall remain subject to the prior privacy settings. Additionally, you should be aware that any information provided to third parties prior to your election to opt-out or unsubscribe will not be retrieved or rescinded, unless required by applicable law.",
       "weight": "normal",
       "leading": 26,
       "tracking": 0
@@ -413,14 +413,14 @@
     },
     {
       "type": "p",
-      "text": "We are committed to ensuring that your personal data is kept accurate and up to date. However, it is up to you to update it with any changes. You can review and change your personal data by logging into the Site and visiting your account profile page. You may also send us an email at support@unionmeta.com to request access to, or to correct any personal data that you have provided to us. We may not accommodate a request to change information if we believe the change would violate any law or legal requirement or cause the information to be incorrect.",
+      "text": "We are committed to ensuring that your personal data is kept accurate and up to date. However, it is up to you to update it with any changes. You can review and change your personal data by logging into the Site and visiting your account profile page. You may also send us an email at support@alphast.ai to request access to, or to correct any personal data that you have provided to us. We may not accommodate a request to change information if we believe the change would violate any law or legal requirement or cause the information to be incorrect.",
       "weight": "normal",
       "leading": 26,
       "tracking": 0
     },
     {
       "type": "p",
-      "text": "If you no longer wish to use our Service, or no longer wish to have your personal data be processed, you may request to delete your account and the information in your account, subject to certain limitations, by emailing us at support@unionmeta.com. Once you submit your request, we will send an email to the email address linked to your account requesting that you confirm your deletion request. Once you confirm your request to delete your account and data, your account will no longer be accessible while we process your request. Once you confirm your request, this process cannot be canceled, undone, withdrawn, or reversed. When your account is deleted, all associated personal data is deleted, unless we are required to maintain it for regulatory and compliance purposes or for a legal or business necessity.",
+      "text": "If you no longer wish to use our Service, or no longer wish to have your personal data be processed, you may request to delete your account and the information in your account, subject to certain limitations, by emailing us at support@alphast.ai. Once you submit your request, we will send an email to the email address linked to your account requesting that you confirm your deletion request. Once you confirm your request to delete your account and data, your account will no longer be accessible while we process your request. Once you confirm your request, this process cannot be canceled, undone, withdrawn, or reversed. When your account is deleted, all associated personal data is deleted, unless we are required to maintain it for regulatory and compliance purposes or for a legal or business necessity.",
       "weight": "normal",
       "leading": 26,
       "tracking": 0
@@ -441,14 +441,14 @@
     },
     {
       "type": "p",
-      "text": "To exercise your rights, you or your authorized agent may submit a request by email at support@unionmeta.com. We may first request additional information to verify your identity before processing your request.",
+      "text": "To exercise your rights, you or your authorized agent may submit a request by email at support@alphast.ai. We may first request additional information to verify your identity before processing your request.",
       "weight": "normal",
       "leading": 26,
       "tracking": 0
     },
     {
       "type": "p",
-      "text": "• Right to know. You have the right to know what personal data UnionMeta processes about you, including categories of personal data, the categories of sources from which it is collected, the business or commercial purposes for collection, and categories of third parties to whom we disclose it.\n• Access and data portability. You have the right to request a copy of the personal data we process about you, subject to certain exceptions and conditions. You may also have the right to export your information in certain cases.\n• Deletion. You have the right to request that we delete personal data we have collected from you when you use our Service, subject to certain exceptions.\n• Correction. You have the right to request that we correct inaccurate personal data we have retained about you, subject to certain exceptions.\n• Objection. You have the right to object to processing of your personal data, subject to certain exceptions. You can opt out of marketing and advertising communications by following the directions in this section.\n• Restriction. You have the right to restrict our processing of personal data in certain circumstances.\n• Withdrawal of consent. Where our processing of your personal data is based on your consent, you have the right to withdraw consent, but that withdrawal does not affect the lawfulness of processing based on consent provided before your withdrawal.\n• Sale and targeted marketing of our products and Services. We do not \"sell\" your personal data as that term is defined by applicable laws and regulations. You can opt out of sharing your personal data for targeted advertising by following the directions in this section.",
+      "text": "• Right to know. You have the right to know what personal data Alphast processes about you, including categories of personal data, the categories of sources from which it is collected, the business or commercial purposes for collection, and categories of third parties to whom we disclose it.\n• Access and data portability. You have the right to request a copy of the personal data we process about you, subject to certain exceptions and conditions. You may also have the right to export your information in certain cases.\n• Deletion. You have the right to request that we delete personal data we have collected from you when you use our Service, subject to certain exceptions.\n• Correction. You have the right to request that we correct inaccurate personal data we have retained about you, subject to certain exceptions.\n• Objection. You have the right to object to processing of your personal data, subject to certain exceptions. You can opt out of marketing and advertising communications by following the directions in this section.\n• Restriction. You have the right to restrict our processing of personal data in certain circumstances.\n• Withdrawal of consent. Where our processing of your personal data is based on your consent, you have the right to withdraw consent, but that withdrawal does not affect the lawfulness of processing based on consent provided before your withdrawal.\n• Sale and targeted marketing of our products and Services. We do not \"sell\" your personal data as that term is defined by applicable laws and regulations. You can opt out of sharing your personal data for targeted advertising by following the directions in this section.",
       "weight": "normal",
       "leading": 26,
       "tracking": 0
@@ -490,7 +490,7 @@
     },
     {
       "type": "p",
-      "text": "The Site may be linked to, rely on and be integrated with websites, applications, interfaces, services and platforms operated by other companies, including Third-Party Services. We are not responsible for the privacy practices of such websites, applications, interfaces, services and platforms operated by third parties that are linked to, rely on and/or integrated with the Site or for the privacy practices of third party advertising companies. Once you leave this Site via a link or access a third-party service, you should check applicable privacy policies to determine, among other things, how related companies process personal data they may collect about you. This Privacy Policy applies solely to information collected by UnionMeta.",
+      "text": "The Site may be linked to, rely on and be integrated with websites, applications, interfaces, services and platforms operated by other companies, including Third-Party Services. We are not responsible for the privacy practices of such websites, applications, interfaces, services and platforms operated by third parties that are linked to, rely on and/or integrated with the Site or for the privacy practices of third party advertising companies. Once you leave this Site via a link or access a third-party service, you should check applicable privacy policies to determine, among other things, how related companies process personal data they may collect about you. This Privacy Policy applies solely to information collected by Alphast.",
       "weight": "normal",
       "leading": 26,
       "tracking": 0
@@ -518,7 +518,7 @@
     },
     {
       "type": "p",
-      "text": "Image, audio, and video data submitted through the Service is transmitted to the applicable Model Provider for inference. We do not persist image, audio or video files beyond the duration necessary to route the request, except as required for abuse detection, security, billing, or legal compliance. This paragraph describes our handling of image, audio, and video files submitted as Inputs to a Model. Files you separately upload and store using the Files API (or a similar persistent file-storage feature) are retained until you delete them, as described in \"Files You Upload and Store (Files API)\" below. Model Providers' retention practices vary; check the applicable provider's data practices. You may request deletion of your data by contacting us at support@unionmeta.com.",
+      "text": "Image, audio, and video data submitted through the Service is transmitted to the applicable Model Provider for inference. We do not persist image, audio or video files beyond the duration necessary to route the request, except as required for abuse detection, security, billing, or legal compliance. This paragraph describes our handling of image, audio, and video files submitted as Inputs to a Model. Files you separately upload and store using the Files API (or a similar persistent file-storage feature) are retained until you delete them, as described in \"Files You Upload and Store (Files API)\" below. Model Providers' retention practices vary; check the applicable provider's data practices. You may request deletion of your data by contacting us at support@alphast.ai.",
       "weight": "normal",
       "leading": 26,
       "tracking": 0
@@ -623,7 +623,7 @@
             "Improve and develop our Service and conduct research. The legal basis is a legitimate interest.",
             "Communicate with you, including to send you information about our Service and events. The legal basis is your consent.",
             "Prevent fraud, illegal activity, or misuses of our Service, and to protect the security of our systems and Service. The legal basis is legitimate interest and legal obligation.",
-            "Comply with legal obligations and protect the rights, privacy, safety, or property of our users, UnionMeta or third parties. The legal basis is legitimate interest and legal obligation."
+            "Comply with legal obligations and protect the rights, privacy, safety, or property of our users, Alphast or third parties. The legal basis is legitimate interest and legal obligation."
           ],
           "ordered": false
         }

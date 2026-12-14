@@ -21,8 +21,8 @@ For commercial licensing, please contact support@quantumnous.com
  */
 
 // System Configuration Defaults (console Site settings override when set)
-export const DEFAULT_SYSTEM_NAME = 'UnionMeta'
-export const DEFAULT_LOGO = '/landing/unionmeta-logo-mark.svg'
+export const DEFAULT_SYSTEM_NAME = 'Alphast AI'
+export const DEFAULT_LOGO = '/landing/alphast-mark.svg'
 
 // LocalStorage Keys
 export const STORAGE_KEYS = {

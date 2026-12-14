@@ -151,7 +151,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                   <FormItem>
                     <FormLabel>{t('System Name')}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t('UnionMeta')} {...field} />
+                      <Input placeholder={t('Alphast')} {...field} />
                     </FormControl>
                     <FormDescription>
                       {t('The name displayed across the application')}
@@ -194,7 +194,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                     </FormControl>
                     <FormDescription>
                       {t(
-                        'Base URL for model relay (/v1). Leave empty to use Server Address. Example: https://api.unionmeta.ai'
+                        'Base URL for model relay (/v1). Leave empty to use Server Address. Example: https://api.alphast.ai'
                       )}
                     </FormDescription>
                     <FormMessage />

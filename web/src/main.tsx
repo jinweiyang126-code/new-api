@@ -31,7 +31,7 @@ import { toast } from 'sonner'
 import { getStatus } from '@/lib/api'
 import { installBuildMetadata } from '@/lib/build-metadata'
 import { DEFAULT_LOGO } from '@/lib/constants'
-import { applyFaviconToDom } from '@/lib/dom-utils'
+import { applyFaviconToDom, resolveBrandName } from '@/lib/dom-utils'
 import '@/lib/dayjs'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
 import { hideBootOAuthLoader } from '@/lib/boot-oauth-loader'
@@ -119,7 +119,8 @@ if (!rootElement) {
 ;(function initSystemBranding() {
   try {
     if (typeof window === 'undefined' || typeof document === 'undefined') return
-    const apply = (name: string) => {
+    const apply = (rawName: string) => {
+      const name = resolveBrandName(rawName)
       document.title = name
       const metaTitle = document.querySelector(
         'meta[name="title"]'
@@ -160,6 +161,21 @@ if (!rootElement) {
 })()
 
 async function startApp() {
+  if (process.env.ALPHAST_CONSOLE_PREVIEW) {
+    const previewKey = 'alphast-console-preview'
+    const { pathname } = window.location
+    const opensConsole =
+      pathname === '/console-preview' ||
+      router.matchRoutes(pathname).some((match) => match.routeId === '/_authenticated')
+    if (opensConsole) {
+      sessionStorage.setItem(previewKey, '1')
+    }
+    if (sessionStorage.getItem(previewKey) === '1') {
+      const { installConsolePreview } = await import('@/features/console-preview/install')
+      installConsolePreview()
+    }
+  }
+
   await initI18n()
 
   const mountNode = document.querySelector<HTMLElement>('#root')

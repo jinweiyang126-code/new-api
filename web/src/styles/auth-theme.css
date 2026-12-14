@@ -123,21 +123,26 @@ For commercial licensing, please contact support@quantumnous.com
   background:
     radial-gradient(
       ellipse 72% 58% at 50% 6%,
-      rgb(216 236 251 / 65%) 0%,
+      rgb(221 255 0 / 16%) 0%,
       transparent 68%
     ),
     radial-gradient(
       ellipse 72% 58% at 6% 61%,
-      rgb(214 214 255 / 65%) 0%,
+      rgb(105 190 65 / 16%) 0%,
       transparent 68%
     ),
     radial-gradient(
       ellipse 68% 52% at 94% 43%,
-      rgb(222 248 247 / 65%) 0%,
+      rgb(96 165 250 / 18%) 0%,
       transparent 68%
     );
 }
 
 .dark .auth-theme .auth-glow {
   background: none;
+}
+
+.auth-theme .auth-text-field:focus {
+  border-color: var(--foreground);
+  transition: none;
 }

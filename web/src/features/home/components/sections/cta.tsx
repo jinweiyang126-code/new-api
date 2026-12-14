@@ -46,24 +46,18 @@ export function CTA(props: CTAProps) {
       {/* Figma Ready to start — bottom teal / purple glow */}
       <div
         aria-hidden
-        className='pointer-events-none absolute inset-0 -z-10'
-        style={{
-          background: [
-            'radial-gradient(ellipse 70% 55% at 5% 100%, rgba(0, 189, 255, 0.22) 0%, transparent 65%)',
-            'radial-gradient(ellipse 70% 55% at 45% 105%, rgba(123, 80, 227, 0.28) 0%, transparent 65%)',
-            'radial-gradient(ellipse 70% 55% at 85% 110%, rgba(0, 189, 255, 0.18) 0%, transparent 65%)',
-          ].join(', '),
-        }}
+        className='landing-cta-glow pointer-events-none absolute inset-0 -z-10'
+
       />
 
       <AnimateInView
-        className='mx-auto w-full max-w-[671px] text-center'
+        className='mx-auto w-full max-w-[1200px] text-center'
         animation='scale-in'
       >
         <h2 className='text-foreground text-[clamp(2rem,5vw,56px)] leading-[1.08] font-semibold tracking-tight'>
           {t('Ready to start?')}
         </h2>
-        <p className='text-muted-foreground mx-auto mt-6 text-base leading-relaxed md:mt-6 md:text-lg md:leading-[1.4]'>
+        <p className='text-muted-foreground mx-auto mt-6 text-base leading-relaxed md:mt-6 md:text-lg md:leading-[1.4] lg:whitespace-nowrap'>
           {t(
             'One key for models — and an enterprise path with organizations and workspaces.'
           )}

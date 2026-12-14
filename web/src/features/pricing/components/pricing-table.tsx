@@ -88,7 +88,7 @@ export function PricingTable(props: PricingTableProps) {
   )
 
   return (
-    <div className='border-border/80 space-y-4 overflow-hidden rounded-[20px] border p-2 sm:p-3'>
+    <div className='border-border/80 space-y-4 overflow-hidden rounded-[20px] border dark:bg-[#080d0f] p-2 sm:p-3'>
       <DataTableView
         table={table}
         isLoading={isLoading}
@@ -103,7 +103,7 @@ export function PricingTable(props: PricingTableProps) {
           <DataTableRow
             key={row.id}
             row={row}
-            className='hover:bg-muted/30 cursor-pointer transition-colors'
+            className='hover:bg-muted/30 dark:hover:bg-[#0C1012] cursor-pointer transition-colors'
             onClick={() => handleRowClick(row.original)}
           />
         )}

@@ -39,11 +39,6 @@ import {
 import { motion, useReducedMotion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-
-import {
-  readStatusFromLocalStorage,
-  resolvePublicApiAddress,
-} from '@/lib/public-api-address'
 import { toast } from 'sonner'
 
 import {
@@ -57,6 +52,10 @@ import type { ApiKey } from '@/features/keys/types'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { getUserModels } from '@/lib/api'
 import { MOTION_TRANSITION } from '@/lib/motion'
+import {
+  readStatusFromLocalStorage,
+  resolvePublicApiAddress,
+} from '@/lib/public-api-address'
 import { ROLE } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
@@ -462,16 +461,22 @@ function CompactQuickAction(props: { action: QuickAction }) {
   )
 }
 
-export function OverviewDashboard() {
+export function OverviewDashboard({
+  preview = false,
+}: { preview?: boolean } = {}) {
   const { t } = useTranslation()
-  const user = useAuthStore((state) => state.auth.user)
+  const account = useAuthStore((state) => state.auth.user)
+  const user = preview ? null : account
   const { items: apiInfoItems } = useApiInfo()
+  const visibility = useDashboardContentVisibility()
   const {
     apiInfo: showApiInfoPanel,
     announcements: showAnnouncementsPanel,
     faq: showFAQPanel,
     uptimeKuma: showUptimePanel,
-  } = useDashboardContentVisibility()
+  } = preview
+    ? { apiInfo: true, announcements: true, faq: true, uptimeKuma: true }
+    : visibility
   const [manualSetupGuideExpanded, setManualSetupGuideExpanded] = useState<
     boolean | null
   >(() => getSavedSetupGuideExpanded())
@@ -482,7 +487,8 @@ export function OverviewDashboard() {
   const isAdmin = Boolean(user?.role && user.role >= ROLE.ADMIN)
 
   const apiKeysQuery = useQuery({
-    queryKey: ['dashboard', 'overview', 'api-keys'],
+    enabled: !preview,
+    queryKey: ['dashboard', 'overview', 'api-keys', preview],
     queryFn: async () => {
       const result = await getApiKeys({ p: 1, size: 10 })
       return result.success ? (result.data?.items ?? []) : []
@@ -491,7 +497,8 @@ export function OverviewDashboard() {
   })
 
   const modelsQuery = useQuery({
-    queryKey: ['dashboard', 'overview', 'user-models'],
+    enabled: !preview,
+    queryKey: ['dashboard', 'overview', 'user-models', preview],
     queryFn: async () => {
       const result = await getUserModels()
       return result.success ? (result.data ?? []) : []
@@ -756,7 +763,7 @@ export function OverviewDashboard() {
         </CardStaggerContainer>
       )}
 
-      <SummaryCards />
+      <SummaryCards preview={preview} />
 
       {showContentPanels && (
         <div className='flex flex-col gap-4'>

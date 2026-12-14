@@ -16,25 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Skeleton } from '@/components/ui/skeleton'
-import { LANDING_LOGO_MARK_SRC } from '@/features/home/lib/landing-brand'
-import { useSystemConfig } from '@/hooks/use-system-config'
-import { DEFAULT_LOGO, DEFAULT_SYSTEM_NAME } from '@/lib/constants'
+import { useTheme } from '@/context/theme-provider'
 
 export function AuthBrand() {
-  const { systemName, logo, loading } = useSystemConfig()
-  const usingDefaultBrand =
-    (!logo || logo === DEFAULT_LOGO) &&
-    (!systemName || systemName === DEFAULT_SYSTEM_NAME)
-
-  if (loading) {
-    return <Skeleton className='mx-auto size-8 rounded-md' />
-  }
-
+  const { resolvedTheme } = useTheme()
   return (
     <img
-      src={usingDefaultBrand ? LANDING_LOGO_MARK_SRC : logo}
-      alt={systemName}
+      src={resolvedTheme === 'light' ? '/landing/alphast-mark-light.svg?v=04080A' : '/landing/alphast-mark.svg'}
+      alt='Alphast'
       className='mx-auto size-8 object-contain'
       decoding='async'
     />

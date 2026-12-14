@@ -136,9 +136,10 @@ const HEALTH_CONFIG: Record<
   },
 }
 
-export function SummaryCards() {
+export function SummaryCards({ preview = false }: { preview?: boolean } = {}) {
   const { t } = useTranslation()
-  const user = useAuthStore((state) => state.auth.user)
+  const account = useAuthStore((state) => state.auth.user)
+  const user = preview ? null : account
   const { status, loading } = useStatus()
 
   const summaryTimeRange = useMemo(() => computeTimeRange(1), [])
@@ -147,6 +148,7 @@ export function SummaryCards() {
   const requestCount = Number(user?.request_count ?? 0)
 
   const usageTrendQuery = useQuery({
+    enabled: !preview,
     queryKey: [
       'dashboard',
       'overview',
@@ -162,6 +164,8 @@ export function SummaryCards() {
       }),
     staleTime: 60 * 1000,
   })
+
+  const usageTrendData = preview ? undefined : usageTrendQuery.data
 
   const summaryValues = useMemo(() => {
     return {
@@ -184,7 +188,7 @@ export function SummaryCards() {
   const sparklineData = useMemo(
     () =>
       buildSummarySparklines(
-        usageTrendQuery.data?.data ?? [],
+        usageTrendData?.data ?? [],
         remainQuota,
         summaryTimeRange.start_timestamp,
         summaryTimeRange.end_timestamp
@@ -193,17 +197,17 @@ export function SummaryCards() {
       remainQuota,
       summaryTimeRange.end_timestamp,
       summaryTimeRange.start_timestamp,
-      usageTrendQuery.data?.data,
+      usageTrendData?.data,
     ]
   )
 
   const recentUsage = useMemo(
     () =>
-      (usageTrendQuery.data?.data ?? []).reduce(
+      (usageTrendData?.data ?? []).reduce(
         (total, item) => total + (Number(item.quota) || 0),
         0
       ),
-    [usageTrendQuery.data?.data]
+    [usageTrendData?.data]
   )
 
   const healthLevel = getHealthLevel(remainQuota, recentUsage)

@@ -62,7 +62,7 @@ export function SearchBar(props: SearchBarProps) {
           'border-[#e8e8e8] bg-white placeholder:text-muted-foreground/50',
           'hover:border-border',
           'focus:border-[#A3A3A3] focus:bg-white focus:shadow-none focus:ring-0',
-          'dark:border-border/80 dark:bg-card/80 dark:focus:border-white dark:focus:shadow-none dark:focus:ring-0',
+          'dark:border-border/80 dark:bg-[#080d0f] dark:hover:bg-[#0C1012] dark:focus:border-white dark:focus:shadow-none dark:focus:ring-0',
           'h-10 w-full rounded-[18px] border pr-16 pl-9 text-sm transition-all outline-none'
         )}
         aria-label={t('Search models')}

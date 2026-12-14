@@ -51,28 +51,28 @@ export function Hero(props: HeroProps) {
         className='landing-glow pointer-events-none absolute inset-0 -z-10'
       />
 
-      <div className='mx-auto flex w-full max-w-[1200px] flex-col items-center text-center'>
+      <div className='relative top-[72px] mx-auto flex w-full max-w-[1200px] flex-col items-center text-center'>
         <p
-          className='landing-animate-fade-up text-muted-foreground mb-5 text-sm leading-[26px] opacity-0'
+          className='landing-animate-fade-up relative -top-[24px] text-muted-foreground mb-5 text-base font-normal leading-[26px] opacity-0'
           style={{ animationDelay: '0ms' }}
         >
           {t('Connect. Route. Scale. Instantly.')}
         </p>
 
         <h1
-          className='landing-animate-fade-up text-[clamp(1.75rem,calc((100vw-3rem)/14.5),72px)] leading-[1.08] font-bold tracking-tight capitalize opacity-0'
+          className='landing-animate-fade-up relative -top-[12px] w-full max-w-full text-[clamp(1.5rem,(100vw-4rem)/17.5,76px)] leading-[1.08] font-semibold tracking-tight capitalize opacity-0'
           style={{ animationDelay: '70ms' }}
         >
-          <span className='text-foreground block whitespace-nowrap'>
+          <span className='text-foreground block sm:whitespace-nowrap'>
             {t('One Gateway to Global AI')}
           </span>
-          <span className='landing-hero-gradient mt-1 inline-block px-[0.08em] whitespace-nowrap'>
+          <span className='landing-hero-gradient mt-[16px] inline-block max-w-full px-[0.08em] sm:whitespace-nowrap'>
             {t('Better Models & Better Prices')}
           </span>
         </h1>
 
         <p
-          className='landing-animate-fade-up text-muted-foreground mt-10 max-w-3xl text-base leading-relaxed tracking-[-0.01em] opacity-0 md:text-2xl md:leading-8 md:whitespace-nowrap'
+          className='landing-animate-fade-up relative -top-[16px] text-muted-foreground mt-[60px] max-w-3xl text-[14px] font-normal leading-relaxed tracking-[-0.01em] opacity-0 md:text-[22px] md:leading-8 xl:whitespace-nowrap'
           style={{ animationDelay: '140ms' }}
         >
           {t(
@@ -81,7 +81,7 @@ export function Hero(props: HeroProps) {
         </p>
 
         <div
-          className='landing-animate-fade-up mt-[68px] flex w-full max-w-[240px] flex-col items-stretch justify-center gap-3 opacity-0 md:w-auto md:max-w-none md:flex-row md:flex-nowrap md:items-center md:gap-5'
+          className='landing-animate-fade-up mt-[88px] flex w-full max-w-[240px] flex-col items-stretch justify-center gap-5 opacity-0 md:w-auto md:max-w-none md:flex-row md:flex-nowrap md:items-center md:gap-5'
           style={{ animationDelay: '200ms' }}
         >
           <Button
@@ -94,7 +94,7 @@ export function Hero(props: HeroProps) {
           {!props.isAuthenticated && (
             <Button
               variant='outline'
-              className='text-foreground hover:bg-muted/40 h-12 w-full shrink-0 rounded-full border-[#CDCDCD] px-[40px] text-base font-normal md:h-14 md:w-auto md:text-lg'
+              className='pricing-button text-foreground hover:bg-muted/40 h-12 w-full shrink-0 rounded-full border-[#CDCDCD] px-[40px] text-base font-normal md:h-14 md:w-auto md:text-lg'
               render={<Link to='/pricing' />}
             >
               {t('View Pricing')}
@@ -103,7 +103,7 @@ export function Hero(props: HeroProps) {
         </div>
 
         <div
-          className='landing-animate-fade-up mt-[132px] grid w-full max-w-4xl grid-cols-2 gap-8 opacity-0 md:grid-cols-4 md:gap-10'
+          className='landing-animate-fade-up relative top-[20px] mt-[132px] grid w-full max-w-4xl grid-cols-2 gap-8 opacity-0 md:max-w-[1016px] md:grid-cols-4 md:gap-x-[80px] md:gap-y-10'
           style={{ animationDelay: '280ms' }}
         >
           {stats.map((stat) => (
@@ -111,7 +111,7 @@ export function Hero(props: HeroProps) {
               <p className='text-foreground text-[clamp(1.75rem,4vw,2.875rem)] leading-tight font-semibold tracking-[-0.02em]'>
                 <StatCounter end={stat.end} suffix={stat.suffix} />
               </p>
-              <p className='text-muted-foreground mt-1 text-xs leading-[22px] md:text-sm'>
+              <p className='text-muted-foreground mt-1 text-xs leading-[22px] md:text-sm md:whitespace-nowrap'>
                 {stat.description}
               </p>
             </div>

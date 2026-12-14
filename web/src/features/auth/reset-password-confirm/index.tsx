@@ -63,7 +63,7 @@ function ResetPasswordConfirmContent({
   const preview =
     new URLSearchParams(window.location.search).get('preview') === 'flow'
   const [newPassword, setNewPassword] = useState(
-    preview ? 'UnionMeta-Preview-2026' : ''
+    preview ? 'Alphast-Preview-2026' : ''
   )
   const [loading, setLoading] = useState(false)
   const [copied, setCopied] = useState(false)

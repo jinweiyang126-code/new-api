@@ -239,7 +239,7 @@ export function PublicHeader(props: PublicHeaderProps) {
   const navLinkClass = (isActive: boolean, disabled?: boolean) =>
     cn(
       isMarketing
-        ? 'text-sm font-normal whitespace-nowrap transition-colors duration-200'
+        ? 'text-sm font-medium whitespace-nowrap transition-colors duration-200'
         : 'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
       isActive
         ? 'text-foreground'
@@ -322,7 +322,7 @@ export function PublicHeader(props: PublicHeaderProps) {
           <Button
             size='sm'
             className={cn(
-              'h-8 rounded-full text-xs font-normal',
+              'h-8 rounded-full text-sm font-normal',
               isLanding || pathname === '/'
                 ? 'bg-primary text-primary-foreground hover:bg-primary/90 w-[120px] px-6'
                 : 'px-4'
@@ -529,7 +529,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                   <Button
                     size='sm'
                     className={cn(
-                      'h-8 rounded-full text-xs font-normal',
+                      'h-8 rounded-full text-sm font-normal',
                       isLanding
                         ? 'bg-primary text-primary-foreground hover:bg-primary/90 px-6'
                         : 'px-3.5'

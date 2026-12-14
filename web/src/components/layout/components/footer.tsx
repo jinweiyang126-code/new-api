@@ -144,16 +144,14 @@ function LandingFooter(props: FooterProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { resolvedTheme } = useTheme()
-  const { systemName, logo: systemLogo, footerHtml } = useSystemConfig()
+  const { systemName, footerHtml } = useSystemConfig()
   // Same HeaderNavModules source as PublicHeader (marketing filters out About).
   const topNavLinks = useTopNavLinks().filter((link) => link.href !== '/about')
 
   const displayName = props.name || systemName || LANDING_BRAND_NAME
-  const usingDefaultLogo = !systemLogo || systemLogo === DEFAULT_LOGO
   const defaultLandingLogo =
     resolvedTheme === 'light' ? LANDING_LOGO_LIGHT_SRC : LANDING_LOGO_SRC
-  const brandLogo =
-    props.logo || (usingDefaultLogo ? defaultLandingLogo : systemLogo)
+  const brandLogo = props.logo || defaultLandingLogo
   const currentYear = new Date().getFullYear()
 
   const navLinkClass =
@@ -168,7 +166,7 @@ function LandingFooter(props: FooterProps) {
           href: '#contact',
           onClick: props.onContactClick,
         }
-      : { text: 'Contact Us', href: 'mailto:support@unionmeta.com' },
+      : { text: 'Contact Us', href: 'mailto:support@alphast.ai' },
     { text: 'Terms of Service', href: '/user-agreement' },
     { text: 'Privacy Policy', href: '/privacy-policy' },
   ]
@@ -272,7 +270,7 @@ function LandingFooter(props: FooterProps) {
 
         <div className='mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
           <p className='text-[14px] leading-[18px] text-[#696969]'>
-            &copy; {currentYear} {displayName}.{' '}
+            &copy; {currentYear} Alphast.{' '}
             {props.copyright ?? t('footer.defaultCopyright')}
           </p>
           <nav
@@ -440,7 +438,7 @@ export function Footer(props: FooterProps) {
 
         <div className='border-border/30 text-muted-foreground/40 mt-12 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t pt-6 text-xs sm:justify-start'>
           <span>
-            &copy; {currentYear} {displayName}.{' '}
+            &copy; {currentYear} Alphast.{' '}
             {props.copyright ?? t('footer.defaultCopyright')}
           </span>
           <LegalLinks leadingSeparator />

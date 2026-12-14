@@ -71,7 +71,6 @@ import {
   decodeBillingExprB64,
   getTieredBillingSummary,
   hasAnyCacheTokens,
-  isTaskExprBillingLog,
   isViolationFeeLog,
   getFirstResponseTimeColor,
   getResponseTimeColor,
@@ -253,23 +252,10 @@ function BillingBreakdown(props: {
           value: `${fmtPrice(entry.price)}/M`,
         })
       }
-    } else if (other.matched_tier) {
+    } else {
       rows.push({
         label: t('Matched Tier'),
-        value: other.matched_tier,
-      })
-    }
-    // Task / video expr: settled USD lives in model_price (not chat $/M rates).
-    if (
-      (isTaskExprBillingLog(other) ||
-        (tieredSummary?.priceEntries.length ?? 0) === 0) &&
-      other.model_price != null &&
-      Number.isFinite(other.model_price) &&
-      other.model_price > 0
-    ) {
-      rows.push({
-        label: t('Model Price'),
-        value: fmtPrice(other.model_price),
+        value: t('No matching results'),
       })
     }
   } else if (isPerCall) {
@@ -505,13 +491,11 @@ export function DetailsDialog(props: DetailsDialogProps) {
   const isTopup = props.log.type === 1
   const isManage = props.log.type === 3
   const isSubscription = other?.billing_source === 'subscription'
-  // Chat tier table only — task/video expr logs use settled USD in BillingBreakdown.
   const isTieredBilling =
     isConsume &&
     !isViolation &&
     other?.billing_mode === 'tiered_expr' &&
-    !!other?.expr_b64 &&
-    !isTaskExprBillingLog(other)
+    !!other?.expr_b64
   const hasAudioTokens = other?.ws || other?.audio
   const showTiming = isTimingLogType(props.log.type)
   const showAdminIp =

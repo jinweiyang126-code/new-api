@@ -34,9 +34,9 @@ export function Showcase(props: ShowcaseProps) {
 
   return (
     <section className='relative z-10 px-6 py-20 md:py-28 lg:py-32'>
-      <div className='mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-12 lg:gap-16'>
+      <div className='mx-auto grid max-w-[1200px] items-start gap-12 lg:grid-cols-12 lg:gap-16'>
         <AnimateInView className='lg:col-span-5'>
-          <p className='text-muted-foreground mb-4 text-xs font-medium tracking-[0.18em] uppercase'>
+          <p className='text-muted-foreground mb-4 text-sm font-medium tracking-[0.18em] uppercase'>
             {t('OpenAI-compatible /v1')}
           </p>
           <h2 className='text-[clamp(1.85rem,3.6vw,2.85rem)] leading-[1.12] font-semibold tracking-tight'>
@@ -49,7 +49,7 @@ export function Showcase(props: ShowcaseProps) {
           </p>
           <div className='mt-8'>
             <Button
-              className='group h-11 rounded-full px-6 text-sm font-semibold'
+              className='group h-11 rounded-full px-6 text-base font-semibold'
               render={
                 <Link to={props.isAuthenticated ? '/dashboard' : '/sign-up'} />
               }

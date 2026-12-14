@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useTheme } from '@/context/theme-provider'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
@@ -28,7 +29,7 @@ import {
 import { IconSecuritySetting } from './landing-figma-icons'
 
 /** Hardcoded per homepage Figma rewrite (2A) — no backend config. */
-export const LANDING_CONTACT_EMAIL = 'support@unionmeta.com'
+export const LANDING_CONTACT_EMAIL = 'support@alphast.ai'
 
 type GetInTouchDialogProps = {
   open: boolean
@@ -36,6 +37,7 @@ type GetInTouchDialogProps = {
 }
 
 export function GetInTouchDialog(props: GetInTouchDialogProps) {
+  const { resolvedTheme } = useTheme()
   const { t } = useTranslation()
   const title = t('Get in Touch')
 
@@ -55,7 +57,7 @@ export function GetInTouchDialog(props: GetInTouchDialogProps) {
       <div className='flex flex-col items-center justify-center gap-11 px-9 py-16'>
         <div className='flex flex-col items-center gap-6'>
           <img
-            src={LANDING_LOGO_MARK_SRC}
+            src={resolvedTheme === 'dark' ? LANDING_LOGO_MARK_SRC : '/landing/alphast-mark-light.svg'}
             alt={LANDING_BRAND_NAME}
             className='size-9 object-contain'
             decoding='async'

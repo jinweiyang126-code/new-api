@@ -104,7 +104,7 @@ for (const [name, title, headingCount, lastSection] of [
         assert.equal(window.getComputedStyle(link).textDecoration, 'none')
         assert.ok(!/[.;]$/.test(link.getAttribute('href')))
       }
-      assert.ok(article.querySelector('a[href="https://unionmeta.ai/"]'))
+      assert.ok(article.querySelector('a[href="https://alphast.ai/"]'))
       if (name === 'privacy-policy') {
         assert.equal(article.querySelectorAll('th[scope="col"]').length, 3)
         assert.equal(article.querySelectorAll('td').length, 3)
@@ -115,7 +115,7 @@ for (const [name, title, headingCount, lastSection] of [
         )
       } else {
         assert.ok(
-          article.querySelector('a[href="mailto:support@unionmeta.com"]')
+          article.querySelector('a[href="mailto:support@alphast.ai"]')
         )
         assert.equal(article.querySelectorAll('table').length, 0)
       }

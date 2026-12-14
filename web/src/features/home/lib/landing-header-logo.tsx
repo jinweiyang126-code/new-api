@@ -17,7 +17,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useTheme } from '@/context/theme-provider'
-import { DEFAULT_SYSTEM_NAME } from '@/lib/constants'
 
 import { LANDING_LOGO_LIGHT_SRC, LANDING_LOGO_SRC } from './landing-brand'
 
@@ -32,9 +31,9 @@ export function LandingHeaderLogo(props: { className?: string }) {
   return (
     <img
       src={src}
-      alt={DEFAULT_SYSTEM_NAME}
+      alt='Alphast'
       className={
-        props.className ?? 'h-5 w-auto max-w-full object-contain object-left'
+        props.className ?? 'h-[26.6805px] w-auto max-w-full object-contain object-left'
       }
       decoding='async'
       fetchPriority='high'

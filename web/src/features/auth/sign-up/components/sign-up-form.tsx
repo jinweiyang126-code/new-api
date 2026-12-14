@@ -91,6 +91,8 @@ export function SignUpForm({ className, invite, ...props }: SignUpFormProps) {
   const legalConsentErrorMessage = t('Please agree to the legal terms first')
 
   const { status } = useStatus()
+  const isSocialPreview =
+    new URLSearchParams(window.location.search).get('preview') === 'social'
   const { setAction: setAuthChromeAction } = useAuthChrome()
   const {
     isTurnstileEnabled,
@@ -352,6 +354,7 @@ export function SignUpForm({ className, invite, ...props }: SignUpFormProps) {
   }
 
   async function onSubmit(data: z.infer<typeof registerFormSchema>) {
+    if (isSocialPreview) return
     if (requiresLegalConsent && !agreedToLegal) {
       toast.error(legalConsentErrorMessage)
       return
@@ -540,15 +543,10 @@ export function SignUpForm({ className, invite, ...props }: SignUpFormProps) {
                 className={cn('flex w-full flex-col gap-4', className)}
                 {...props}
               >
-                {oauthRegisterEnabled && (
+                {(oauthRegisterEnabled || isSocialPreview) && (
                   <OAuthProviders
                     status={status}
-                    preview={
-                      typeof window !== 'undefined' &&
-                      new URLSearchParams(window.location.search).get(
-                        'preview'
-                      ) === 'social'
-                    }
+                    preview={isSocialPreview}
                     layout='icons'
                     disabled={isLoading}
                     onWeChatLogin={
@@ -583,7 +581,7 @@ export function SignUpForm({ className, invite, ...props }: SignUpFormProps) {
                   )}
                 />
 
-                {emailVerificationRequired && (
+                {(emailVerificationRequired || isSocialPreview) && (
                   <FormField
                     control={form.control}
                     name='email'
@@ -636,7 +634,15 @@ export function SignUpForm({ className, invite, ...props }: SignUpFormProps) {
                 />
 
                 <LegalConsent
-                  status={status}
+                  status={
+                    isSocialPreview
+                      ? {
+                          ...status,
+                          user_agreement_enabled: true,
+                          privacy_policy_enabled: true,
+                        }
+                      : status
+                  }
                   checked={agreedToLegal}
                   onCheckedChange={setAgreedToLegal}
                 />
@@ -651,7 +657,7 @@ export function SignUpForm({ className, invite, ...props }: SignUpFormProps) {
             </Form>
           </div>
 
-          <p className='text-muted-foreground w-full text-center text-xs'>
+          <p className='text-muted-foreground w-full text-center text-xs font-medium'>
             {t('Already have an account?')}{' '}
             <Link to='/sign-in' className='auth-link'>
               {t('Log in')}

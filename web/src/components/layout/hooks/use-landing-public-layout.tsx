@@ -19,8 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 import type { ReactNode } from 'react'
 
 import { LandingHeaderLogo } from '@/features/home/lib/landing-header-logo'
-import { useSystemConfig } from '@/hooks/use-system-config'
-import { DEFAULT_LOGO, DEFAULT_SYSTEM_NAME } from '@/lib/constants'
 
 import type { PublicHeaderProps } from '../components/public-header'
 
@@ -45,18 +43,12 @@ type UseLandingPublicLayoutOptions = {
 export function useLandingPublicLayoutProps(
   options?: UseLandingPublicLayoutOptions
 ): LandingPublicLayoutProps {
-  const { systemName, logo } = useSystemConfig()
-  const usingDefaultBrand =
-    (!logo || logo === DEFAULT_LOGO) &&
-    (!systemName || systemName === DEFAULT_SYSTEM_NAME)
-
   return {
     showMainContainer: options?.showMainContainer ?? false,
     className: 'landing-theme',
     headerVariant: 'landing',
     showThemeSwitch: true,
-    ...(usingDefaultBrand
-      ? { logo: <LandingHeaderLogo />, siteName: '' }
-      : {}),
+    logo: <LandingHeaderLogo />,
+    siteName: '',
   }
 }

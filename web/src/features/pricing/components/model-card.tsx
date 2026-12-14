@@ -64,7 +64,12 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   const tags = parseTags(props.model.tags)
   const groups = props.model.enable_groups || []
   const endpoints = props.model.supported_endpoint_types || []
-  const modelIconKey = props.model.icon || props.model.vendor_icon
+  const configuredIcon = props.model.icon || props.model.vendor_icon
+  const modelIconKey =
+    props.model.model_name.toLowerCase().startsWith('claude') &&
+    (!configuredIcon || configuredIcon === 'Anthropic')
+      ? 'Claude.Color'
+      : configuredIcon
   const modelIcon = modelIconKey
     ? getLobeIcon(modelIconKey, (24 / 36) * 40)
     : null
@@ -214,11 +219,11 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
       className={cn(
         'group relative flex h-[248px] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[#e8e8e8] bg-white p-[19px] transition-colors',
         'hover:bg-[#f7f7f7]',
-        'dark:border-white/10 dark:bg-[#1e1e1f] dark:hover:bg-[#262525]'
+        'dark:border-white/10 dark:bg-[#080d0f] dark:hover:bg-[#0C1012]'
       )}
     >
       <div className='flex items-start gap-3'>
-        <div className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f5f5f5] dark:bg-[#252526]'>
+        <div className='flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f5f5f5] dark:bg-[#0C1012]'>
           {modelIcon || (
             <span className='text-muted-foreground text-sm font-bold'>
               {initial}

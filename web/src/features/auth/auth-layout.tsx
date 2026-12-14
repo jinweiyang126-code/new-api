@@ -20,8 +20,6 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { PublicHeader } from '@/components/layout'
 import { LandingHeaderLogo } from '@/features/home/lib/landing-header-logo'
-import { useSystemConfig } from '@/hooks/use-system-config'
-import { DEFAULT_LOGO, DEFAULT_SYSTEM_NAME } from '@/lib/constants'
 
 import { AuthChromeProvider } from './lib/auth-chrome-context'
 
@@ -30,11 +28,6 @@ type AuthLayoutProps = {
 }
 
 export function AuthLayout({ children }: AuthLayoutProps) {
-  const { systemName, logo } = useSystemConfig()
-  const usingDefaultBrand =
-    (!logo || logo === DEFAULT_LOGO) &&
-    (!systemName || systemName === DEFAULT_SYSTEM_NAME)
-
   useLayoutEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (
@@ -67,9 +60,8 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           showNotifications={false}
           showThemeSwitch={false}
           showLanguageSwitcher={false}
-          {...(usingDefaultBrand
-            ? { logo: <LandingHeaderLogo />, siteName: '' }
-            : {})}
+          logo={<LandingHeaderLogo />}
+          siteName=''
         />
         {/* Top content offset 128px per Figma / Excel auth spacing */}
         <div className='relative z-10 flex min-h-svh items-start justify-center px-4 pt-32 pb-10'>

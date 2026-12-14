@@ -19,86 +19,53 @@ For commercial licensing, please contact support@quantumnous.com
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from '@/components/ui/sidebar'
+import { useTheme } from '@/context/theme-provider'
+import { LANDING_LOGO_MARK_SRC } from '@/features/home/lib/landing-brand'
+import { LandingHeaderLogo } from '@/features/home/lib/landing-header-logo'
 import { useStatus } from '@/hooks/use-status'
-import { useSystemConfig } from '@/hooks/use-system-config'
-import { DEFAULT_SYSTEM_NAME } from '@/lib/constants'
-import { cn } from '@/lib/utils'
 
 type SystemBrandProps = {
   defaultName?: string
   defaultVersion?: string
-  /**
-   * Visual layout:
-   * - 'sidebar': stacked card style (used inside the sidebar header).
-   * - 'inline': compact horizontal pill (used inside the top app bar).
-   */
   variant?: 'sidebar' | 'inline'
 }
 
-/**
- * System brand component
- * Displays current system logo + name.
- * - inline: compact pill in the top app bar; clicking navigates to home (/)
- * - sidebar: stacked card in the sidebar header (display only)
- */
 export function SystemBrand(props: SystemBrandProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
-  const { logo } = useSystemConfig()
-
-  const variant = props.variant ?? 'sidebar'
-  const name = status?.system_name || props.defaultName || DEFAULT_SYSTEM_NAME
+  const { resolvedTheme } = useTheme()
   const version =
     status?.version || props.defaultVersion || t('Unknown version')
 
-  if (variant === 'inline') {
-    return (
-      <Link
-        to='/'
-        aria-label={t('Go to home')}
-        className={cn(
-          'text-foreground inline-flex h-7 items-center gap-1.5 rounded-md px-1.5 text-sm font-medium transition-colors outline-none select-none',
-          'hover:bg-accent focus-visible:ring-ring/40 focus-visible:ring-2'
-        )}
-      >
-        <div className='flex size-5 items-center justify-center overflow-hidden rounded-md'>
-          <img
-            src={logo}
-            alt={t('Logo')}
-            className='size-full rounded-md object-contain'
-          />
-        </div>
-        <span className='max-w-[12rem] truncate'>{name}</span>
-      </Link>
-    )
-  }
-
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          size='lg'
-          className='hover:text-sidebar-foreground active:text-sidebar-foreground cursor-default hover:bg-transparent active:bg-transparent'
-          render={<div />}
-        >
-          <div className='flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg'>
-            <img
-              src={logo}
-              alt={t('Logo')}
-              className='size-full rounded-lg object-contain'
-            />
-          </div>
-          <div className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
-            <span className='truncate font-semibold'>{name}</span>
-            <span className='truncate text-xs'>{version}</span>
-          </div>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
+    <Link
+      to='/'
+      aria-label={t('Go to home')}
+      className='flex min-w-0 flex-col gap-1 px-2 py-2'
+    >
+      <span className='group-data-[collapsible=icon]:hidden'>
+        <LandingHeaderLogo
+          className={
+            props.variant === 'inline'
+              ? 'h-[20.23px] w-auto max-w-full object-contain object-left'
+              : 'h-7 w-auto max-w-full object-contain object-left'
+          }
+        />
+      </span>
+      <img
+        src={
+          resolvedTheme === 'light'
+            ? '/landing/alphast-mark-light.svg'
+            : LANDING_LOGO_MARK_SRC
+        }
+        alt='Alphast'
+        className='hidden size-8 object-contain group-data-[collapsible=icon]:block'
+      />
+      {props.variant !== 'inline' && (
+        <span className='text-muted-foreground text-xs group-data-[collapsible=icon]:hidden'>
+          {version}
+        </span>
+      )}
+    </Link>
   )
 }

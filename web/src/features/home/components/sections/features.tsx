@@ -102,8 +102,8 @@ export function Features(_props: FeaturesProps) {
   return (
     <section className='relative z-10 px-6 py-20 md:py-28 lg:py-32'>
       <div className='mx-auto max-w-[1200px]'>
-        <AnimateInView className='mx-auto mb-14 max-w-2xl text-center md:mb-16'>
-          <p className='text-muted-foreground mb-4 text-xs font-medium tracking-[0.18em] uppercase'>
+        <AnimateInView className='mx-auto mb-14 flex max-w-2xl flex-col items-center text-center md:mb-16'>
+          <p className='text-muted-foreground mb-4 text-sm font-medium tracking-[0.18em] uppercase'>
             {t('Capabilities')}
           </p>
           <h2 className='text-[clamp(1.85rem,3.6vw,2.85rem)] leading-[1.12] font-semibold tracking-tight'>

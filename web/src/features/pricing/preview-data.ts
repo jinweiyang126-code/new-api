@@ -36,13 +36,13 @@ const entries = [
   [
     'claude-sonnet',
     'Anthropic',
-    'Anthropic',
+    'Claude.Color',
     'A balanced model for writing, coding, and detailed analysis.',
   ],
   [
     'claude-opus',
     'Anthropic',
-    'Anthropic',
+    'Claude.Color',
     'A capable model for complex reasoning and long-form work.',
   ],
   [
@@ -92,10 +92,7 @@ export const pricingPreviewData: PricingData = {
     default: { desc: 'Default', ratio: 1 },
     premium: { desc: 'Premium', ratio: 1.2 },
   },
-  supported_endpoint: {
-    openai: '/v1/chat/completions',
-    'image-generation': '/v1/images/generations',
-  },
+  supported_endpoint: { openai: '/v1/chat/completions' },
   auto_groups: [],
   data: entries.map(([model_name, vendor_name, icon, description], index) => ({
     id: index + 1,
@@ -110,8 +107,7 @@ export const pricingPreviewData: PricingData = {
     cache_ratio: index % 2 === 0 ? 0.25 : undefined,
     enable_groups: ['default', 'premium'],
     tags: index === 7 ? 'reasoning,code' : 'chat,multimodal',
-    supported_endpoint_types:
-      index === 8 ? ['image-generation'] : (['openai'] as string[]),
+    supported_endpoint_types: ['openai'],
     context_length: 128000,
     max_output_tokens: 8192,
   })),

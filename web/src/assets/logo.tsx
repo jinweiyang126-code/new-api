@@ -16,15 +16,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useTheme } from '@/context/theme-provider'
 import type { SVGProps } from 'react'
 
 import { cn } from '@/lib/utils'
 
-/** UnionMeta mark. Uses currentColor so it tracks light/dark UI chrome. */
+/** Alphast mark. Uses the matching light or dark asset. */
 export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
+  const { resolvedTheme } = useTheme()
   return (
     <svg
-      id='unionmeta-logo'
+      id='alphast-logo'
       viewBox='0 0 24 24'
       xmlns='http://www.w3.org/2000/svg'
       height='24'
@@ -33,18 +35,8 @@ export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
       className={cn('size-6', className)}
       {...props}
     >
-      <title>UnionMeta</title>
-      <circle
-        cx='12'
-        cy='12'
-        r='11'
-        stroke='currentColor'
-        strokeWidth='1.75'
-      />
-      <path
-        fill='currentColor'
-        d='M6.5 7.15h11a1.1 1.1 0 1 1 0 2.2h-4.35v8.4a1.15 1.15 0 0 1-2.3 0v-8.4H6.5a1.1 1.1 0 0 1 0-2.2Z'
-      />
+      <title>Alphast</title>
+      <image href={resolvedTheme === 'dark' ? '/landing/alphast-mark.svg' : '/landing/alphast-mark-light.svg'} width='24' height='24' />
     </svg>
   )
 }

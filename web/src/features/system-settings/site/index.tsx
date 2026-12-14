@@ -26,7 +26,7 @@ import {
 
 const defaultSiteSettings: SiteSettings = {
   Notice: '',
-  SystemName: 'UnionMeta',
+  SystemName: 'Alphast AI',
   Logo: '',
   Footer: '',
   FeedbackUrl: '',

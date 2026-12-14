@@ -167,7 +167,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
   )
 
   return (
-    <div className='dark:border-border/80 rounded-[20px] border border-[#e8e8e8] bg-white px-5 py-3 dark:bg-[#1E1E1F]'>
+    <div className='dark:border-border/80 rounded-[20px] border border-[#e8e8e8] bg-white px-5 py-3 dark:bg-[#080d0f]'>
       <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
         <div className='flex items-center gap-2'>
           {typeof document !== 'undefined' &&
@@ -179,7 +179,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
                 onClick={() => setMobileFiltersOpen(true)}
                 aria-expanded={mobileFiltersOpen}
                 aria-controls='mobile-model-filters'
-                className='fixed right-4 bottom-[max(24px,env(safe-area-inset-bottom))] z-40 h-11 gap-2 rounded-full border bg-white px-5 text-[14px] font-medium opacity-100 shadow-lg hover:bg-white xl:hidden dark:bg-[#1E1E1F] dark:hover:bg-[#1E1E1F]'
+                className='fixed right-4 bottom-[max(24px,env(safe-area-inset-bottom))] z-40 h-11 gap-2 rounded-full border bg-white px-5 text-[14px] font-medium opacity-100 shadow-lg hover:bg-white xl:hidden dark:bg-[#080d0f] dark:hover:bg-[#0C1012]'
               >
                 <Filter className='size-4' />
                 {t('Filter')}

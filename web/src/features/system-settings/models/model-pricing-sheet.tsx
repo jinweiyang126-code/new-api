@@ -61,7 +61,6 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { validateTieredExprSave } from '@/features/pricing/lib/billing-expr'
 import { cn } from '@/lib/utils'
 
 import {
@@ -408,27 +407,8 @@ export const ModelPricingEditorPanel = forwardRef<
       nextWarnings.push(t('Audio output price requires an audio input price.'))
     }
 
-    if (pricingMode === 'tiered_expr') {
-      const { errors, warnings: exprWarnings } = validateTieredExprSave({
-        expr: billingExpr,
-        fixedPrice: watchedValues.price,
-      })
-      for (const msg of [...errors, ...exprWarnings]) {
-        nextWarnings.push(t(msg))
-      }
-    }
-
     return nextWarnings
-  }, [
-    billingExpr,
-    editData,
-    laneEnabled,
-    lanePrices,
-    pricingMode,
-    promptPrice,
-    t,
-    watchedValues.price,
-  ])
+  }, [editData, laneEnabled, lanePrices, pricingMode, promptPrice, t])
 
   const validatePricingValues = useCallback(() => {
     if (
@@ -455,19 +435,8 @@ export const ModelPricingEditorPanel = forwardRef<
       return false
     }
 
-    if (pricingMode === 'tiered_expr') {
-      const { errors } = validateTieredExprSave({
-        expr: billingExpr,
-        fixedPrice: form.getValues('price'),
-      })
-      if (errors.length > 0) {
-        form.setError('name', { message: t(errors[0]) })
-        return false
-      }
-    }
-
     return true
-  }, [billingExpr, form, laneEnabled, lanePrices, pricingMode, promptPrice, t])
+  }, [form, laneEnabled, lanePrices, pricingMode, promptPrice, t])
 
   const buildSubmitData = useCallback(
     (values: ModelPricingFormValues) => {

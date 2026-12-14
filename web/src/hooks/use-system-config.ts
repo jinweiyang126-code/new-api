@@ -18,8 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useEffect, useCallback } from 'react'
 
-import { DEFAULT_SYSTEM_NAME, DEFAULT_LOGO } from '@/lib/constants'
-import { applyFaviconToDom } from '@/lib/dom-utils'
+import { DEFAULT_LOGO } from '@/lib/constants'
+import { applyFaviconToDom, resolveBrandLogo, resolveBrandName } from '@/lib/dom-utils'
 import {
   useSystemConfigStore,
   type CurrencyConfig,
@@ -94,8 +94,8 @@ export function mapStatusDataToConfig(
   }
 
   return {
-    systemName: data.system_name || DEFAULT_SYSTEM_NAME,
-    logo: data.logo || DEFAULT_LOGO,
+    systemName: resolveBrandName(data.system_name),
+    logo: resolveBrandLogo(data.logo),
     footerHtml: data.footer_html,
     feedbackUrl: data.feedback_url?.trim() || '',
     demoSiteEnabled: data.demo_site_enabled,

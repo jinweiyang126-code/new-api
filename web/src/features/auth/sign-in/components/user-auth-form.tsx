@@ -443,7 +443,7 @@ export function UserAuthForm({
         </div>
 
         {showSignUpLink && (
-          <p className='text-muted-foreground w-full text-center text-xs'>
+          <p className='text-muted-foreground w-full text-center text-xs font-medium'>
             {t("Don't have an account?")}{' '}
             <Link to='/sign-up' className='auth-link'>
               {t('Sign up')}

@@ -16,16 +16,43 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { DEFAULT_LOGO, DEFAULT_SYSTEM_NAME } from './constants'
+
+export function resolveBrandName(_name?: string) {
+  return DEFAULT_SYSTEM_NAME
+}
+
+export function resolveBrandLogo(_logo?: string) {
+  return DEFAULT_LOGO
+}
+
+let currentFavicon = DEFAULT_LOGO
+let browserColorScheme: MediaQueryList | undefined
+
+export function refreshFaviconTheme() {
+  applyFaviconToDom(currentFavicon)
+}
+
 export function applyFaviconToDom(url: string) {
   if (typeof document === 'undefined' || !url) return
   try {
-    const next = new URL(url, window.location.href).href
+    if (!browserColorScheme) {
+      browserColorScheme = window.matchMedia('(prefers-color-scheme: dark)')
+      browserColorScheme.addEventListener('change', refreshFaviconTheme)
+    }
+    currentFavicon = resolveBrandLogo(url)
+    const themedUrl =
+      currentFavicon === DEFAULT_LOGO &&
+      !browserColorScheme.matches
+        ? '/landing/alphast-mark-light.svg?v=04080A'
+        : currentFavicon
+    const next = new URL(themedUrl, window.location.href).href
     const existing =
       document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')
     if (existing.length === 1 && existing[0].href === next) return
     const link = document.createElement('link')
     link.rel = 'icon'
-    link.href = url
+    link.href = themedUrl
     existing.forEach((l) => l.remove())
     document.head.appendChild(link)
   } catch {

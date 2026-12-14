@@ -163,7 +163,7 @@ export function Pricing() {
         </div>
         <Footer
           variant='landing'
-          className='h-[500px] border-t border-[#E8E8E8] dark:border-[#2E2E2E]'
+          className='h-[500px] border-t border-border/70'
           onContactClick={() => setContactOpen(true)}
         />
         <GetInTouchDialog open={contactOpen} onOpenChange={setContactOpen} />
@@ -231,7 +231,7 @@ export function Pricing() {
               models={models || []}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={clearFilters}
-              className='sticky top-20 hidden h-[calc(100dvh-96px)] self-start xl:flex'
+              className='sticky top-20 hidden h-[512px] self-start xl:flex'
             />
 
             <main className='min-w-0 space-y-4'>
@@ -296,7 +296,7 @@ export function Pricing() {
       </div>
       <Footer
         variant='landing'
-        className='h-[500px] border-t border-[#E8E8E8] dark:border-[#2E2E2E]'
+        className='h-[500px] border-t border-border/70'
         onContactClick={() => setContactOpen(true)}
       />
       <GetInTouchDialog open={contactOpen} onOpenChange={setContactOpen} />
