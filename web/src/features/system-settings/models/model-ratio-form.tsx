@@ -17,8 +17,23 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Code2, Eye, FileJson, RotateCcw, Save } from 'lucide-react'
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  Code2,
+  Download,
+  Eye,
+  FileJson,
+  FileSpreadsheet,
+  RotateCcw,
+  Save,
+} from 'lucide-react'
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -56,11 +71,54 @@ import {
   parseMioRouterPricingImport,
   stringifyPricingMap,
   stringifyStringMap,
+  type MioRouterPricingImport,
 } from './miorouter-pricing-import'
 import {
   ModelRatioVisualEditor,
   type ModelRatioVisualEditorHandle,
 } from './model-ratio-visual-editor'
+import {
+  downloadPricingCsv,
+  parsePricingCsv,
+  pricingMapsToCsv,
+} from './pricing-csv'
+
+function parseNumberMapJson(raw: string | undefined): Record<string, number> {
+  if (!raw?.trim()) return {}
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {}
+    }
+    const out: Record<string, number> = {}
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      const n = typeof v === 'number' ? v : Number.parseFloat(String(v))
+      if (Number.isFinite(n)) out[k] = n
+    }
+    return out
+  } catch {
+    return {}
+  }
+}
+
+function parseStringMapJson(raw: string | undefined): Record<string, string> {
+  if (!raw?.trim()) return {}
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {}
+    }
+    const out: Record<string, string> = {}
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (v == null) continue
+      const s = String(v).trim()
+      if (s) out[k] = s
+    }
+    return out
+  } catch {
+    return {}
+  }
+}
 
 type ModelFormValues = {
   ModelPrice: string
@@ -193,7 +251,10 @@ export const ModelRatioForm = memo(function ModelRatioForm({
   const [editMode, setEditMode] = useState<'visual' | 'json'>('visual')
   const [importOpen, setImportOpen] = useState(false)
   const [importDraft, setImportDraft] = useState('')
+  const [importCsvOpen, setImportCsvOpen] = useState(false)
+  const [importCsvDraft, setImportCsvDraft] = useState('')
   const [importOverwrite, setImportOverwrite] = useState(true)
+  const csvFileInputRef = useRef<HTMLInputElement>(null)
   const visualEditorRef = useRef<ModelRatioVisualEditorHandle>(null)
 
   const enabledModelsQuery = useQuery({
@@ -237,9 +298,8 @@ export const ModelRatioForm = memo(function ModelRatioForm({
     await form.handleSubmit(onSave)()
   }, [editMode, form, onSave])
 
-  const handleImportMioRouterPricing = useCallback(() => {
-    try {
-      const draft = parseMioRouterPricingImport(importDraft)
+  const applyPricingImportDraft = useCallback(
+    (draft: MioRouterPricingImport) => {
       const merged = mergeMioRouterPricingImport(
         draft,
         {
@@ -283,6 +343,15 @@ export const ModelRatioForm = memo(function ModelRatioForm({
           count: total,
         })
       )
+      return total
+    },
+    [form, importOverwrite, t]
+  )
+
+  const handleImportMioRouterPricing = useCallback(() => {
+    try {
+      const draft = parseMioRouterPricingImport(importDraft)
+      applyPricingImportDraft(draft)
       setImportOpen(false)
       setImportDraft('')
     } catch (error) {
@@ -290,7 +359,51 @@ export const ModelRatioForm = memo(function ModelRatioForm({
         error instanceof Error ? error.message : t('Invalid pricing JSON')
       )
     }
-  }, [form, importDraft, importOverwrite, t])
+  }, [applyPricingImportDraft, importDraft, t])
+
+  const handleImportPricingCsv = useCallback(() => {
+    try {
+      const draft = parsePricingCsv(importCsvDraft)
+      applyPricingImportDraft(draft)
+      setImportCsvOpen(false)
+      setImportCsvDraft('')
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t('Invalid pricing CSV')
+      )
+    }
+  }, [applyPricingImportDraft, importCsvDraft, t])
+
+  const handleExportPricingCsv = useCallback(() => {
+    const csv = pricingMapsToCsv({
+      modelPrice: parseNumberMapJson(form.getValues('ModelPrice')),
+      modelRatio: parseNumberMapJson(form.getValues('ModelRatio')),
+      completionRatio: parseNumberMapJson(form.getValues('CompletionRatio')),
+      billingMode: parseStringMapJson(form.getValues('BillingMode')),
+      billingExpr: parseStringMapJson(form.getValues('BillingExpr')),
+    })
+    const stamp = new Date().toISOString().slice(0, 10)
+    downloadPricingCsv(csv, `model-pricing-${stamp}.csv`)
+    toast.success(t('Exported pricing CSV'))
+  }, [form, t])
+
+  const handleCsvFileSelected = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0]
+      event.target.value = ''
+      if (!file) return
+      const reader = new FileReader()
+      reader.onload = () => {
+        const text = typeof reader.result === 'string' ? reader.result : ''
+        setImportCsvDraft(text)
+      }
+      reader.onerror = () => {
+        toast.error(t('Failed to read CSV file'))
+      }
+      reader.readAsText(file)
+    },
+    [t]
+  )
 
   return (
     <div className='space-y-6'>
@@ -334,8 +447,83 @@ export const ModelRatioForm = memo(function ModelRatioForm({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <Dialog open={importCsvOpen} onOpenChange={setImportCsvOpen}>
+        <DialogContent className='max-w-2xl'>
+          <DialogHeader>
+            <DialogTitle>{t('Import pricing CSV')}</DialogTitle>
+            <DialogDescription>
+              {t(
+                'Paste CSV or choose a .csv file. Columns: model, model_price, model_ratio, completion_ratio, billing_mode, billing_expr, notes. Empty cells leave existing values. Click Save afterward.'
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <div className='flex flex-wrap items-center gap-2'>
+            <input
+              ref={csvFileInputRef}
+              type='file'
+              accept='.csv,text/csv'
+              className='hidden'
+              onChange={handleCsvFileSelected}
+            />
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              onClick={() => csvFileInputRef.current?.click()}
+            >
+              {t('Choose CSV file')}
+            </Button>
+          </div>
+          <Textarea
+            value={importCsvDraft}
+            onChange={(event) => setImportCsvDraft(event.target.value)}
+            rows={14}
+            className='font-mono text-xs'
+            placeholder='model,model_price,model_ratio,completion_ratio,billing_mode,billing_expr,notes'
+          />
+          <div className='flex items-center justify-between gap-3'>
+            <span className='text-muted-foreground text-sm'>
+              {t('Overwrite existing keys')}
+            </span>
+            <Switch
+              checked={importOverwrite}
+              onCheckedChange={setImportOverwrite}
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={() => setImportCsvOpen(false)}
+            >
+              {t('Cancel')}
+            </Button>
+            <Button type='button' onClick={handleImportPricingCsv}>
+              {t('Merge into editor')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {!isUnsetVariant && (
         <div className='flex flex-wrap justify-end gap-2'>
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            onClick={handleExportPricingCsv}
+          >
+            <Download data-icon='inline-start' />
+            {t('Export CSV')}
+          </Button>
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            onClick={() => setImportCsvOpen(true)}
+          >
+            <FileSpreadsheet data-icon='inline-start' />
+            {t('Import pricing CSV')}
+          </Button>
           <Button
             type='button'
             variant='outline'
