@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  evalExprLocally,
+  exprUsesSplitDurationVars,
+  exprUsesTaskVars,
   isVisualPlaceholderExpr,
   resolveTieredEditorBootstrap,
+  type ExtraTokenValues,
 } from '../tier-expr'
+
+const EMPTY_EXTRAS: ExtraTokenValues = {
+  cacheReadTokens: 0,
+  cacheCreateTokens: 0,
+  cacheCreate1hTokens: 0,
+  imageTokens: 0,
+  imageOutputTokens: 0,
+  audioInputTokens: 0,
+  audioOutputTokens: 0,
+}
 
 describe('resolveTieredEditorBootstrap', () => {
   it('opens chat p/c expressions in visual mode', () => {
@@ -36,5 +50,50 @@ describe('isVisualPlaceholderExpr', () => {
         'tier("happywan", (input_seconds + output_seconds) * 0.1)'
       )
     ).toBe(false)
+  })
+})
+
+describe('evalExprLocally task vars', () => {
+  it('defines input_seconds/output_seconds for happywan-style preview', () => {
+    const expr =
+      'tier("happywan", (input_seconds + output_seconds) * (resolution == "1080p" ? 0.2 : (resolution == "720p" ? 0.1 : 0.05)))'
+    expect(exprUsesTaskVars(expr)).toBe(true)
+    expect(exprUsesSplitDurationVars(expr)).toBe(true)
+
+    const result = evalExprLocally(expr, 0, 0, EMPTY_EXTRAS, {
+      seconds: 5,
+      duration: 5,
+      inputSeconds: 0,
+      outputSeconds: 5,
+      resolution: '480p',
+    })
+    expect(result.error).toBeNull()
+    expect(result.matchedTier).toBe('happywan')
+    expect(result.cost).toBeCloseTo(0.25, 6)
+  })
+
+  it('evaluates happywan-prime split input/output rates', () => {
+    const expr =
+      'tier("happywan-prime", input_seconds * (resolution == "1080p" ? 0.168 : (resolution == "720p" ? 0.084 : 0.0408)) + output_seconds * (resolution == "1080p" ? 0.28 : (resolution == "720p" ? 0.14 : 0.068)))'
+    const result = evalExprLocally(expr, 0, 0, EMPTY_EXTRAS, {
+      seconds: 5,
+      inputSeconds: 0,
+      outputSeconds: 5,
+      resolution: '480p',
+    })
+    expect(result.error).toBeNull()
+    expect(result.cost).toBeCloseTo(0.34, 6)
+  })
+
+  it('defaults missing input_seconds to 0 and output_seconds to seconds', () => {
+    const result = evalExprLocally(
+      'input_seconds * 0.1 + output_seconds * 0.2',
+      0,
+      0,
+      EMPTY_EXTRAS,
+      { seconds: 5, resolution: '720p' }
+    )
+    expect(result.error).toBeNull()
+    expect(result.cost).toBeCloseTo(1.0, 6)
   })
 })

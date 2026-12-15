@@ -92,6 +92,7 @@ import {
   createDefaultVisualConfig,
   evalExprLocally,
   exprUsesExtraVars,
+  exprUsesSplitDurationVars,
   exprUsesTaskVars,
   generateExprFromVisualConfig,
   getTierCacheMode,
@@ -1424,6 +1425,8 @@ function CostEstimator({ effectiveExpr }: EstimatorProps) {
   const [promptTokens, setPromptTokens] = useState(0)
   const [completionTokens, setCompletionTokens] = useState(0)
   const [taskSeconds, setTaskSeconds] = useState(5)
+  const [taskInputSeconds, setTaskInputSeconds] = useState(0)
+  const [taskOutputSeconds, setTaskOutputSeconds] = useState(5)
   const [taskResolution, setTaskResolution] = useState('720p')
   const [taskImageCount, setTaskImageCount] = useState(1)
   const [extras, setExtras] = useState<ExtraTokenValues>({
@@ -1444,12 +1447,20 @@ function CostEstimator({ effectiveExpr }: EstimatorProps) {
     () => exprUsesTaskVars(effectiveExpr),
     [effectiveExpr]
   )
+  const usesSplitDuration = useMemo(
+    () => exprUsesSplitDurationVars(effectiveExpr),
+    [effectiveExpr]
+  )
 
   const result = useMemo(
     () =>
       evalExprLocally(effectiveExpr, promptTokens, completionTokens, extras, {
-        seconds: taskSeconds,
-        duration: taskSeconds,
+        seconds: usesSplitDuration
+          ? taskInputSeconds + taskOutputSeconds
+          : taskSeconds,
+        duration: usesSplitDuration ? taskOutputSeconds : taskSeconds,
+        inputSeconds: usesSplitDuration ? taskInputSeconds : 0,
+        outputSeconds: usesSplitDuration ? taskOutputSeconds : taskSeconds,
         resolution: taskResolution,
         imageCount: taskImageCount,
       }),
@@ -1458,7 +1469,10 @@ function CostEstimator({ effectiveExpr }: EstimatorProps) {
       promptTokens,
       completionTokens,
       extras,
+      usesSplitDuration,
       taskSeconds,
+      taskInputSeconds,
+      taskOutputSeconds,
       taskResolution,
       taskImageCount,
     ]
@@ -1481,15 +1495,38 @@ function CostEstimator({ effectiveExpr }: EstimatorProps) {
         </p>
       </div>
       {usesTaskVars ? (
-        <div className='grid grid-cols-3 gap-3'>
-          <div className='space-y-1'>
-            <Label className='text-xs'>{t('Seconds')}</Label>
-            <DraftNumberInput
-              min={0}
-              value={taskSeconds}
-              onValueChange={setTaskSeconds}
-            />
-          </div>
+        <div
+          className={`grid gap-3 ${usesSplitDuration ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}
+        >
+          {usesSplitDuration ? (
+            <>
+              <div className='space-y-1'>
+                <Label className='text-xs'>{t('Input seconds')}</Label>
+                <DraftNumberInput
+                  min={0}
+                  value={taskInputSeconds}
+                  onValueChange={setTaskInputSeconds}
+                />
+              </div>
+              <div className='space-y-1'>
+                <Label className='text-xs'>{t('Output seconds')}</Label>
+                <DraftNumberInput
+                  min={0}
+                  value={taskOutputSeconds}
+                  onValueChange={setTaskOutputSeconds}
+                />
+              </div>
+            </>
+          ) : (
+            <div className='space-y-1'>
+              <Label className='text-xs'>{t('Seconds')}</Label>
+              <DraftNumberInput
+                min={0}
+                value={taskSeconds}
+                onValueChange={setTaskSeconds}
+              />
+            </div>
+          )}
           <div className='space-y-1'>
             <Label className='text-xs'>{t('Resolution')}</Label>
             <select

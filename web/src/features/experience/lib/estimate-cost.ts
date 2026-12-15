@@ -208,6 +208,9 @@ export function estimateVideoUnitCost(params: {
     const evaluated = evalExprLocally(expr, 0, 0, EMPTY_EXTRA_TOKENS, {
       seconds,
       duration: seconds,
+      // t2v preview: no input video; bill output duration only.
+      inputSeconds: 0,
+      outputSeconds: seconds,
       resolution,
       imageCount: 1,
     })

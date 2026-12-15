@@ -310,8 +310,14 @@ export type EvalResult = {
 export type TaskUsageValues = {
   seconds?: number
   duration?: number
+  /** Video input duration (VIDEO_INPUT_OUTPUT). Defaults to 0 for t2v preview. */
+  inputSeconds?: number
+  /** Video output duration. Defaults to `seconds` when omitted. */
+  outputSeconds?: number
   resolution?: string
   imageCount?: number
+  inputImageCount?: number
+  audio?: number
 }
 
 export function evalExprLocally(
@@ -337,14 +343,23 @@ export function evalExprLocally(
       promptTokens + cacheReadTokens + cacheCreateTokens + cacheCreate1hTokens
     const seconds = taskUsage.seconds ?? 5
     const duration = taskUsage.duration ?? seconds
+    // Align with Go billing env + HappyWan adaptor: t2v preview uses
+    // input_seconds=0, output_seconds=duration unless callers override.
+    const inputSeconds = taskUsage.inputSeconds ?? 0
+    const outputSeconds = taskUsage.outputSeconds ?? seconds
+    const imageCount = taskUsage.imageCount ?? 1
     const env: Record<string, unknown> = {
       p: promptTokens,
       c: completionTokens,
       len,
       seconds,
       duration,
+      input_seconds: inputSeconds,
+      output_seconds: outputSeconds,
       resolution: taskUsage.resolution ?? '480p',
-      image_count: taskUsage.imageCount ?? 1,
+      image_count: imageCount,
+      input_image_count: taskUsage.inputImageCount ?? 0,
+      audio: taskUsage.audio ?? 0,
       tier: tierFn,
       max: Math.max,
       min: Math.min,
@@ -384,7 +399,15 @@ export function exprUsesExtraVars(exprStr: string): boolean {
 
 export function exprUsesTaskVars(exprStr: string): boolean {
   if (!exprStr) return false
-  return /\b(seconds|duration|resolution|image_count)\b/.test(exprStr)
+  return /\b(seconds|duration|input_seconds|output_seconds|resolution|image_count|input_image_count|audio)\b/.test(
+    exprStr
+  )
+}
+
+/** True when the expression bills split video durations (edit/extend/prime). */
+export function exprUsesSplitDurationVars(exprStr: string): boolean {
+  if (!exprStr) return false
+  return /\b(input_seconds|output_seconds)\b/.test(exprStr)
 }
 
 export const ESTIMATOR_EXTRA_FIELDS = ESTIMATOR_VARS
