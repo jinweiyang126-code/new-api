@@ -108,6 +108,15 @@
   background-color: transparent;
 }
 
+/* Keep the composer surface consistent when the Send button is disabled. */
+.dark:where(:not(:has(body[data-theme-preset]))) .playground-prompt-input:has(:disabled) {
+  background-color: color-mix(in oklab, var(--background) 80%, transparent);
+}
+
+.dark:where(:not(:has(body[data-theme-preset]))) .playground-prompt-input .playground-prompt-footer {
+  background-color: #202526;
+}
+
 :root:where(:not(:has(body[data-theme-preset]))) .playground-prompt-input:focus-within {
   border-color: var(--foreground);
   box-shadow: none;
