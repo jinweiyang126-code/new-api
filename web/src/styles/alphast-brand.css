@@ -147,3 +147,8 @@
   color: var(--sidebar-foreground);
   opacity: 1;
 }
+
+.dark:where(:not(:has(body[data-theme-preset]))) .landing-contact-dialog {
+  background-color: #04080A;
+  border: 1px solid var(--border);
+}
