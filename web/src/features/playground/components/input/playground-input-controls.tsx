@@ -23,52 +23,40 @@ import { useTranslation } from 'react-i18next'
 import { PromptInputButton } from '@/components/ai-elements/prompt-input'
 import { ModelGroupSelector } from '@/components/model-group-selector'
 
-import { getInputControlState } from '../../lib'
 import type { GroupOption, ModelOption } from '../../types'
 
 type PlaygroundInputControlsProps = {
-  disabled?: boolean
+  canSubmit: boolean
+  isSelectorDisabled: boolean
+  shouldShowStop: boolean
   groups: GroupOption[]
   groupValue: string
-  isGenerating?: boolean
-  isModelLoading?: boolean
   models: ModelOption[]
   modelValue: string
   onGroupChange: (value: string) => void
   onModelChange: (value: string) => void
   onStop?: () => void
-  text: string
   tools: ReactNode
 }
 
 export function PlaygroundInputControls({
-  disabled,
+  canSubmit,
+  isSelectorDisabled,
+  shouldShowStop,
   groups,
   groupValue,
-  isGenerating,
-  isModelLoading = false,
   models,
   modelValue,
   onGroupChange,
   onModelChange,
   onStop,
-  text,
   tools,
 }: PlaygroundInputControlsProps) {
   const { t } = useTranslation()
-  const { canSubmit, isSelectorDisabled, shouldShowStop } =
-    getInputControlState({
-      disabled,
-      groups,
-      hasStopHandler: Boolean(onStop),
-      isGenerating,
-      isModelLoading,
-      models,
-      text,
-    })
 
   const renderSelector = () => (
     <ModelGroupSelector
+      className='playground-model-trigger'
       selectedModel={modelValue}
       models={models}
       onModelChange={onModelChange}

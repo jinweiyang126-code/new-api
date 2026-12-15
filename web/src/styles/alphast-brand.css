@@ -104,10 +104,22 @@
   background-color: var(--table-header);
 }
 
+.dark:where(:not(:has(body[data-theme-preset]))) .no-empty-row-hover [data-empty-row]:hover {
+  background-color: transparent;
+}
+
 :root:where(:not(:has(body[data-theme-preset]))) .playground-prompt-input:focus-within {
   border-color: var(--foreground);
   box-shadow: none;
   transition: none;
+}
+
+.dark:where(:not(:has(body[data-theme-preset]))) .playground-prompt-input
+  :is(.playground-toolbar-actions button, .playground-model-trigger),
+.dark:where(:not(:has(body[data-theme-preset]))) .playground-prompt-input
+  .playground-model-trigger > :is(svg, span) {
+  color: var(--foreground);
+  opacity: 1;
 }
 
 /* Pointer and keyboard focus share the same crisp white input border. */
@@ -120,4 +132,9 @@
 .dark:where(:not(:has(body[data-theme-preset]))) input:-webkit-autofill:focus,
 .dark:where(:not(:has(body[data-theme-preset]))) .auth-theme input:-webkit-autofill:focus {
   box-shadow: inset 0 0 0 1000px #0C1012;
+}
+
+.dark:where(:not(:has(body[data-theme-preset]))) .chat-preset-external-icon {
+  color: var(--sidebar-foreground);
+  opacity: 1;
 }

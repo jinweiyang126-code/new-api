@@ -332,7 +332,7 @@ Tokens follow html.light / html.dark from ThemeProvider.
 
 /* Match the dark-mode glow geometry, with the brand citron tint in light mode. */
 .light .landing-theme .landing-models-glow {
-  background: radial-gradient(ellipse at center, rgb(221 255 0 / 8%), transparent 70%);
+  background: radial-gradient(ellipse at center, rgb(221 255 0 / 13%), transparent 70%);
 }
 
 /* Light CTA glow order: citron, grass green, blue. */
@@ -344,10 +344,14 @@ Tokens follow html.light / html.dark from ThemeProvider.
 }
 
 .light .landing-theme .landing-glow {
+  --landing-glow-primary: rgb(221 255 0 / 24%);
+  --landing-glow-secondary: rgb(105 190 65 / 24%);
+  --landing-glow-tertiary: rgb(96 165 250 / 26%);
+
   background:
-    radial-gradient(ellipse 72% 58% at 6% 61%, var(--landing-glow-primary), transparent 68%),
+    radial-gradient(ellipse 72% 58% at 6% 43%, var(--landing-glow-primary), transparent 68%),
     radial-gradient(ellipse 72% 58% at 50% 6%, var(--landing-glow-secondary), transparent 68%),
-    radial-gradient(ellipse 68% 52% at 94% 43%, var(--landing-glow-tertiary), transparent 68%);
+    radial-gradient(ellipse 68% 52% at 94% 30%, var(--landing-glow-tertiary), transparent 68%);
 }
 
 /* Keep the compact navigation inset before desktop side margins take over. */

@@ -44,6 +44,7 @@ export function MessageErrorActions({
     <div className='flex flex-wrap items-center gap-0.5 pt-2'>
       {onRetry && (
         <MessageActionButton
+          className='enabled:text-foreground enabled:hover:text-foreground'
           disabled={disabled}
           icon={RefreshCw}
           label={t('Retry')}
@@ -53,6 +54,7 @@ export function MessageErrorActions({
 
       {onEditPrompt && (
         <MessageActionButton
+          className='enabled:text-foreground enabled:hover:text-foreground'
           disabled={disabled}
           icon={Edit}
           label={t('Edit')}
@@ -62,6 +64,7 @@ export function MessageErrorActions({
 
       {onDelete && (
         <MessageActionButton
+          className='enabled:text-foreground enabled:hover:text-foreground'
           disabled={disabled}
           icon={Trash2}
           label={t('Delete')}

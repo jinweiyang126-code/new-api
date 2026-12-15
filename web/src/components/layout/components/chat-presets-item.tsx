@@ -105,7 +105,7 @@ function ChatMenuItem({
         {loading ? (
           <Loader2 className='h-4 w-4 shrink-0 animate-spin' />
         ) : (
-          <ExternalLink className='h-4 w-4 shrink-0' />
+          <ExternalLink className='chat-preset-external-icon h-4 w-4 shrink-0' />
         )}
       </SidebarMenuSubButton>
     </SidebarMenuSubItem>
@@ -145,7 +145,7 @@ function DropdownPresetItem({
       {loading ? (
         <Loader2 className='ml-auto h-4 w-4 animate-spin opacity-70' />
       ) : (
-        <ExternalLink className='ml-auto h-4 w-4 opacity-70' />
+        <ExternalLink className='chat-preset-external-icon ml-auto h-4 w-4 opacity-70' />
       )}
     </DropdownMenuItem>
   )
