@@ -67,6 +67,7 @@ import {
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
 import {
+  countAppliedPricingEntries,
   mergeMioRouterPricingImport,
   parseMioRouterPricingImport,
   stringifyPricingMap,
@@ -306,24 +307,41 @@ export const ModelRatioForm = memo(function ModelRatioForm({
           modelPriceJson: form.getValues('ModelPrice'),
           modelRatioJson: form.getValues('ModelRatio'),
           completionRatioJson: form.getValues('CompletionRatio'),
+          cacheRatioJson: form.getValues('CacheRatio'),
+          createCacheRatioJson: form.getValues('CreateCacheRatio'),
+          imageRatioJson: form.getValues('ImageRatio'),
+          audioRatioJson: form.getValues('AudioRatio'),
+          audioCompletionRatioJson: form.getValues('AudioCompletionRatio'),
           billingModeJson: form.getValues('BillingMode'),
           billingExprJson: form.getValues('BillingExpr'),
         },
         { overwrite: importOverwrite }
       )
-      form.setValue('ModelPrice', stringifyPricingMap(merged.modelPrice), {
-        shouldDirty: true,
-        shouldValidate: true,
-      })
-      form.setValue('ModelRatio', stringifyPricingMap(merged.modelRatio), {
-        shouldDirty: true,
-        shouldValidate: true,
-      })
-      form.setValue(
-        'CompletionRatio',
-        stringifyPricingMap(merged.completionRatio),
-        { shouldDirty: true, shouldValidate: true }
-      )
+      const setNum = (
+        field:
+          | 'ModelPrice'
+          | 'ModelRatio'
+          | 'CompletionRatio'
+          | 'CacheRatio'
+          | 'CreateCacheRatio'
+          | 'ImageRatio'
+          | 'AudioRatio'
+          | 'AudioCompletionRatio',
+        value: Record<string, number>
+      ) => {
+        form.setValue(field, stringifyPricingMap(value), {
+          shouldDirty: true,
+          shouldValidate: true,
+        })
+      }
+      setNum('ModelPrice', merged.modelPrice)
+      setNum('ModelRatio', merged.modelRatio)
+      setNum('CompletionRatio', merged.completionRatio)
+      setNum('CacheRatio', merged.cacheRatio)
+      setNum('CreateCacheRatio', merged.createCacheRatio)
+      setNum('ImageRatio', merged.imageRatio)
+      setNum('AudioRatio', merged.audioRatio)
+      setNum('AudioCompletionRatio', merged.audioCompletionRatio)
       form.setValue('BillingMode', stringifyStringMap(merged.billingMode), {
         shouldDirty: true,
         shouldValidate: true,
@@ -332,12 +350,7 @@ export const ModelRatioForm = memo(function ModelRatioForm({
         shouldDirty: true,
         shouldValidate: true,
       })
-      const total =
-        merged.applied.modelPrice.length +
-        merged.applied.modelRatio.length +
-        merged.applied.completionRatio.length +
-        merged.applied.billingMode.length +
-        merged.applied.billingExpr.length
+      const total = countAppliedPricingEntries(merged.applied)
       toast.success(
         t('Imported {{count}} pricing entries (save to apply)', {
           count: total,
@@ -379,6 +392,13 @@ export const ModelRatioForm = memo(function ModelRatioForm({
       modelPrice: parseNumberMapJson(form.getValues('ModelPrice')),
       modelRatio: parseNumberMapJson(form.getValues('ModelRatio')),
       completionRatio: parseNumberMapJson(form.getValues('CompletionRatio')),
+      cacheRatio: parseNumberMapJson(form.getValues('CacheRatio')),
+      createCacheRatio: parseNumberMapJson(form.getValues('CreateCacheRatio')),
+      imageRatio: parseNumberMapJson(form.getValues('ImageRatio')),
+      audioRatio: parseNumberMapJson(form.getValues('AudioRatio')),
+      audioCompletionRatio: parseNumberMapJson(
+        form.getValues('AudioCompletionRatio')
+      ),
       billingMode: parseStringMapJson(form.getValues('BillingMode')),
       billingExpr: parseStringMapJson(form.getValues('BillingExpr')),
     })
@@ -413,7 +433,7 @@ export const ModelRatioForm = memo(function ModelRatioForm({
             <DialogTitle>{t('Import pricing JSON')}</DialogTitle>
             <DialogDescription>
               {t(
-                'Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.'
+                'Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.'
               )}
             </DialogDescription>
           </DialogHeader>
@@ -453,7 +473,7 @@ export const ModelRatioForm = memo(function ModelRatioForm({
             <DialogTitle>{t('Import pricing CSV')}</DialogTitle>
             <DialogDescription>
               {t(
-                'Paste CSV or choose a .csv file. Columns: model, model_price, model_ratio, completion_ratio, billing_mode, billing_expr, notes. Empty cells leave existing values. Click Save afterward.'
+                'Paste CSV or choose a .csv file. Columns: model, model_price, model_ratio, completion_ratio, cache_ratio, create_cache_ratio, image_ratio, audio_ratio, audio_completion_ratio, billing_mode, billing_expr, notes. Empty cells leave existing values. Click Save afterward.'
               )}
             </DialogDescription>
           </DialogHeader>
@@ -479,7 +499,7 @@ export const ModelRatioForm = memo(function ModelRatioForm({
             onChange={(event) => setImportCsvDraft(event.target.value)}
             rows={14}
             className='font-mono text-xs'
-            placeholder='model,model_price,model_ratio,completion_ratio,billing_mode,billing_expr,notes'
+            placeholder='model,model_price,model_ratio,completion_ratio,cache_ratio,create_cache_ratio,image_ratio,audio_ratio,audio_completion_ratio,billing_mode,billing_expr,notes'
           />
           <div className='flex items-center justify-between gap-3'>
             <span className='text-muted-foreground text-sm'>

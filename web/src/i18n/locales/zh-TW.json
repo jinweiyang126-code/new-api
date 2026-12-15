@@ -5419,9 +5419,9 @@
     "Invalid pricing CSV": "定價 CSV 無效",
     "Invalid pricing JSON": "定價 JSON 無效",
     "Output seconds": "輸出秒數",
-    "Paste CSV or choose a .csv file. Columns: model, model_price, model_ratio, completion_ratio, billing_mode, billing_expr, notes. Empty cells leave existing values. Click Save afterward.": "貼上 CSV 或選擇 .csv 檔案。欄位：model, model_price, model_ratio, completion_ratio, billing_mode, billing_expr, notes。空白儲存格保留既有值。合併後請點擊儲存。",
+    "Paste CSV or choose a .csv file. Columns: model, model_price, model_ratio, completion_ratio, cache_ratio, create_cache_ratio, image_ratio, audio_ratio, audio_completion_ratio, billing_mode, billing_expr, notes. Empty cells leave existing values. Click Save afterward.": "貼上 CSV 或選擇 .csv 檔案。欄位：model, model_price, model_ratio, completion_ratio, cache_ratio, create_cache_ratio, image_ratio, audio_ratio, audio_completion_ratio, billing_mode, billing_expr, notes。空白儲存格保留既有值。合併後請點擊儲存。",
     "Merge into editor": "合併到編輯器",
     "Overwrite existing keys": "覆蓋既有鍵",
-    "Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.": "貼上定價匯入 JSON（例如 docs/testing/miorouter-mtree-pricing-import.json 或 happywan-official-pricing-import.json）。會合併 ModelPrice / ModelRatio / CompletionRatio / BillingMode / BillingExpr；影片模型通常用 tiered_expr。合併後請點擊儲存。"
+    "Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.": "貼上定價匯入 JSON（例如 docs/testing/miorouter-mtree-pricing-import.json 或 happywan-official-pricing-import.json）。會合併 ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr；影片模型通常用 tiered_expr。合併後請點擊儲存。"
   }
 }
