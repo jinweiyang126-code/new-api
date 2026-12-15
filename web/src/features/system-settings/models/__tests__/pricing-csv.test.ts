@@ -116,6 +116,53 @@ describe('pricingMapsToCsv / parsePricingCsv', () => {
     ).toThrow(/model/i)
   })
 
+  it('exports and imports cache/image/audio ratio columns', () => {
+    const csv = pricingMapsToCsv({
+      modelRatio: { 'gpt-cache-only': 1 },
+      cacheRatio: { 'gpt-cache-only': 0.5 },
+      createCacheRatio: { 'gpt-cache-only': 1.25 },
+      imageRatio: { 'flux-only': 2 },
+      audioRatio: { 'whisper-only': 3 },
+      audioCompletionRatio: { 'whisper-only': 1.5 },
+    })
+    expect(csv).toContain('cache_ratio')
+    expect(csv).toContain('image_ratio')
+    expect(csv).toContain('audio_completion_ratio')
+
+    const draft = parsePricingCsv(csv)
+    expect(draft.cache_ratio?.['gpt-cache-only']).toBe(0.5)
+    expect(draft.create_cache_ratio?.['gpt-cache-only']).toBe(1.25)
+    expect(draft.image_ratio?.['flux-only']).toBe(2)
+    expect(draft.audio_ratio?.['whisper-only']).toBe(3)
+    expect(draft.audio_completion_ratio?.['whisper-only']).toBe(1.5)
+
+    const merged = mergeMioRouterPricingImport(
+      draft,
+      {
+        cacheRatioJson: '{}',
+        imageRatioJson: '{}',
+        audioRatioJson: '{}',
+        audioCompletionRatioJson: '{}',
+      },
+      { overwrite: true }
+    )
+    expect(merged.cacheRatio['gpt-cache-only']).toBe(0.5)
+    expect(merged.imageRatio['flux-only']).toBe(2)
+    expect(Object.keys(merged.cacheRatio).length + Object.keys(merged.imageRatio).length).toBeGreaterThan(0)
+  })
+
+  it('still accepts short CSV headers without cache/image/audio columns', () => {
+    const draft = parsePricingCsv(
+      [
+        'model,model_price,model_ratio,completion_ratio,billing_mode,billing_expr,notes',
+        'legacy,0,,,tiered_expr,"seconds * 0.1",',
+      ].join('\n')
+    )
+    expect(draft.model_price?.legacy).toBe(0)
+    expect(draft.billing_expr?.legacy).toBe('seconds * 0.1')
+    expect(draft.cache_ratio).toBeUndefined()
+  })
+
   it('keeps estimator working after export → import round-trip', () => {
     const csv = pricingMapsToCsv({
       modelPrice: { happywan: 0 },

@@ -18,15 +18,20 @@ For commercial licensing, please contact support@quantumnous.com
 */
 
 /**
- * Merge helper for docs/testing/miorouter-mtree-pricing-import.json into
- * system option JSON maps (ModelPrice / ModelRatio / CompletionRatio /
- * BillingMode / BillingExpr).
+ * Merge helper for pricing import JSON/CSV into system option maps.
+ * Covers the same model set as the Model Pricing visual table
+ * (price / ratio / cache / image / audio / billing mode+expr).
  */
 
 export type MioRouterPricingImport = {
   model_ratio?: Record<string, number>
   completion_ratio?: Record<string, number>
   model_price?: Record<string, number>
+  cache_ratio?: Record<string, number>
+  create_cache_ratio?: Record<string, number>
+  image_ratio?: Record<string, number>
+  audio_ratio?: Record<string, number>
+  audio_completion_ratio?: Record<string, number>
   billing_mode?: Record<string, string>
   billing_expr?: Record<string, string>
   notes?: Record<string, string>
@@ -37,18 +42,29 @@ export type MioRouterPricingMaps = {
   modelPrice: Record<string, number>
   modelRatio: Record<string, number>
   completionRatio: Record<string, number>
+  cacheRatio: Record<string, number>
+  createCacheRatio: Record<string, number>
+  imageRatio: Record<string, number>
+  audioRatio: Record<string, number>
+  audioCompletionRatio: Record<string, number>
   billingMode: Record<string, string>
   billingExpr: Record<string, string>
 }
 
+type NumberBucket =
+  | 'modelPrice'
+  | 'modelRatio'
+  | 'completionRatio'
+  | 'cacheRatio'
+  | 'createCacheRatio'
+  | 'imageRatio'
+  | 'audioRatio'
+  | 'audioCompletionRatio'
+
+type StringBucket = 'billingMode' | 'billingExpr'
+
 export type MioRouterPricingMergeResult = MioRouterPricingMaps & {
-  applied: {
-    modelPrice: string[]
-    modelRatio: string[]
-    completionRatio: string[]
-    billingMode: string[]
-    billingExpr: string[]
-  }
+  applied: Record<NumberBucket | StringBucket, string[]>
 }
 
 function parseNumberMap(raw: string | undefined): Record<string, number> {
@@ -109,6 +125,11 @@ export function mergeMioRouterPricingImport(
     modelPriceJson?: string
     modelRatioJson?: string
     completionRatioJson?: string
+    cacheRatioJson?: string
+    createCacheRatioJson?: string
+    imageRatioJson?: string
+    audioRatioJson?: string
+    audioCompletionRatioJson?: string
     billingModeJson?: string
     billingExprJson?: string
   },
@@ -118,21 +139,31 @@ export function mergeMioRouterPricingImport(
   const modelPrice = parseNumberMap(current.modelPriceJson)
   const modelRatio = parseNumberMap(current.modelRatioJson)
   const completionRatio = parseNumberMap(current.completionRatioJson)
+  const cacheRatio = parseNumberMap(current.cacheRatioJson)
+  const createCacheRatio = parseNumberMap(current.createCacheRatioJson)
+  const imageRatio = parseNumberMap(current.imageRatioJson)
+  const audioRatio = parseNumberMap(current.audioRatioJson)
+  const audioCompletionRatio = parseNumberMap(current.audioCompletionRatioJson)
   const billingMode = parseStringMap(current.billingModeJson)
   const billingExpr = parseStringMap(current.billingExprJson)
 
-  const applied = {
-    modelPrice: [] as string[],
-    modelRatio: [] as string[],
-    completionRatio: [] as string[],
-    billingMode: [] as string[],
-    billingExpr: [] as string[],
+  const applied: MioRouterPricingMergeResult['applied'] = {
+    modelPrice: [],
+    modelRatio: [],
+    completionRatio: [],
+    cacheRatio: [],
+    createCacheRatio: [],
+    imageRatio: [],
+    audioRatio: [],
+    audioCompletionRatio: [],
+    billingMode: [],
+    billingExpr: [],
   }
 
   const applyNumber = (
     target: Record<string, number>,
     source: Record<string, number> | undefined,
-    bucket: 'modelPrice' | 'modelRatio' | 'completionRatio'
+    bucket: NumberBucket
   ) => {
     if (!source) return
     for (const [name, value] of Object.entries(source)) {
@@ -148,7 +179,7 @@ export function mergeMioRouterPricingImport(
   const applyString = (
     target: Record<string, string>,
     source: Record<string, string> | undefined,
-    bucket: 'billingMode' | 'billingExpr'
+    bucket: StringBucket
   ) => {
     if (!source) return
     for (const [name, value] of Object.entries(source)) {
@@ -165,6 +196,15 @@ export function mergeMioRouterPricingImport(
   applyNumber(modelPrice, draft.model_price, 'modelPrice')
   applyNumber(modelRatio, draft.model_ratio, 'modelRatio')
   applyNumber(completionRatio, draft.completion_ratio, 'completionRatio')
+  applyNumber(cacheRatio, draft.cache_ratio, 'cacheRatio')
+  applyNumber(createCacheRatio, draft.create_cache_ratio, 'createCacheRatio')
+  applyNumber(imageRatio, draft.image_ratio, 'imageRatio')
+  applyNumber(audioRatio, draft.audio_ratio, 'audioRatio')
+  applyNumber(
+    audioCompletionRatio,
+    draft.audio_completion_ratio,
+    'audioCompletionRatio'
+  )
   applyString(billingMode, draft.billing_mode, 'billingMode')
   applyString(billingExpr, draft.billing_expr, 'billingExpr')
 
@@ -172,10 +212,32 @@ export function mergeMioRouterPricingImport(
     modelPrice,
     modelRatio,
     completionRatio,
+    cacheRatio,
+    createCacheRatio,
+    imageRatio,
+    audioRatio,
+    audioCompletionRatio,
     billingMode,
     billingExpr,
     applied,
   }
+}
+
+export function countAppliedPricingEntries(
+  applied: MioRouterPricingMergeResult['applied']
+): number {
+  return (
+    applied.modelPrice.length +
+    applied.modelRatio.length +
+    applied.completionRatio.length +
+    applied.cacheRatio.length +
+    applied.createCacheRatio.length +
+    applied.imageRatio.length +
+    applied.audioRatio.length +
+    applied.audioCompletionRatio.length +
+    applied.billingMode.length +
+    applied.billingExpr.length
+  )
 }
 
 export function stringifyPricingMap(map: Record<string, number>): string {
