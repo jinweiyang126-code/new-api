@@ -64,9 +64,14 @@ import { useExperiencePricing } from './hooks/use-experience-pricing'
 import { mapVideoPixelSize } from './lib/estimate-cost'
 import {
   coerceVideoDuration,
+  coerceVideoResolution,
+  filterVideoModelsForMode,
   getVideoDurationsForModel,
+  getVideoResolutionsForModel,
   isVideoDurationAllowed,
+  isVideoModelImageRequired,
   sanitizeVideoFailureMessage,
+  type ExperienceVideoMode,
 } from './lib/video-constraints'
 import type { VideoTaskResponse } from './types'
 
@@ -83,10 +88,13 @@ const MODE_OPTIONS = [
   },
 ]
 
-const RESOLUTION_OPTIONS = [
-  { value: '720p', label: '720p' },
-  { value: '1080p', label: '1080p' },
-]
+const RESOLUTION_LABELS: Record<string, string> = {
+  '480p': '480p',
+  '720p': '720p',
+  '1080p': '1080p',
+  '2k': '2K',
+  '4k': '4K',
+}
 
 const RATIO_OPTIONS = [
   { value: '16:9', label: '16:9', box: 'h-4 w-7' },
@@ -163,13 +171,22 @@ export function ExperienceVideosPage() {
       aspectRatio: ratio,
     })
 
+  const modeFilteredModels = useMemo(
+    () =>
+      filterVideoModelsForMode(
+        availableModels,
+        mode as ExperienceVideoMode
+      ),
+    [availableModels, mode]
+  )
+
   const modelOptions = useMemo(
     () =>
-      availableModels.map((item) => ({
+      modeFilteredModels.map((item) => ({
         value: item.model_name,
         label: item.model_name,
       })),
-    [availableModels]
+    [modeFilteredModels]
   )
 
   useEffect(() => {
@@ -187,9 +204,23 @@ export function ExperienceVideosPage() {
     [model]
   )
 
+  const resolutionOptions = useMemo(
+    () =>
+      getVideoResolutionsForModel(model).map((value) => ({
+        value,
+        label: RESOLUTION_LABELS[value] ?? value,
+      })),
+    [model]
+  )
+
   useEffect(() => {
     if (!model) return
     setDuration((current) => coerceVideoDuration(model, current))
+  }, [model])
+
+  useEffect(() => {
+    if (!model) return
+    setResolution((current) => coerceVideoResolution(model, current))
   }, [model])
 
   useEffect(() => {
@@ -263,6 +294,14 @@ export function ExperienceVideosPage() {
     }
     if (isImageToVideo && !referenceFile) {
       toast.error(t('Please upload a first-frame image'))
+      return
+    }
+    if (!isImageToVideo && isVideoModelImageRequired(model)) {
+      toast.error(
+        t(
+          'This model requires a first-frame image. Switch to Image to video mode.'
+        )
+      )
       return
     }
     if (!isVideoDurationAllowed(model, duration)) {
@@ -485,7 +524,7 @@ export function ExperienceVideosPage() {
                 <div className='grid gap-2'>
                   <p className='text-sm font-medium'>{t('Clarity')}</p>
                   <div className='flex flex-wrap gap-2'>
-                    {RESOLUTION_OPTIONS.map((item) => (
+                    {resolutionOptions.map((item) => (
                       <OptionChip
                         key={item.value}
                         selected={resolution === item.value}

@@ -18,8 +18,23 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { QUOTA_TYPE_VALUES } from '@/features/pricing/constants'
 import { getDisplayGroupRatio } from '@/features/pricing/lib/model-helpers'
+import {
+  evalExprLocally,
+  exprUsesTaskVars,
+  type ExtraTokenValues,
+} from '@/features/pricing/lib/tier-expr'
 import type { PricingModel } from '@/features/pricing/types'
 import { formatCurrencyFromUSD } from '@/lib/currency'
+
+const EMPTY_EXTRA_TOKENS: ExtraTokenValues = {
+  cacheReadTokens: 0,
+  cacheCreateTokens: 0,
+  cacheCreate1hTokens: 0,
+  imageTokens: 0,
+  imageOutputTokens: 0,
+  audioInputTokens: 0,
+  audioOutputTokens: 0,
+}
 
 export type EstimatedCostKind =
   | 'per_image'
@@ -77,13 +92,21 @@ export function getImagePriceRatio(
 }
 
 /**
- * Sora-style size multiplier (relay/channel/task/sora/adaptor.go).
- * 720p / 1080p maps stay at 1; only 1792×1024 / 1024×1792 bump.
+ * Size multiplier for video task estimates.
+ * - Sora: only 1792×1024 / 1024×1792 bump (adaptor.go).
+ * - Berry / MioRouter mtree: 720p|1080p = 2× when model_price is 480p base.
  */
 export function getVideoSizeMultiplier(
   resolution: string,
-  aspectRatio: string
+  aspectRatio: string,
+  modelName?: string
 ): number {
+  const lower = (modelName ?? '').toLowerCase()
+  if (lower.includes('berry') || lower.includes('mtree/')) {
+    const r = resolution.toLowerCase()
+    if (r === '720p' || r === '1080p') return 2
+    return 1
+  }
   const size = mapVideoPixelSize(resolution, aspectRatio)
   if (size === '1792x1024' || size === '1024x1792') return 1.666667
   return 1
@@ -95,14 +118,27 @@ export function mapVideoPixelSize(
 ): string {
   const landscape = aspectRatio === '16:9' || aspectRatio === '4:3'
   const portrait = aspectRatio === '9:16' || aspectRatio === '3:4'
+  const res = resolution.trim().toLowerCase()
 
   if (landscape) {
-    return resolution === '1080p' ? '1920x1080' : '1280x720'
+    if (res === '4k') return '3840x2160'
+    if (res === '2k') return '2560x1440'
+    if (res === '1080p') return '1920x1080'
+    if (res === '480p') return '854x480'
+    return '1280x720'
   }
   if (portrait) {
-    return resolution === '1080p' ? '1080x1920' : '720x1280'
+    if (res === '4k') return '2160x3840'
+    if (res === '2k') return '1440x2560'
+    if (res === '1080p') return '1080x1920'
+    if (res === '480p') return '480x854'
+    return '720x1280'
   }
-  return resolution === '1080p' ? '1080x1080' : '720x720'
+  if (res === '4k') return '2160x2160'
+  if (res === '2k') return '1440x1440'
+  if (res === '1080p') return '1080x1080'
+  if (res === '480p') return '480x480'
+  return '720x720'
 }
 
 function formatUsd(usd: number): string {
@@ -149,27 +185,60 @@ export function estimateImageUnitCost(params: {
 
 /**
  * Per-second estimate for task video models.
- * Mirrors: model_price × size × group_ratio (seconds applied at settle).
+ * Prefers tiered task expr (USD) when configured; else model_price × size.
  */
 export function estimateVideoUnitCost(params: {
   model?: PricingModel
   userGroup?: string
   resolution: string
   aspectRatio: string
+  /** Preview duration in seconds; default 1 so display stays “/ second”. */
+  seconds?: number
 }): EstimatedCost {
-  const { model, userGroup, resolution, aspectRatio } = params
+  const { model, userGroup, resolution, aspectRatio, seconds = 1 } = params
   if (!model) return { kind: 'unknown' }
 
+  const groupRatio = resolveGroupRatio(model, userGroup)
+  const expr = model.billing_expr || ''
+  if (
+    model.billing_mode === 'tiered_expr' &&
+    expr &&
+    exprUsesTaskVars(expr)
+  ) {
+    const evaluated = evalExprLocally(expr, 0, 0, EMPTY_EXTRA_TOKENS, {
+      seconds,
+      duration: seconds,
+      resolution,
+      imageCount: 1,
+    })
+    if (!evaluated.error) {
+      const usd = evaluated.cost * groupRatio
+      // When previewing 1s, keep /second wording; otherwise still show unit cost.
+      const perSecond =
+        seconds > 0 ? usd / seconds : usd
+      return {
+        kind: 'per_second',
+        usd: perSecond,
+        formatted: formatUsd(perSecond),
+      }
+    }
+  }
+
   if (model.quota_type !== QUOTA_TYPE_VALUES.REQUEST) {
-    // Ratio-only fallback on backend ≈ (model_ratio / 2) USD per call base
-    const groupRatio = resolveGroupRatio(model, userGroup)
-    const sizeMult = getVideoSizeMultiplier(resolution, aspectRatio)
+    const sizeMult = getVideoSizeMultiplier(
+      resolution,
+      aspectRatio,
+      model.model_name
+    )
     const usd = (model.model_ratio / 2) * groupRatio * sizeMult
     return { kind: 'per_second', usd, formatted: formatUsd(usd) }
   }
 
-  const groupRatio = resolveGroupRatio(model, userGroup)
-  const sizeMult = getVideoSizeMultiplier(resolution, aspectRatio)
+  const sizeMult = getVideoSizeMultiplier(
+    resolution,
+    aspectRatio,
+    model.model_name
+  )
   const usd = (model.model_price || 0) * groupRatio * sizeMult
   return { kind: 'per_second', usd, formatted: formatUsd(usd) }
 }

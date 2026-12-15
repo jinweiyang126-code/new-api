@@ -176,6 +176,31 @@ export const CHANNEL_TYPE_CONFIGS: Record<number, ChannelTypeConfig> = {
         'Fetched from /v1/models + /v1/image-models + /v1/video-models (e.g. seedream-4.5, seedance-2.0)',
     },
   },
+  62: {
+    id: 62,
+    name: CHANNEL_TYPES[62],
+    icon: 'openai',
+    defaultBaseUrl: 'https://api.miorouter.com',
+    hints: {
+      baseUrl: 'Default: https://api.miorouter.com (do not append /v1)',
+      key: 'MioRouter API Key',
+      models:
+        'Vendor models e.g. mtree/Berry0.2_i2v_lora; chat models use OpenAI-compatible paths',
+    },
+  },
+  63: {
+    id: 63,
+    name: CHANNEL_TYPES[63],
+    icon: 'openai',
+    defaultBaseUrl: '',
+    hints: {
+      baseUrl:
+        'Required workspace host, e.g. https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com (do not use dashscope-intl)',
+      key: 'DashScope / Model Studio API Key',
+      models:
+        'happywan, happywan-prime. Prefer task billing expr with input_seconds/output_seconds for prime split pricing.',
+    },
+  },
 }
 
 /**

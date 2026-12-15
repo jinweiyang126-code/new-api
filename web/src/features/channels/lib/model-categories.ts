@@ -74,6 +74,7 @@ const MODEL_CATEGORY_RULES: readonly ModelCategoryRule[] = [
     pattern: /(?:^|[/.:])(?:text-embedding-v\d+|gui-plus|z-image)(?:$|[-_.:])/,
   },
   { name: 'Wan', pattern: /(?:^|[/.:])wan(?:x?\d|[-_])/ },
+  { name: 'HappyWan', keywords: ['happywan'] },
   { name: 'Moonshot', keywords: ['moonshot', 'kimi-'] },
   {
     name: 'MiniMax',

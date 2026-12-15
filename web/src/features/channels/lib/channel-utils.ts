@@ -105,6 +105,8 @@ export function getChannelTypeIcon(type: number): string {
     54: 'Doubao', // DoubaoVideo
     56: 'Replicate', // Replicate
     61: 'OpenAI', // BasicRouter
+    62: 'OpenAI', // MioRouter
+    63: 'Qwen', // HappyWan (Alibaba Model Studio)
 
     // Tools & Platforms
     37: 'Dify', // Dify

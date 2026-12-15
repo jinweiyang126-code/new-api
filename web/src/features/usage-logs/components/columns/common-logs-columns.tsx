@@ -165,6 +165,7 @@ function buildTypeDetailSegments(
   const isTieredExpr = other.billing_mode === 'tiered_expr'
   const tieredSummary = getTieredBillingSummary(other)
   if (isTieredExpr) {
+    let pushedTieredDetail = false
     if (tieredSummary) {
       const baseEntries = tieredSummary.priceEntries
         .filter((entry) => ['inputPrice', 'outputPrice'].includes(entry.field))
@@ -174,6 +175,7 @@ function buildTypeDetailSegments(
         segments.push({
           text: `${tierLabel} · ${formatPriceList(baseEntries, true)}`,
         })
+        pushedTieredDetail = true
       }
 
       const cacheEntries = tieredSummary.priceEntries
@@ -190,6 +192,7 @@ function buildTypeDetailSegments(
           text: `${t('Cache')} ${formatPriceList(cacheEntries, false)}`,
           muted: true,
         })
+        pushedTieredDetail = true
       }
 
       const otherEntries = tieredSummary.priceEntries
@@ -209,11 +212,20 @@ function buildTypeDetailSegments(
           text: otherEntries.join(' · '),
           muted: true,
         })
+        pushedTieredDetail = true
       }
-    } else {
+    }
+    // Task / video expressions return a settled USD amount (model_price), not
+    // chat-style input/output $/M rates — show Dynamic Pricing + amount.
+    if (!pushedTieredDetail) {
+      const settled =
+        other.model_price != null && Number.isFinite(other.model_price)
+          ? formatBillingCurrencyFromUSD(other.model_price, priceOpts)
+          : null
+      const tierLabel =
+        other.matched_tier || tieredSummary?.tier.label || t('Dynamic Pricing')
       segments.push({
-        text: `${t('Dynamic Pricing')} · ${t('No matching results')}`,
-        muted: true,
+        text: settled ? `${tierLabel} · ${settled}` : `${tierLabel}`,
       })
     }
   } else {
