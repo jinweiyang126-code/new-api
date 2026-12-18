@@ -80,12 +80,13 @@ import type { LogCleanupTask } from '../types'
 
 const logSettingsSchema = z.object({
   LogConsumeEnabled: z.boolean(),
+  DebugEnabled: z.boolean(),
 })
 
 type LogSettingsFormValues = z.infer<typeof logSettingsSchema>
 
 type LogSettingsSectionProps = {
-  defaultEnabled: boolean
+  defaultValues: LogSettingsFormValues
 }
 
 type ServerLogInfo = {
@@ -140,15 +141,13 @@ function isActiveLogCleanupTask(task: LogCleanupTask | null) {
 }
 
 export function LogSettingsSection({
-  defaultEnabled,
+  defaultValues,
 }: LogSettingsSectionProps) {
   const { t } = useTranslation()
   const updateOption = useUpdateOption()
   const form = useForm<LogSettingsFormValues>({
     resolver: zodResolver(logSettingsSchema),
-    defaultValues: {
-      LogConsumeEnabled: defaultEnabled,
-    },
+    defaultValues,
   })
 
   const [purgeDate, setPurgeDate] = useState<Date | undefined>(() =>
@@ -174,8 +173,15 @@ export function LogSettingsSection({
   }, [])
 
   useEffect(() => {
-    form.reset({ LogConsumeEnabled: defaultEnabled })
-  }, [defaultEnabled, form])
+    form.reset({
+      LogConsumeEnabled: defaultValues.LogConsumeEnabled,
+      DebugEnabled: defaultValues.DebugEnabled,
+    })
+  }, [
+    defaultValues.LogConsumeEnabled,
+    defaultValues.DebugEnabled,
+    form,
+  ])
 
   useEffect(() => {
     fetchServerLogInfo()
@@ -257,11 +263,24 @@ export function LogSettingsSection({
   }, [logCleanupActive, logCleanupTaskId, t])
 
   const onSubmit = async (values: LogSettingsFormValues) => {
-    if (values.LogConsumeEnabled === defaultEnabled) return
-    await updateOption.mutateAsync({
-      key: 'LogConsumeEnabled',
-      value: values.LogConsumeEnabled,
-    })
+    const updates: Array<{ key: keyof LogSettingsFormValues; value: boolean }> =
+      []
+    if (values.LogConsumeEnabled !== defaultValues.LogConsumeEnabled) {
+      updates.push({
+        key: 'LogConsumeEnabled',
+        value: values.LogConsumeEnabled,
+      })
+    }
+    if (values.DebugEnabled !== defaultValues.DebugEnabled) {
+      updates.push({ key: 'DebugEnabled', value: values.DebugEnabled })
+    }
+    if (updates.length === 0) return
+    for (const update of updates) {
+      await updateOption.mutateAsync({
+        key: update.key,
+        value: update.value,
+      })
+    }
   }
 
   const handleRequestCleanLogs = () => {
@@ -353,6 +372,30 @@ export function LogSettingsSection({
                   <FormDescription>
                     {t(
                       'Track per-request consumption to power usage analytics. Keeping this on increases database writes.'
+                    )}
+                  </FormDescription>
+                </SettingsSwitchContent>
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <FormMessage />
+              </SettingsSwitchItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name='DebugEnabled'
+            render={({ field }) => (
+              <SettingsSwitchItem>
+                <SettingsSwitchContent>
+                  <FormLabel>{t('Debug logging')}</FormLabel>
+                  <FormDescription>
+                    {t(
+                      'Write verbose relay logs including request bodies. Turn off after troubleshooting; this increases log volume and may include sensitive content.'
                     )}
                   </FormDescription>
                 </SettingsSwitchContent>
