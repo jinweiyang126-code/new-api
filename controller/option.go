@@ -25,6 +25,8 @@ var completionRatioMetaOptionKeys = []string{
 	"CompletionRatio",
 	"CacheRatio",
 	"CreateCacheRatio",
+	"ExplicitCacheModels",
+	"ExplicitCacheRatio",
 	"ImageRatio",
 	"AudioRatio",
 	"AudioCompletionRatio",
@@ -296,6 +298,24 @@ func UpdateOption(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{
 				"success": false,
 				"message": "缓存创建倍率设置失败: " + err.Error(),
+			})
+			return
+		}
+	case "ExplicitCacheModels":
+		err = ratio_setting.UpdateExplicitCacheModelsByJSONString(option.Value.(string))
+		if err != nil {
+			c.JSON(http.StatusOK, gin.H{
+				"success": false,
+				"message": "显式缓存模型名单设置失败: " + err.Error(),
+			})
+			return
+		}
+	case "ExplicitCacheRatio":
+		err = ratio_setting.UpdateExplicitCacheRatioByJSONString(option.Value.(string))
+		if err != nil {
+			c.JSON(http.StatusOK, gin.H{
+				"success": false,
+				"message": "显式缓存命中倍率设置失败: " + err.Error(),
 			})
 			return
 		}

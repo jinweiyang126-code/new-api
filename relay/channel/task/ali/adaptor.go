@@ -12,11 +12,13 @@ import (
 	taskdto "github.com/QuantumNous/new-api/dto"
 	"github.com/QuantumNous/new-api/logger"
 	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/pkg/billingexpr"
 	"github.com/QuantumNous/new-api/relay/channel"
 	"github.com/QuantumNous/new-api/relay/channel/task/taskcommon"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/service"
+	"github.com/QuantumNous/new-api/setting/billing_setting"
 	"github.com/samber/lo"
 
 	"github.com/gin-gonic/gin"
@@ -34,7 +36,7 @@ type AliVideoRequest struct {
 	Parameters *AliVideoParameters `json:"parameters,omitempty"`
 }
 
-// AliVideoMedia describes Wan2.7 image-to-video media inputs.
+// AliVideoMedia describes Wan2.7 / Wan3.0 media inputs.
 type AliVideoMedia struct {
 	Type string `json:"type"`
 	URL  string `json:"url"`
@@ -47,7 +49,7 @@ type AliVideoInput struct {
 	FirstFrameURL  string          `json:"first_frame_url,omitempty"` // 首帧图片URL（首尾帧生视频）
 	LastFrameURL   string          `json:"last_frame_url,omitempty"`  // 尾帧图片URL（首尾帧生视频）
 	AudioURL       string          `json:"audio_url,omitempty"`       // 音频URL（wan2.5支持）
-	Media          []AliVideoMedia `json:"media,omitempty"`           // 媒体列表（wan2.7-i2v新协议）
+	Media          []AliVideoMedia `json:"media,omitempty"`           // 媒体列表（wan2.7-i2v / wan3.0）
 	NegativePrompt string          `json:"negative_prompt,omitempty"` // 反向提示词
 	Template       string          `json:"template,omitempty"`        // 视频特效模板
 }
@@ -56,7 +58,8 @@ type AliVideoInput struct {
 type AliVideoParameters struct {
 	Resolution   string `json:"resolution,omitempty"`    // 分辨率: 480P/720P/1080P（图生视频、首尾帧生视频）
 	Size         string `json:"size,omitempty"`          // 尺寸: 如 "832*480"（文生视频）
-	Duration     int    `json:"duration,omitempty"`      // 时长: 3-10秒
+	Ratio        string `json:"ratio,omitempty"`         // 宽高比（wan3.0）
+	Duration     int    `json:"duration,omitempty"`      // 时长: wan2 约 3-10 秒；wan3 为 2-30 秒或 -1
 	PromptExtend bool   `json:"prompt_extend,omitempty"` // 是否开启prompt智能改写
 	Watermark    bool   `json:"watermark,omitempty"`     // 是否添加水印
 	Audio        *bool  `json:"audio,omitempty"`         // 是否添加音频（wan2.5）
@@ -88,9 +91,14 @@ type AliVideoOutput struct {
 
 // AliUsage 使用统计
 type AliUsage struct {
-	Duration   dto.IntValue `json:"duration,omitempty"`
-	VideoCount dto.IntValue `json:"video_count,omitempty"`
-	SR         dto.IntValue `json:"SR,omitempty"`
+	Duration            float64      `json:"duration,omitempty"`
+	VideoCount          dto.IntValue `json:"video_count,omitempty"`
+	SR                  dto.IntValue `json:"SR,omitempty"`
+	ServedModel         string       `json:"served_model,omitempty"`
+	InputVideoDuration  float64      `json:"input_video_duration,omitempty"`
+	OutputVideoDuration float64      `json:"output_video_duration,omitempty"`
+	FPS                 dto.IntValue `json:"fps,omitempty"`
+	Ratio               string       `json:"ratio,omitempty"`
 }
 
 type AliMetadata struct {
@@ -99,13 +107,14 @@ type AliMetadata struct {
 	ImgURL         string          `json:"img_url,omitempty"`         // 图片URL（图生视频）
 	FirstFrameURL  string          `json:"first_frame_url,omitempty"` // 首帧图片URL（首尾帧生视频）
 	LastFrameURL   string          `json:"last_frame_url,omitempty"`  // 尾帧图片URL（首尾帧生视频）
-	Media          []AliVideoMedia `json:"media,omitempty"`           // 媒体列表（wan2.7-i2v新协议）
+	Media          []AliVideoMedia `json:"media,omitempty"`           // 媒体列表（wan2.7-i2v / wan3.0）
 	NegativePrompt string          `json:"negative_prompt,omitempty"` // 反向提示词
 	Template       string          `json:"template,omitempty"`        // 视频特效模板
 
 	// Parameters 相关
 	Resolution   *string `json:"resolution,omitempty"`    // 分辨率: 480P/720P/1080P
 	Size         *string `json:"size,omitempty"`          // 尺寸: 如 "832*480"
+	Ratio        *string `json:"ratio,omitempty"`         // 宽高比（wan3.0）
 	Duration     *int    `json:"duration,omitempty"`      // 时长
 	PromptExtend *bool   `json:"prompt_extend,omitempty"` // 是否开启prompt智能改写
 	Watermark    *bool   `json:"watermark,omitempty"`     // 是否添加水印
@@ -265,6 +274,53 @@ func isWan27I2VModel(model string) bool {
 	return strings.HasPrefix(model, "wan2.7-i2v")
 }
 
+func isWan3Model(model string) bool {
+	name := strings.ToLower(strings.TrimSpace(model))
+	return name == "wan3.0-video" || name == "wan3.0-video-prime" || strings.HasPrefix(name, "wan3.0-video")
+}
+
+func wan3ResolutionFromSize(size string) string {
+	trimmed := strings.TrimSpace(size)
+	if trimmed == "" {
+		return ""
+	}
+	if strings.Contains(trimmed, "*") {
+		if res, err := sizeToResolution(trimmed); err == nil {
+			return res
+		}
+	}
+	label := strings.ToUpper(trimmed)
+	label = strings.ReplaceAll(label, "*", "X")
+	switch {
+	case strings.Contains(label, "1080") || strings.HasPrefix(label, "1080"):
+		return "1080P"
+	case strings.Contains(label, "720"):
+		return "720P"
+	case strings.Contains(label, "480"):
+		return "480P"
+	}
+	if !strings.HasSuffix(label, "P") && (label == "480" || label == "720" || label == "1080") {
+		return label + "P"
+	}
+	if label == "480P" || label == "720P" || label == "1080P" {
+		return label
+	}
+	return ""
+}
+
+func resolutionP(resolution string) float64 {
+	switch strings.ToUpper(strings.TrimSpace(resolution)) {
+	case "480P", "480":
+		return 480
+	case "720P", "720":
+		return 720
+	case "1080P", "1080":
+		return 1080
+	default:
+		return 0
+	}
+}
+
 func firstNonEmpty(values ...string) string {
 	for _, value := range values {
 		trimmed := strings.TrimSpace(value)
@@ -348,6 +404,38 @@ func normalizeWan27I2VInput(aliReq *AliVideoRequest, req relaycommon.TaskSubmitR
 	return nil
 }
 
+func normalizeWan3Input(aliReq *AliVideoRequest, req relaycommon.TaskSubmitReq) error {
+	if !isWan3Model(aliReq.Model) {
+		return nil
+	}
+
+	if len(aliReq.Input.Media) == 0 {
+		firstFrameURL := firstNonEmpty(aliReq.Input.FirstFrameURL, aliReq.Input.ImgURL, firstTaskImage(req))
+		lastFrameURL := firstNonEmpty(aliReq.Input.LastFrameURL, secondTaskImage(req))
+		if firstFrameURL != "" {
+			aliReq.Input.Media = append(aliReq.Input.Media, AliVideoMedia{
+				Type: "first_frame",
+				URL:  firstFrameURL,
+			})
+		}
+		if lastFrameURL != "" {
+			aliReq.Input.Media = append(aliReq.Input.Media, AliVideoMedia{
+				Type: "last_frame",
+				URL:  lastFrameURL,
+			})
+		}
+	}
+
+	// Wan3.0 uses input.media. Drop wan2 legacy image fields so first-frame
+	// requests are not rejected as mixed protocols.
+	aliReq.Input.ImgURL = ""
+	aliReq.Input.FirstFrameURL = ""
+	aliReq.Input.LastFrameURL = ""
+	aliReq.Input.AudioURL = ""
+	aliReq.Parameters.Size = ""
+	return nil
+}
+
 func (a *TaskAdaptor) convertToAliRequest(info *relaycommon.RelayInfo, req relaycommon.TaskSubmitReq) (*AliVideoRequest, error) {
 	upstreamModel := req.Model
 	if info.IsModelMapped {
@@ -365,8 +453,20 @@ func (a *TaskAdaptor) convertToAliRequest(info *relaycommon.RelayInfo, req relay
 		},
 	}
 
+	wan3 := isWan3Model(upstreamModel) || isWan3Model(req.Model)
+
 	// 处理分辨率映射
-	if req.Size != "" {
+	if wan3 {
+		if req.Size != "" {
+			if resolution := wan3ResolutionFromSize(req.Size); resolution != "" {
+				aliReq.Parameters.Resolution = resolution
+			} else {
+				return nil, fmt.Errorf("invalid size: %s, example: %s", req.Size, "1080p")
+			}
+		} else {
+			aliReq.Parameters.Resolution = "1080P"
+		}
+	} else if req.Size != "" {
 		// text to video size must be contained *
 		if strings.Contains(req.Model, "t2v") && !strings.Contains(req.Size, "*") {
 			return nil, fmt.Errorf("invalid size: %s, example: %s", req.Size, "1920*1080")
@@ -407,7 +507,7 @@ func (a *TaskAdaptor) convertToAliRequest(info *relaycommon.RelayInfo, req relay
 	}
 
 	// 处理时长
-	if req.Duration > 0 {
+	if req.Duration != 0 {
 		aliReq.Parameters.Duration = req.Duration
 	} else if req.Seconds != "" {
 		seconds, err := strconv.Atoi(req.Seconds)
@@ -417,7 +517,14 @@ func (a *TaskAdaptor) convertToAliRequest(info *relaycommon.RelayInfo, req relay
 			aliReq.Parameters.Duration = seconds
 		}
 	}
-	if aliReq.Parameters.Duration <= 0 {
+	if wan3 {
+		if aliReq.Parameters.Duration == 0 {
+			aliReq.Parameters.Duration = 5
+		}
+		if aliReq.Parameters.Duration != -1 && (aliReq.Parameters.Duration < 2 || aliReq.Parameters.Duration > 30) {
+			return nil, fmt.Errorf("wan3 duration must be between 2 and 30, or -1")
+		}
+	} else if aliReq.Parameters.Duration <= 0 {
 		aliReq.Parameters.Duration = 5 // 默认5秒
 	}
 
@@ -440,6 +547,23 @@ func (a *TaskAdaptor) convertToAliRequest(info *relaycommon.RelayInfo, req relay
 	if err := normalizeWan27I2VInput(aliReq, req); err != nil {
 		return nil, err
 	}
+	if err := normalizeWan3Input(aliReq, req); err != nil {
+		return nil, err
+	}
+	if wan3 {
+		if aliReq.Parameters.Resolution == "" {
+			aliReq.Parameters.Resolution = "1080P"
+		} else if resolution := wan3ResolutionFromSize(aliReq.Parameters.Resolution); resolution != "" {
+			aliReq.Parameters.Resolution = resolution
+		}
+		if aliReq.Parameters.Duration == 0 {
+			aliReq.Parameters.Duration = 5
+		}
+		if aliReq.Parameters.Duration != -1 && (aliReq.Parameters.Duration < 2 || aliReq.Parameters.Duration > 30) {
+			return nil, fmt.Errorf("wan3 duration must be between 2 and 30, or -1")
+		}
+		aliReq.Parameters.Size = ""
+	}
 
 	return aliReq, nil
 }
@@ -457,10 +581,25 @@ func (a *TaskAdaptor) EstimateBilling(c *gin.Context, info *relaycommon.RelayInf
 		return nil
 	}
 
+	seconds := aliReq.Parameters.Duration
+	if seconds == -1 || seconds <= 0 {
+		seconds = 5
+	}
 	// metadata can override Duration past standard request validation;
 	// cap it because it is used as a billing multiplier.
 	otherRatios := map[string]float64{
-		"seconds": float64(min(aliReq.Parameters.Duration, relaycommon.MaxTaskDurationSeconds)),
+		"seconds": float64(min(seconds, relaycommon.MaxTaskDurationSeconds)),
+	}
+	if isWan3Model(aliReq.Model) {
+		if p := resolutionP(aliReq.Parameters.Resolution); p > 0 {
+			otherRatios["resolution_p"] = p
+		}
+		if taskReq.Metadata != nil {
+			if inSec := metadataSeconds(taskReq.Metadata, "input_seconds", "input_video_duration"); inSec > 0 {
+				otherRatios["input_seconds"] = inSec
+				otherRatios["seconds"] = otherRatios["seconds"] + inSec
+			}
+		}
 	}
 	ratios, err := ProcessAliOtherRatios(aliReq)
 	if err != nil {
@@ -470,6 +609,26 @@ func (a *TaskAdaptor) EstimateBilling(c *gin.Context, info *relaycommon.RelayInf
 		otherRatios[k] = v
 	}
 	return otherRatios
+}
+
+func metadataSeconds(meta map[string]interface{}, keys ...string) float64 {
+	for _, key := range keys {
+		switch v := meta[key].(type) {
+		case float64:
+			if v > 0 {
+				return v
+			}
+		case int:
+			if v > 0 {
+				return float64(v)
+			}
+		case string:
+			if n, err := strconv.ParseFloat(strings.TrimSpace(v), 64); err == nil && n > 0 {
+				return n
+			}
+		}
+	}
+	return 0
 }
 
 // DoRequest delegates to common helper
@@ -573,6 +732,7 @@ func (a *TaskAdaptor) ParseTaskResult(respBody []byte) (*relaycommon.TaskInfo, e
 		taskResult.Status = model.TaskStatusSuccess
 		// 阿里直接返回视频URL，不需要额外的代理端点
 		taskResult.Url = aliResp.Output.VideoURL
+		applyAliUsage(&taskResult, aliResp.Usage)
 	case "FAILED", "CANCELED", "UNKNOWN":
 		taskResult.Status = model.TaskStatusFailure
 		if aliResp.Message != "" {
@@ -587,6 +747,143 @@ func (a *TaskAdaptor) ParseTaskResult(respBody []byte) (*relaycommon.TaskInfo, e
 	}
 
 	return &taskResult, nil
+}
+
+func applyAliUsage(taskResult *relaycommon.TaskInfo, usage *AliUsage) {
+	if taskResult == nil || usage == nil {
+		return
+	}
+	inSec := usage.InputVideoDuration
+	outSec := usage.OutputVideoDuration
+	total := usage.Duration
+	if total <= 0 {
+		total = inSec + outSec
+	}
+	if outSec <= 0 && total > 0 {
+		if inSec > 0 && total > inSec {
+			outSec = total - inSec
+		} else if inSec <= 0 {
+			outSec = total
+		}
+	}
+	if total <= 0 && inSec <= 0 && outSec <= 0 && usage.SR == 0 && strings.TrimSpace(usage.ServedModel) == "" {
+		return
+	}
+	taskResult.HasUpstreamUsage = true
+	taskResult.InputSeconds = inSec
+	taskResult.OutputSeconds = outSec
+	if sr := int(usage.SR); sr > 0 {
+		taskResult.Resolution = fmt.Sprintf("%dP", sr)
+	}
+}
+
+func aliBillableSeconds(inSec, outSec, total float64) float64 {
+	if total > 0 {
+		return total
+	}
+	if inSec+outSec > 0 {
+		return inSec + outSec
+	}
+	return 0
+}
+
+func extractAliUsage(task *model.Task, taskResult *relaycommon.TaskInfo) (inSec, outSec, totalSec float64, resolution, servedModel string, ok bool) {
+	if task != nil && len(task.Data) > 0 {
+		var aliResp AliVideoResponse
+		if err := common.Unmarshal(task.Data, &aliResp); err == nil && aliResp.Usage != nil {
+			inSec = aliResp.Usage.InputVideoDuration
+			outSec = aliResp.Usage.OutputVideoDuration
+			totalSec = aliBillableSeconds(inSec, outSec, aliResp.Usage.Duration)
+			if sr := int(aliResp.Usage.SR); sr > 0 {
+				resolution = fmt.Sprintf("%dP", sr)
+			}
+			servedModel = strings.TrimSpace(aliResp.Usage.ServedModel)
+			if totalSec > 0 {
+				return inSec, outSec, totalSec, resolution, servedModel, true
+			}
+		}
+	}
+	if taskResult != nil && taskResult.HasUpstreamUsage {
+		inSec = taskResult.InputSeconds
+		outSec = taskResult.OutputSeconds
+		totalSec = aliBillableSeconds(inSec, outSec, 0)
+		resolution = taskResult.Resolution
+		if totalSec > 0 {
+			return inSec, outSec, totalSec, resolution, "", true
+		}
+	}
+	return 0, 0, 0, "", "", false
+}
+
+func resolveAliTrueUpExpr(bc *model.TaskBillingContext, servedModel string) string {
+	if bc == nil {
+		return ""
+	}
+	expr := strings.TrimSpace(bc.ExprString)
+	served := strings.TrimSpace(servedModel)
+	origin := strings.TrimSpace(bc.OriginModelName)
+	if served == "" || origin == "" || strings.EqualFold(served, origin) {
+		return expr
+	}
+	if billing_setting.GetBillingMode(served) != billing_setting.BillingModeTieredExpr {
+		return expr
+	}
+	if servedExpr, ok := billing_setting.GetBillingExpr(served); ok && strings.TrimSpace(servedExpr) != "" {
+		return servedExpr
+	}
+	return expr
+}
+
+// AdjustBillingOnComplete true-ups wan3 task-expr billing from upstream usage.
+// Official wan3 duration is input video seconds + output video seconds.
+func (a *TaskAdaptor) AdjustBillingOnComplete(task *model.Task, taskResult *relaycommon.TaskInfo) int {
+	if task == nil {
+		return 0
+	}
+	bc := task.PrivateData.BillingContext
+	if bc == nil || !bc.TaskExprMode || strings.TrimSpace(bc.ExprString) == "" {
+		return 0
+	}
+
+	inSec, outSec, totalSec, resolution, servedModel, ok := extractAliUsage(task, taskResult)
+	if !ok || totalSec <= 0 {
+		return 0
+	}
+	if resolution == "" {
+		resolution = bc.TaskResolution
+	}
+	if resolution == "" {
+		resolution = "1080p"
+	}
+	if outSec <= 0 && inSec <= 0 {
+		outSec = totalSec
+	}
+
+	expr := resolveAliTrueUpExpr(bc, servedModel)
+	if expr == "" {
+		return 0
+	}
+	usage := billingexpr.TaskUsage{
+		Seconds:       totalSec,
+		Duration:      totalSec,
+		InputSeconds:  inSec,
+		OutputSeconds: outSec,
+		Resolution:    strings.ToLower(strings.TrimSpace(resolution)),
+		Audio:         bc.TaskAudio,
+	}
+	rawUSD, _, err := billingexpr.RunExprWithUsage(expr, billingexpr.TokenParams{}, billingexpr.RequestInput{}, usage)
+	if err != nil || rawUSD < 0 {
+		return 0
+	}
+	groupRatio := bc.GroupRatio
+	if groupRatio <= 0 {
+		groupRatio = 1
+	}
+	quota, err := billingexpr.QuotaRoundStrict(rawUSD * groupRatio * common.QuotaPerUnit)
+	if err != nil || quota <= 0 {
+		return 0
+	}
+	return quota
 }
 
 func (a *TaskAdaptor) ConvertToOpenAIVideo(task *model.Task) ([]byte, error) {

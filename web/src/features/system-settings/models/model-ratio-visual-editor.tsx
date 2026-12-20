@@ -51,6 +51,10 @@ import { combineBillingExpr } from '@/features/pricing/lib/billing-expr'
 import { useMediaQuery } from '@/hooks'
 
 import { safeJsonParse } from '../utils/json-parser'
+import {
+  parseExplicitCacheModels,
+  stringifyExplicitCacheModels,
+} from './explicit-cache-settings'
 import type { PricingMode } from './model-pricing-core'
 import {
   ModelPricingEditorPanel,
@@ -71,6 +75,8 @@ type ModelRatioVisualEditorProps = {
   savedModelRatio: string
   savedCacheRatio: string
   savedCreateCacheRatio: string
+  savedExplicitCacheModels: string
+  savedExplicitCacheRatio: string
   savedCompletionRatio: string
   savedImageRatio: string
   savedAudioRatio: string
@@ -81,6 +87,8 @@ type ModelRatioVisualEditorProps = {
   modelRatio: string
   cacheRatio: string
   createCacheRatio: string
+  explicitCacheModels: string
+  explicitCacheRatio: string
   completionRatio: string
   imageRatio: string
   audioRatio: string
@@ -110,6 +118,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
     savedModelRatio,
     savedCacheRatio,
     savedCreateCacheRatio,
+    savedExplicitCacheModels,
+    savedExplicitCacheRatio,
     savedCompletionRatio,
     savedImageRatio,
     savedAudioRatio,
@@ -120,6 +130,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
     modelRatio,
     cacheRatio,
     createCacheRatio,
+    explicitCacheModels,
+    explicitCacheRatio,
     completionRatio,
     imageRatio,
     audioRatio,
@@ -194,6 +206,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
       modelRatio: savedModelRatio,
       cacheRatio: savedCacheRatio,
       createCacheRatio: savedCreateCacheRatio,
+      explicitCacheModels: savedExplicitCacheModels,
+      explicitCacheRatio: savedExplicitCacheRatio,
       completionRatio: savedCompletionRatio,
       imageRatio: savedImageRatio,
       audioRatio: savedAudioRatio,
@@ -206,6 +220,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
       modelRatio,
       cacheRatio,
       createCacheRatio,
+      explicitCacheModels,
+      explicitCacheRatio,
       completionRatio,
       imageRatio,
       audioRatio,
@@ -249,6 +265,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
     savedModelRatio,
     savedCacheRatio,
     savedCreateCacheRatio,
+    savedExplicitCacheModels,
+    savedExplicitCacheRatio,
     savedCompletionRatio,
     savedImageRatio,
     savedAudioRatio,
@@ -259,6 +277,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
     modelRatio,
     cacheRatio,
     createCacheRatio,
+    explicitCacheModels,
+    explicitCacheRatio,
     completionRatio,
     imageRatio,
     audioRatio,
@@ -303,6 +323,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
         ratio: editableModel.ratio,
         cacheRatio: editableModel.cacheRatio,
         createCacheRatio: editableModel.createCacheRatio,
+        explicitCacheEnabled: editableModel.explicitCacheEnabled,
+        explicitCacheRatio: editableModel.explicitCacheRatio,
         completionRatio: editableModel.completionRatio,
         imageRatio: editableModel.imageRatio,
         audioRatio: editableModel.audioRatio,
@@ -356,6 +378,13 @@ const ModelRatioVisualEditorComponent = forwardRef<
         createCacheRatio,
         { fallback: {}, silent: true }
       )
+      const explicitCacheMap = safeJsonParse<Record<string, number>>(
+        explicitCacheRatio,
+        { fallback: {}, silent: true }
+      )
+      const explicitCacheModelSet = new Set(
+        parseExplicitCacheModels(explicitCacheModels)
+      )
       const completionMap = safeJsonParse<Record<string, number>>(
         completionRatio,
         { fallback: {}, silent: true }
@@ -385,6 +414,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
       delete ratioMap[name]
       delete cacheMap[name]
       delete createCacheMap[name]
+      delete explicitCacheMap[name]
+      explicitCacheModelSet.delete(name)
       delete completionMap[name]
       delete imageMap[name]
       delete audioMap[name]
@@ -396,6 +427,11 @@ const ModelRatioVisualEditorComponent = forwardRef<
       onChange('ModelRatio', JSON.stringify(ratioMap, null, 2))
       onChange('CacheRatio', JSON.stringify(cacheMap, null, 2))
       onChange('CreateCacheRatio', JSON.stringify(createCacheMap, null, 2))
+      onChange(
+        'ExplicitCacheModels',
+        stringifyExplicitCacheModels([...explicitCacheModelSet])
+      )
+      onChange('ExplicitCacheRatio', JSON.stringify(explicitCacheMap, null, 2))
       onChange('CompletionRatio', JSON.stringify(completionMap, null, 2))
       onChange('ImageRatio', JSON.stringify(imageMap, null, 2))
       onChange('AudioRatio', JSON.stringify(audioMap, null, 2))
@@ -423,6 +459,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
       modelRatio,
       cacheRatio,
       createCacheRatio,
+      explicitCacheModels,
+      explicitCacheRatio,
       completionRatio,
       imageRatio,
       audioRatio,
@@ -496,6 +534,13 @@ const ModelRatioVisualEditorComponent = forwardRef<
         createCacheRatio,
         { fallback: {}, silent: true }
       )
+      const explicitCacheMap = safeJsonParse<Record<string, number>>(
+        explicitCacheRatio,
+        { fallback: {}, silent: true }
+      )
+      const explicitCacheModelSet = new Set(
+        parseExplicitCacheModels(explicitCacheModels)
+      )
       const completionMap = safeJsonParse<Record<string, number>>(
         completionRatio,
         { fallback: {}, silent: true }
@@ -536,6 +581,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
         delete ratioMap[name]
         delete cacheMap[name]
         delete createCacheMap[name]
+        delete explicitCacheMap[name]
+        explicitCacheModelSet.delete(name)
         delete completionMap[name]
         delete imageMap[name]
         delete audioMap[name]
@@ -560,6 +607,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
           setIfPresent(ratioMap, name, data.ratio)
           setIfPresent(cacheMap, name, data.cacheRatio)
           setIfPresent(createCacheMap, name, data.createCacheRatio)
+          setIfPresent(explicitCacheMap, name, data.explicitCacheRatio)
+          if (data.explicitCacheEnabled) explicitCacheModelSet.add(name)
           setIfPresent(completionMap, name, data.completionRatio)
           setIfPresent(imageMap, name, data.imageRatio)
           setIfPresent(audioMap, name, data.audioRatio)
@@ -570,6 +619,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
           setIfPresent(ratioMap, name, data.ratio)
           setIfPresent(cacheMap, name, data.cacheRatio)
           setIfPresent(createCacheMap, name, data.createCacheRatio)
+          setIfPresent(explicitCacheMap, name, data.explicitCacheRatio)
+          if (data.explicitCacheEnabled) explicitCacheModelSet.add(name)
           setIfPresent(completionMap, name, data.completionRatio)
           setIfPresent(imageMap, name, data.imageRatio)
           setIfPresent(audioMap, name, data.audioRatio)
@@ -581,6 +632,11 @@ const ModelRatioVisualEditorComponent = forwardRef<
       onChange('ModelRatio', JSON.stringify(ratioMap, null, 2))
       onChange('CacheRatio', JSON.stringify(cacheMap, null, 2))
       onChange('CreateCacheRatio', JSON.stringify(createCacheMap, null, 2))
+      onChange(
+        'ExplicitCacheModels',
+        stringifyExplicitCacheModels([...explicitCacheModelSet])
+      )
+      onChange('ExplicitCacheRatio', JSON.stringify(explicitCacheMap, null, 2))
       onChange('CompletionRatio', JSON.stringify(completionMap, null, 2))
       onChange('ImageRatio', JSON.stringify(imageMap, null, 2))
       onChange('AudioRatio', JSON.stringify(audioMap, null, 2))
@@ -602,6 +658,8 @@ const ModelRatioVisualEditorComponent = forwardRef<
       modelRatio,
       cacheRatio,
       createCacheRatio,
+      explicitCacheModels,
+      explicitCacheRatio,
       completionRatio,
       imageRatio,
       audioRatio,
@@ -834,6 +892,8 @@ export const ModelRatioVisualEditor = memo(
       prevProps.savedModelRatio === nextProps.savedModelRatio &&
       prevProps.savedCacheRatio === nextProps.savedCacheRatio &&
       prevProps.savedCreateCacheRatio === nextProps.savedCreateCacheRatio &&
+      prevProps.savedExplicitCacheModels === nextProps.savedExplicitCacheModels &&
+      prevProps.savedExplicitCacheRatio === nextProps.savedExplicitCacheRatio &&
       prevProps.savedCompletionRatio === nextProps.savedCompletionRatio &&
       prevProps.savedImageRatio === nextProps.savedImageRatio &&
       prevProps.savedAudioRatio === nextProps.savedAudioRatio &&
@@ -845,6 +905,8 @@ export const ModelRatioVisualEditor = memo(
       prevProps.modelRatio === nextProps.modelRatio &&
       prevProps.cacheRatio === nextProps.cacheRatio &&
       prevProps.createCacheRatio === nextProps.createCacheRatio &&
+      prevProps.explicitCacheModels === nextProps.explicitCacheModels &&
+      prevProps.explicitCacheRatio === nextProps.explicitCacheRatio &&
       prevProps.completionRatio === nextProps.completionRatio &&
       prevProps.imageRatio === nextProps.imageRatio &&
       prevProps.audioRatio === nextProps.audioRatio &&

@@ -81,6 +81,7 @@ import {
   type PricingMode,
 } from './model-pricing-core'
 import { PriceInput, PriceLane } from './model-pricing-inputs'
+import { SettingsSwitchField } from '../components/settings-form-layout'
 import { formatPricingNumber } from './pricing-format'
 import { TieredPricingEditor } from './tiered-pricing-editor'
 
@@ -156,6 +157,8 @@ export const ModelPricingEditorPanel = forwardRef<
   })
   const [billingExpr, setBillingExpr] = useState('')
   const [requestRuleExpr, setRequestRuleExpr] = useState('')
+  const [explicitCacheEnabled, setExplicitCacheEnabled] = useState(false)
+  const [explicitCachePrice, setExplicitCachePrice] = useState('')
   const [editorReloadToken, setEditorReloadToken] = useState(0)
   const isEditMode = !!editData
 
@@ -167,6 +170,8 @@ export const ModelPricingEditorPanel = forwardRef<
       ratio: '',
       cacheRatio: '',
       createCacheRatio: '',
+      explicitCacheEnabled: false,
+      explicitCacheRatio: '',
       completionRatio: '',
       imageRatio: '',
       audioRatio: '',
@@ -184,6 +189,8 @@ export const ModelPricingEditorPanel = forwardRef<
         ratio: editData.ratio || '',
         cacheRatio: editData.cacheRatio || '',
         createCacheRatio: editData.createCacheRatio || '',
+        explicitCacheEnabled: Boolean(editData.explicitCacheEnabled),
+        explicitCacheRatio: editData.explicitCacheRatio || '',
         completionRatio: editData.completionRatio || '',
         imageRatio: editData.imageRatio || '',
         audioRatio: editData.audioRatio || '',
@@ -205,6 +212,8 @@ export const ModelPricingEditorPanel = forwardRef<
         ratio: '',
         cacheRatio: '',
         createCacheRatio: '',
+        explicitCacheEnabled: false,
+        explicitCacheRatio: '',
         completionRatio: '',
         imageRatio: '',
         audioRatio: '',
@@ -218,6 +227,15 @@ export const ModelPricingEditorPanel = forwardRef<
     setPromptPrice(nextLaneState.promptPrice)
     setLanePrices(nextLaneState.prices)
     setLaneEnabled(nextLaneState.enabled)
+    setExplicitCacheEnabled(Boolean(editData?.explicitCacheEnabled))
+    setExplicitCachePrice(
+      editData?.explicitCacheRatio && nextLaneState.promptPrice
+        ? formatPricingNumber(
+            Number(editData.explicitCacheRatio) *
+              Number(nextLaneState.promptPrice)
+          )
+        : ''
+    )
     setEditorReloadToken((token) => token + 1)
   }, [editData, form])
 
@@ -281,6 +299,16 @@ export const ModelPricingEditorPanel = forwardRef<
     if (!numericDraftRegex.test(value)) return
     setPromptPrice(value)
     syncLaneRatios(value, lanePrices, laneEnabled)
+    if (explicitCacheEnabled) {
+      const inputPrice = toNumberOrNull(value)
+      const hitPrice = toNumberOrNull(explicitCachePrice)
+      setFormValue(
+        'explicitCacheRatio',
+        inputPrice && hitPrice !== null
+          ? formatPricingNumber(hitPrice / inputPrice)
+          : ''
+      )
+    }
   }
 
   const handleLanePriceChange = (lane: LaneKey, value: string) => {
@@ -455,6 +483,23 @@ export const ModelPricingEditorPanel = forwardRef<
       return false
     }
 
+    if (
+      pricingMode === 'per-token' &&
+      explicitCacheEnabled &&
+      (!laneEnabled.cache ||
+        !hasValue(lanePrices.cache) ||
+        !laneEnabled.createCache ||
+        !hasValue(lanePrices.createCache) ||
+        !hasValue(explicitCachePrice))
+    ) {
+      form.setError('explicitCacheRatio', {
+        message: t(
+          'Explicit cache requires cache read, cache write, and explicit hit prices.'
+        ),
+      })
+      return false
+    }
+
     if (pricingMode === 'tiered_expr') {
       const { errors } = validateTieredExprSave({
         expr: billingExpr,
@@ -467,7 +512,17 @@ export const ModelPricingEditorPanel = forwardRef<
     }
 
     return true
-  }, [billingExpr, form, laneEnabled, lanePrices, pricingMode, promptPrice, t])
+  }, [
+    billingExpr,
+    explicitCacheEnabled,
+    explicitCachePrice,
+    form,
+    laneEnabled,
+    lanePrices,
+    pricingMode,
+    promptPrice,
+    t,
+  ])
 
   const buildSubmitData = useCallback(
     (values: ModelPricingFormValues) => {
@@ -478,6 +533,12 @@ export const ModelPricingEditorPanel = forwardRef<
         ratio: values.ratio || '',
         cacheRatio: values.cacheRatio || '',
         createCacheRatio: values.createCacheRatio || '',
+        explicitCacheEnabled:
+          pricingMode === 'per-token' ? explicitCacheEnabled : false,
+        explicitCacheRatio:
+          pricingMode === 'per-token' && explicitCacheEnabled
+            ? values.explicitCacheRatio || ''
+            : '',
         completionRatio: values.completionRatio || '',
         imageRatio: values.imageRatio || '',
         audioRatio: values.audioRatio || '',
@@ -491,7 +552,7 @@ export const ModelPricingEditorPanel = forwardRef<
 
       return data
     },
-    [billingExpr, pricingMode, requestRuleExpr]
+    [billingExpr, explicitCacheEnabled, pricingMode, requestRuleExpr]
   )
 
   useImperativeHandle(
@@ -626,6 +687,56 @@ export const ModelPricingEditorPanel = forwardRef<
                           )
                         })}
                       </div>
+
+                      <SettingsSwitchField
+                        checked={explicitCacheEnabled}
+                        onCheckedChange={(checked) => {
+                          setExplicitCacheEnabled(checked)
+                          form.setValue('explicitCacheEnabled', checked, {
+                            shouldDirty: true,
+                          })
+                          if (!checked) {
+                            setExplicitCachePrice('')
+                            setFormValue('explicitCacheRatio', '')
+                            return
+                          }
+                          setLaneEnabled((prev) => ({
+                            ...prev,
+                            cache: true,
+                            createCache: true,
+                          }))
+                        }}
+                        label={t('Enable explicit cache')}
+                        description={t(
+                          'Only models with this switch on can use Alibaba explicit cache. Other models keep implicit cache billing.'
+                        )}
+                      />
+                      {explicitCacheEnabled && (
+                        <Field>
+                          <FieldLabel>{t('Explicit cache hit price')}</FieldLabel>
+                          <PriceInput
+                            value={explicitCachePrice}
+                            placeholder='0.17'
+                            onChange={(value) => {
+                              if (!numericDraftRegex.test(value)) return
+                              setExplicitCachePrice(value)
+                              const inputPrice = toNumberOrNull(promptPrice)
+                              const hitPrice = toNumberOrNull(value)
+                              setFormValue(
+                                'explicitCacheRatio',
+                                inputPrice && hitPrice !== null
+                                  ? formatPricingNumber(hitPrice / inputPrice)
+                                  : ''
+                              )
+                            }}
+                          />
+                          <FieldDescription>
+                            {t(
+                              'USD price per 1M tokens when an explicit cache hit occurs. Uncertain hits are billed at the higher of implicit and explicit prices.'
+                            )}
+                          </FieldDescription>
+                        </Field>
+                      )}
                     </FieldGroup>
                   </TabsContent>
 

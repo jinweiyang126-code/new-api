@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { parseExplicitCacheModels } from './explicit-cache-settings'
 
 /**
  * Merge helper for pricing import JSON/CSV into system option maps.
@@ -29,6 +30,8 @@ export type MioRouterPricingImport = {
   model_price?: Record<string, number>
   cache_ratio?: Record<string, number>
   create_cache_ratio?: Record<string, number>
+  explicit_cache?: Record<string, boolean>
+  explicit_cache_ratio?: Record<string, number>
   image_ratio?: Record<string, number>
   audio_ratio?: Record<string, number>
   audio_completion_ratio?: Record<string, number>
@@ -44,6 +47,8 @@ export type MioRouterPricingMaps = {
   completionRatio: Record<string, number>
   cacheRatio: Record<string, number>
   createCacheRatio: Record<string, number>
+  explicitCacheModels: string[]
+  explicitCacheRatio: Record<string, number>
   imageRatio: Record<string, number>
   audioRatio: Record<string, number>
   audioCompletionRatio: Record<string, number>
@@ -57,6 +62,7 @@ type NumberBucket =
   | 'completionRatio'
   | 'cacheRatio'
   | 'createCacheRatio'
+  | 'explicitCacheRatio'
   | 'imageRatio'
   | 'audioRatio'
   | 'audioCompletionRatio'
@@ -127,6 +133,8 @@ export function mergeMioRouterPricingImport(
     completionRatioJson?: string
     cacheRatioJson?: string
     createCacheRatioJson?: string
+    explicitCacheModelsJson?: string
+    explicitCacheRatioJson?: string
     imageRatioJson?: string
     audioRatioJson?: string
     audioCompletionRatioJson?: string
@@ -141,6 +149,10 @@ export function mergeMioRouterPricingImport(
   const completionRatio = parseNumberMap(current.completionRatioJson)
   const cacheRatio = parseNumberMap(current.cacheRatioJson)
   const createCacheRatio = parseNumberMap(current.createCacheRatioJson)
+  const explicitCacheRatio = parseNumberMap(current.explicitCacheRatioJson)
+  const explicitCacheModels = new Set(
+    parseExplicitCacheModels(current.explicitCacheModelsJson)
+  )
   const imageRatio = parseNumberMap(current.imageRatioJson)
   const audioRatio = parseNumberMap(current.audioRatioJson)
   const audioCompletionRatio = parseNumberMap(current.audioCompletionRatioJson)
@@ -153,6 +165,7 @@ export function mergeMioRouterPricingImport(
     completionRatio: [],
     cacheRatio: [],
     createCacheRatio: [],
+    explicitCacheRatio: [],
     imageRatio: [],
     audioRatio: [],
     audioCompletionRatio: [],
@@ -198,6 +211,16 @@ export function mergeMioRouterPricingImport(
   applyNumber(completionRatio, draft.completion_ratio, 'completionRatio')
   applyNumber(cacheRatio, draft.cache_ratio, 'cacheRatio')
   applyNumber(createCacheRatio, draft.create_cache_ratio, 'createCacheRatio')
+  applyNumber(explicitCacheRatio, draft.explicit_cache_ratio, 'explicitCacheRatio')
+  if (draft.explicit_cache) {
+    for (const [name, enabled] of Object.entries(draft.explicit_cache)) {
+      if (!overwrite && explicitCacheModels.has(name) === enabled) {
+        continue
+      }
+      if (enabled) explicitCacheModels.add(name)
+      else explicitCacheModels.delete(name)
+    }
+  }
   applyNumber(imageRatio, draft.image_ratio, 'imageRatio')
   applyNumber(audioRatio, draft.audio_ratio, 'audioRatio')
   applyNumber(
@@ -214,6 +237,10 @@ export function mergeMioRouterPricingImport(
     completionRatio,
     cacheRatio,
     createCacheRatio,
+    explicitCacheModels: [...explicitCacheModels].sort((a, b) =>
+      a.localeCompare(b)
+    ),
+    explicitCacheRatio,
     imageRatio,
     audioRatio,
     audioCompletionRatio,
@@ -232,6 +259,7 @@ export function countAppliedPricingEntries(
     applied.completionRatio.length +
     applied.cacheRatio.length +
     applied.createCacheRatio.length +
+    applied.explicitCacheRatio.length +
     applied.imageRatio.length +
     applied.audioRatio.length +
     applied.audioCompletionRatio.length +

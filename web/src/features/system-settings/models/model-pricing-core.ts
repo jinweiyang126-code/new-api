@@ -29,6 +29,8 @@ export const createModelPricingSchema = (t: (key: string) => string) =>
     ratio: z.string().optional(),
     cacheRatio: z.string().optional(),
     createCacheRatio: z.string().optional(),
+    explicitCacheEnabled: z.boolean().optional(),
+    explicitCacheRatio: z.string().optional(),
     completionRatio: z.string().optional(),
     imageRatio: z.string().optional(),
     audioRatio: z.string().optional(),
@@ -55,6 +57,8 @@ export type ModelRatioData = {
   ratio?: string
   cacheRatio?: string
   createCacheRatio?: string
+  explicitCacheEnabled?: boolean
+  explicitCacheRatio?: string
   completionRatio?: string
   imageRatio?: string
   audioRatio?: string

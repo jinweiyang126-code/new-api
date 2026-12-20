@@ -73,6 +73,9 @@ func ResolveTaskUsageFromRequest(req relaycommon.TaskSubmitReq, estimatedRatios 
 		if n, ok := estimatedRatios["input_image_count"]; ok && n >= 0 {
 			usage.InputImageCount = n
 		}
+		if p, ok := estimatedRatios["resolution_p"]; ok && p > 0 {
+			usage.Resolution = fmt.Sprintf("%dp", int(p))
+		}
 	}
 	if seconds <= 0 {
 		if outputSeconds > 0 {
@@ -186,6 +189,13 @@ func normalizeTaskResolution(req relaycommon.TaskSubmitReq) string {
 		if v, ok := req.Metadata["resolution"].(string); ok {
 			if r := normalizeResolutionLabel(v); r != "" {
 				return r
+			}
+		}
+		if params, ok := req.Metadata["parameters"].(map[string]interface{}); ok {
+			if v, ok := params["resolution"].(string); ok {
+				if r := normalizeResolutionLabel(v); r != "" {
+					return r
+				}
 			}
 		}
 	}

@@ -47,6 +47,8 @@ const defaultModelSettings: ModelSettings = {
   ModelRatio: '',
   CacheRatio: '',
   CreateCacheRatio: '',
+  ExplicitCacheModels: '[]',
+  ExplicitCacheRatio: '{}',
   CompletionRatio: '',
   ImageRatio: '',
   AudioRatio: '',

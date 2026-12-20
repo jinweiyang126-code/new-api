@@ -30,6 +30,16 @@ func TestApplyUsagePostProcessing_BasicRouterPromptTokensDetails(t *testing.T) {
 	require.Equal(t, 750, usage.PromptTokensDetails.CachedTokens)
 }
 
+func TestApplyUsagePostProcessing_AlibabaCacheCreationInputTokens(t *testing.T) {
+	info := &relaycommon.RelayInfo{ChannelMeta: &relaycommon.ChannelMeta{ChannelType: constant.ChannelTypeAli}}
+	usage := &dto.Usage{PromptTokens: 2304}
+	body := []byte(`{"usage":{"prompt_tokens":2304,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":2048,"cache_creation_input_tokens":2048,"cache_type":"ephemeral"}}}`)
+
+	applyUsagePostProcessing(info, usage, body)
+	require.Equal(t, 2048, usage.PromptTokensDetails.CacheCreationTokensTotal())
+	require.Equal(t, "ephemeral", usage.PromptTokensDetails.CacheType)
+}
+
 func TestApplyUsagePostProcessing_DeepSeekStillMapsCacheHit(t *testing.T) {
 	info := &relaycommon.RelayInfo{ChannelMeta: &relaycommon.ChannelMeta{ChannelType: constant.ChannelTypeDeepSeek}}
 	usage := &dto.Usage{PromptCacheHitTokens: 321}

@@ -92,6 +92,8 @@ type GeneralOpenAIRequest struct {
 	ThinkingBudget         json.RawMessage `json:"thinking_budget,omitempty"`
 	ChatTemplateKwargs     json.RawMessage `json:"chat_template_kwargs,omitempty"`
 	EnableSearch           json.RawMessage `json:"enable_search,omitempty"`
+	EnableCacheControl     json.RawMessage `json:"enable_cache_control,omitempty"`
+	PromptCacheOptions     json.RawMessage `json:"prompt_cache_options,omitempty"`
 	// ollama Params
 	Think json.RawMessage `json:"think,omitempty"`
 	// baidu v2
@@ -588,8 +590,9 @@ func (m *Message) ParseContent() []MediaContent {
 		case ContentTypeText:
 			if text, ok := contentItem["text"].(string); ok {
 				contentList = append(contentList, MediaContent{
-					Type: ContentTypeText,
-					Text: text,
+					Type:         ContentTypeText,
+					Text:         text,
+					CacheControl: cacheControlFromMap(contentItem),
 				})
 			}
 
@@ -612,8 +615,9 @@ func (m *Message) ParseContent() []MediaContent {
 				}
 			}
 			contentList = append(contentList, MediaContent{
-				Type:     ContentTypeImageURL,
-				ImageUrl: temp,
+				Type:         ContentTypeImageURL,
+				ImageUrl:     temp,
+				CacheControl: cacheControlFromMap(contentItem),
 			})
 
 		case ContentTypeInputAudio:
@@ -626,8 +630,9 @@ func (m *Message) ParseContent() []MediaContent {
 						Format: format,
 					}
 					contentList = append(contentList, MediaContent{
-						Type:       ContentTypeInputAudio,
-						InputAudio: temp,
+						Type:         ContentTypeInputAudio,
+						InputAudio:   temp,
+						CacheControl: cacheControlFromMap(contentItem),
 					})
 				}
 			}
@@ -671,6 +676,21 @@ func (m *Message) ParseContent() []MediaContent {
 		m.parsedContent = contentList
 	}
 	return contentList
+}
+
+func cacheControlFromMap(contentItem map[string]any) json.RawMessage {
+	raw, ok := contentItem["cache_control"]
+	if !ok || raw == nil {
+		return nil
+	}
+	if encoded, ok := raw.(json.RawMessage); ok {
+		return encoded
+	}
+	encoded, err := json.Marshal(raw)
+	if err != nil {
+		return nil
+	}
+	return encoded
 }
 
 // old code

@@ -16,6 +16,7 @@ func applyUsagePostProcessing(info *relaycommon.RelayInfo, usage *dto.Usage, res
 	// cache hits as prompt_cache_hit_tokens / prompt_tokens_details.cached_tokens.
 	// Normalize before channel-specific fallbacks so cache_ratio billing can apply.
 	normalizeOpenAICompatibleCachedTokens(usage, responseBody)
+	normalizeOpenAICompatibleCacheWrites(usage, responseBody)
 
 	switch info.ChannelType {
 	case constant.ChannelTypeMoonshot:
@@ -53,6 +54,42 @@ func normalizeOpenAICompatibleCachedTokens(usage *dto.Usage, responseBody []byte
 	}
 }
 
+func normalizeOpenAICompatibleCacheWrites(usage *dto.Usage, responseBody []byte) {
+	if usage == nil {
+		return
+	}
+	if usage.InputTokensDetails != nil {
+		usage.PromptTokensDetails.CopyCacheFieldsFrom(*usage.InputTokensDetails)
+	}
+	if usage.PromptTokensDetails.CacheCreationTokensTotal() > 0 && usage.PromptTokensDetails.CacheType != "" {
+		return
+	}
+	if details, ok := extractCacheWriteDetailsFromBody(responseBody); ok {
+		usage.PromptTokensDetails.CopyCacheFieldsFrom(details)
+	}
+}
+
+func extractCacheWriteDetailsFromBody(body []byte) (dto.InputTokenDetails, bool) {
+	if len(body) == 0 {
+		return dto.InputTokenDetails{}, false
+	}
+	var payload struct {
+		Usage struct {
+			PromptTokensDetails dto.InputTokenDetails `json:"prompt_tokens_details"`
+			InputTokensDetails  dto.InputTokenDetails `json:"input_tokens_details"`
+		} `json:"usage"`
+	}
+	if err := common.Unmarshal(body, &payload); err != nil {
+		return dto.InputTokenDetails{}, false
+	}
+	details := payload.Usage.PromptTokensDetails
+	details.CopyCacheFieldsFrom(payload.Usage.InputTokensDetails)
+	if details.CacheCreationTokensTotal() == 0 && details.CacheType == "" && details.CachedTokens == 0 {
+		return dto.InputTokenDetails{}, false
+	}
+	return details, true
+}
+
 func extractCachedTokensFromBody(body []byte) (int, bool) {
 	if len(body) == 0 {
 		return 0, false
@@ -64,10 +101,10 @@ func extractCachedTokensFromBody(body []byte) (int, bool) {
 				CachedTokens    *int `json:"cached_tokens"`
 				CacheReadTokens *int `json:"cache_read_tokens"`
 			} `json:"prompt_tokens_details"`
-			CachedTokens           *int `json:"cached_tokens"`
-			PromptCacheHitTokens   *int `json:"prompt_cache_hit_tokens"`
-			CacheReadInputTokens   *int `json:"cache_read_input_tokens"`
-			CacheReadTokens        *int `json:"cache_read_tokens"`
+			CachedTokens         *int `json:"cached_tokens"`
+			PromptCacheHitTokens *int `json:"prompt_cache_hit_tokens"`
+			CacheReadInputTokens *int `json:"cache_read_input_tokens"`
+			CacheReadTokens      *int `json:"cache_read_tokens"`
 		} `json:"usage"`
 	}
 

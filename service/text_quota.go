@@ -53,6 +53,7 @@ type textQuotaSummary struct {
 	UseTimeSeconds         int64
 	CompletionRatio        float64
 	CacheRatio             float64
+	CacheMode              string
 	ImageRatio             float64
 	ModelRatio             float64
 	GroupRatio             float64
@@ -258,6 +259,7 @@ func calculateTextQuotaSummary(ctx *gin.Context, relayInfo *relaycommon.RelayInf
 	summary.CompletionTokens = usage.CompletionTokens
 	summary.TotalTokens = usage.PromptTokens + usage.CompletionTokens
 	summary.CacheTokens = usage.PromptTokensDetails.CachedTokens
+	summary.CacheRatio, summary.CacheMode = resolveCacheHitRatio(relayInfo, usage, summary.CacheRatio)
 	summary.CacheCreationTokens = usage.PromptTokensDetails.CacheCreationTokensTotal()
 	summary.CacheCreationTokens5m = usage.ClaudeCacheCreation5mTokens
 	summary.CacheCreationTokens1h = usage.ClaudeCacheCreation1hTokens
@@ -490,6 +492,9 @@ func PostTextConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, us
 		other["audio_input_seperate_price"] = true
 		other["audio_input_token_count"] = summary.AudioTokens
 		other["audio_input_price"] = summary.AudioInputPrice
+	}
+	if summary.CacheMode != "" {
+		other["cache_mode"] = summary.CacheMode
 	}
 	if summary.CacheCreationTokens > 0 {
 		other["cache_creation_tokens"] = summary.CacheCreationTokens

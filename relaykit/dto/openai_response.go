@@ -261,26 +261,55 @@ type InputTokenDetails struct {
 	// input_tokens_details.cache_write_tokens (Responses). It is billed at the
 	// cache-creation price.
 	CacheWriteTokens int `json:"cache_write_tokens,omitempty"`
-	TextTokens       int `json:"text_tokens"`
-	AudioTokens      int `json:"audio_tokens"`
-	ImageTokens      int `json:"image_tokens"`
+	// CacheCreationInputTokens is Alibaba's explicit-cache write count.
+	// Official docs say it equals cache_write_tokens; billing takes the max.
+	CacheCreationInputTokens int    `json:"cache_creation_input_tokens,omitempty"`
+	CacheType                string `json:"cache_type,omitempty"`
+	TextTokens               int    `json:"text_tokens"`
+	AudioTokens              int    `json:"audio_tokens"`
+	ImageTokens              int    `json:"image_tokens"`
 }
 
 // CacheCreationTokensTotal returns the cache-write token count regardless of
 // which field the upstream reported it in: Claude-derived conversions populate
-// CachedCreationTokens while OpenAI reports cache_write_tokens natively. Both
-// are billed at the cache-creation price; when both are present the larger
-// value wins so the same tokens are never double-counted. Negative upstream
-// values are clamped to zero so they can never lower a charge.
+// CachedCreationTokens while OpenAI reports cache_write_tokens natively and
+// Alibaba may report cache_creation_input_tokens. All are billed at the
+// cache-creation price; when more than one is present the larger value wins
+// so the same tokens are never double-counted. Negative upstream values are
+// clamped to zero so they can never lower a charge.
 func (d InputTokenDetails) CacheCreationTokensTotal() int {
 	total := d.CachedCreationTokens
 	if d.CacheWriteTokens > total {
 		total = d.CacheWriteTokens
 	}
+	if d.CacheCreationInputTokens > total {
+		total = d.CacheCreationInputTokens
+	}
 	if total < 0 {
 		return 0
 	}
 	return total
+}
+
+func (d *InputTokenDetails) CopyCacheFieldsFrom(src InputTokenDetails) {
+	if d == nil {
+		return
+	}
+	if src.CachedTokens > 0 {
+		d.CachedTokens = src.CachedTokens
+	}
+	if src.CachedCreationTokens > 0 {
+		d.CachedCreationTokens = src.CachedCreationTokens
+	}
+	if src.CacheWriteTokens > 0 {
+		d.CacheWriteTokens = src.CacheWriteTokens
+	}
+	if src.CacheCreationInputTokens > 0 {
+		d.CacheCreationInputTokens = src.CacheCreationInputTokens
+	}
+	if src.CacheType != "" {
+		d.CacheType = src.CacheType
+	}
 }
 
 type OutputTokenDetails struct {
