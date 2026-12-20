@@ -92,6 +92,14 @@ export function buildModelRatioColumns({
               className='shrink-0'
             />
           )}
+          {row.original.explicitCacheEnabled && (
+            <StatusBadge
+              label={t('Explicit cache')}
+              variant='info'
+              copyable={false}
+              className='shrink-0'
+            />
+          )}
           {row.original.hasConflict && (
             <StatusBadge
               label={t('Conflict')}

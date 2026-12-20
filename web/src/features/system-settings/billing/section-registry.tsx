@@ -31,6 +31,8 @@ const getModelDefaults = (settings: BillingSettings) => ({
   ModelRatio: settings.ModelRatio,
   CacheRatio: settings.CacheRatio,
   CreateCacheRatio: settings.CreateCacheRatio,
+  ExplicitCacheModels: settings.ExplicitCacheModels || '[]',
+  ExplicitCacheRatio: settings.ExplicitCacheRatio || '{}',
   CompletionRatio: settings.CompletionRatio,
   ImageRatio: settings.ImageRatio,
   AudioRatio: settings.AudioRatio,

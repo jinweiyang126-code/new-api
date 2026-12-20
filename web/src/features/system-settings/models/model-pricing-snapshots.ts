@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { splitBillingExprAndRequestRules } from '@/features/pricing/lib/billing-expr'
 
 import { safeJsonParse } from '../utils/json-parser'
+import { parseExplicitCacheModels } from './explicit-cache-settings'
 import { formatPricingNumber } from './pricing-format'
 
 export type ModelPricingSnapshotInput = {
@@ -26,6 +27,8 @@ export type ModelPricingSnapshotInput = {
   modelRatio: string
   cacheRatio: string
   createCacheRatio: string
+  explicitCacheModels: string
+  explicitCacheRatio: string
   completionRatio: string
   imageRatio: string
   audioRatio: string
@@ -40,6 +43,8 @@ export type ModelPricingSnapshot = {
   ratio?: string
   cacheRatio?: string
   createCacheRatio?: string
+  explicitCacheEnabled?: boolean
+  explicitCacheRatio?: string
   completionRatio?: string
   imageRatio?: string
   audioRatio?: string
@@ -154,6 +159,8 @@ export const getPriceDetail = (
       `${t('Output')} $${ratioToPrice(row.completionRatio, inputPrice)}`,
     row.cacheRatio &&
       `${t('Cache')} $${ratioToPrice(row.cacheRatio, inputPrice)}`,
+    row.explicitCacheRatio &&
+      `${t('Explicit cache')} $${ratioToPrice(row.explicitCacheRatio, inputPrice)}`,
     row.createCacheRatio &&
       `${t('Cache write')} $${ratioToPrice(row.createCacheRatio, inputPrice)}`,
   ]
@@ -168,6 +175,8 @@ export const buildModelSnapshots = ({
   modelRatio,
   cacheRatio,
   createCacheRatio,
+  explicitCacheModels,
+  explicitCacheRatio,
   completionRatio,
   imageRatio,
   audioRatio,
@@ -190,6 +199,13 @@ export const buildModelSnapshots = ({
   const createCacheMap = safeJsonParse<Record<string, number>>(
     createCacheRatio,
     { fallback: {}, context: 'create cache ratios' }
+  )
+  const explicitCacheModelSet = new Set(
+    parseExplicitCacheModels(explicitCacheModels)
+  )
+  const explicitCacheMap = safeJsonParse<Record<string, number>>(
+    explicitCacheRatio,
+    { fallback: {}, context: 'explicit cache ratios' }
   )
   const completionMap = safeJsonParse<Record<string, number>>(completionRatio, {
     fallback: {},
@@ -221,6 +237,8 @@ export const buildModelSnapshots = ({
     ...Object.keys(ratioMap),
     ...Object.keys(cacheMap),
     ...Object.keys(createCacheMap),
+    ...Object.keys(explicitCacheMap),
+    ...explicitCacheModelSet,
     ...Object.keys(completionMap),
     ...Object.keys(imageMap),
     ...Object.keys(audioMap),
@@ -234,6 +252,8 @@ export const buildModelSnapshots = ({
     const ratio = ratioMap[name]?.toString() || ''
     const cache = cacheMap[name]?.toString() || ''
     const createCache = createCacheMap[name]?.toString() || ''
+    const explicitCache = explicitCacheMap[name]?.toString() || ''
+    const explicitEnabled = explicitCacheModelSet.has(name)
     const completion = completionMap[name]?.toString() || ''
     const image = imageMap[name]?.toString() || ''
     const audio = audioMap[name]?.toString() || ''
@@ -253,6 +273,8 @@ export const buildModelSnapshots = ({
         ratio,
         cacheRatio: cache,
         createCacheRatio: createCache,
+        explicitCacheEnabled: explicitEnabled,
+        explicitCacheRatio: explicitCache,
         completionRatio: completion,
         imageRatio: image,
         audioRatio: audio,
@@ -267,6 +289,8 @@ export const buildModelSnapshots = ({
       ratio,
       cacheRatio: cache,
       createCacheRatio: createCache,
+      explicitCacheEnabled: explicitEnabled,
+      explicitCacheRatio: explicitCache,
       completionRatio: completion,
       imageRatio: image,
       audioRatio: audio,
@@ -292,6 +316,8 @@ export const getSnapshotSignature = (snapshot?: ModelPricingSnapshot) => {
     ratio: snapshot.ratio || '',
     cacheRatio: snapshot.cacheRatio || '',
     createCacheRatio: snapshot.createCacheRatio || '',
+    explicitCacheEnabled: Boolean(snapshot.explicitCacheEnabled),
+    explicitCacheRatio: snapshot.explicitCacheRatio || '',
     completionRatio: snapshot.completionRatio || '',
     imageRatio: snapshot.imageRatio || '',
     audioRatio: snapshot.audioRatio || '',

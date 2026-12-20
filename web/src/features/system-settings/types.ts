@@ -213,6 +213,8 @@ export type ModelSettings = {
   ModelRatio: string
   CacheRatio: string
   CreateCacheRatio: string
+  ExplicitCacheModels: string
+  ExplicitCacheRatio: string
   CompletionRatio: string
   ImageRatio: string
   AudioRatio: string
@@ -268,6 +270,8 @@ export type BillingSettings = {
   ModelRatio: string
   CacheRatio: string
   CreateCacheRatio: string
+  ExplicitCacheModels: string
+  ExplicitCacheRatio: string
   CompletionRatio: string
   ImageRatio: string
   AudioRatio: string

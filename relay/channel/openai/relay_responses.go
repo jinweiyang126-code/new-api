@@ -43,9 +43,9 @@ func OaiResponsesHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http
 		usage.PromptTokens = responsesResponse.Usage.InputTokens
 		usage.CompletionTokens = responsesResponse.Usage.OutputTokens
 		usage.TotalTokens = responsesResponse.Usage.TotalTokens
+		usage.PromptTokensDetails.CopyCacheFieldsFrom(responsesResponse.Usage.PromptTokensDetails)
 		if responsesResponse.Usage.InputTokensDetails != nil {
-			usage.PromptTokensDetails.CachedTokens = responsesResponse.Usage.InputTokensDetails.CachedTokens
-			usage.PromptTokensDetails.CacheWriteTokens = responsesResponse.Usage.InputTokensDetails.CacheWriteTokens
+			usage.PromptTokensDetails.CopyCacheFieldsFrom(*responsesResponse.Usage.InputTokensDetails)
 		}
 	}
 	// Count actual tool invocations from Output (not tool declarations).
@@ -108,9 +108,9 @@ func OaiResponsesStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp
 					if streamResponse.Response.Usage.TotalTokens != 0 {
 						usage.TotalTokens = streamResponse.Response.Usage.TotalTokens
 					}
+					usage.PromptTokensDetails.CopyCacheFieldsFrom(streamResponse.Response.Usage.PromptTokensDetails)
 					if streamResponse.Response.Usage.InputTokensDetails != nil {
-						usage.PromptTokensDetails.CachedTokens = streamResponse.Response.Usage.InputTokensDetails.CachedTokens
-						usage.PromptTokensDetails.CacheWriteTokens = streamResponse.Response.Usage.InputTokensDetails.CacheWriteTokens
+						usage.PromptTokensDetails.CopyCacheFieldsFrom(*streamResponse.Response.Usage.InputTokensDetails)
 					}
 				}
 				if !imageCommitted {

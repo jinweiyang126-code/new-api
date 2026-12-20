@@ -117,11 +117,11 @@ type RelayInfo struct {
 	WorkspaceId            int // 0 = personal; non-zero => debit workspace pool only
 	WorkspaceQuota         int // remaining workspace pool (filled when WorkspaceId > 0)
 	// UpstreamSource is shared|dedicated|byok from customer channel select (T15).
-	UpstreamSource string
-	RelayFormat            types.RelayFormat
-	SendResponseCount      int
-	ReceivedResponseCount  int
-	FinalPreConsumedQuota  int // 最终预消耗的配额
+	UpstreamSource        string
+	RelayFormat           types.RelayFormat
+	SendResponseCount     int
+	ReceivedResponseCount int
+	FinalPreConsumedQuota int // 最终预消耗的配额
 	// ForcePreConsume 为 true 时禁用 BillingSession 的信任额度旁路，
 	// 强制预扣全额。用于异步任务（视频/音乐生成等），因为请求返回后任务仍在运行，
 	// 必须在提交前锁定全额。
@@ -155,6 +155,11 @@ type RelayInfo struct {
 	ParamOverrideAudit                    []string
 
 	PriceData hosttypes.PriceData
+	// ExplicitCacheRequested is true when the outbound request asked for
+	// Alibaba-style explicit cache. ExplicitCacheRequestKnown is true after
+	// the gateway inspected that request.
+	ExplicitCacheRequested    bool
+	ExplicitCacheRequestKnown bool
 
 	// QuotaClamp is set (non-nil) when a quota conversion saturated at the
 	// int32 bound (or NaN fallback) while computing this request's charge.
@@ -478,14 +483,14 @@ func genBaseRelayInfo(c *gin.Context, request dto.Request) *RelayInfo {
 	info := &RelayInfo{
 		Request: request,
 
-		RequestId:  reqId,
-		UserId:     common.GetContextKeyInt(c, constant.ContextKeyUserId),
-		UsingGroup: common.GetContextKeyString(c, constant.ContextKeyUsingGroup),
-		UserGroup:  common.GetContextKeyString(c, constant.ContextKeyUserGroup),
-		UserQuota:     common.GetContextKeyInt(c, constant.ContextKeyUserQuota),
-		UserEmail:     common.GetContextKeyString(c, constant.ContextKeyUserEmail),
-		CustomerId:    common.GetContextKeyInt(c, constant.ContextKeyCustomerId),
-		WorkspaceId:   common.GetContextKeyInt(c, constant.ContextKeyWorkspaceId),
+		RequestId:      reqId,
+		UserId:         common.GetContextKeyInt(c, constant.ContextKeyUserId),
+		UsingGroup:     common.GetContextKeyString(c, constant.ContextKeyUsingGroup),
+		UserGroup:      common.GetContextKeyString(c, constant.ContextKeyUserGroup),
+		UserQuota:      common.GetContextKeyInt(c, constant.ContextKeyUserQuota),
+		UserEmail:      common.GetContextKeyString(c, constant.ContextKeyUserEmail),
+		CustomerId:     common.GetContextKeyInt(c, constant.ContextKeyCustomerId),
+		WorkspaceId:    common.GetContextKeyInt(c, constant.ContextKeyWorkspaceId),
 		UpstreamSource: common.GetContextKeyString(c, constant.ContextKeyUpstreamSource),
 
 		OriginModelName: common.GetContextKeyString(c, constant.ContextKeyOriginalModel),
@@ -924,15 +929,15 @@ func (t *TaskSubmitReq) UnmarshalMetadata(v any) error {
 }
 
 type TaskInfo struct {
-	Code             int    `json:"code"`
-	TaskID           string `json:"task_id"`
-	Status           string `json:"status"`
-	Reason           string `json:"reason,omitempty"`
-	Url              string `json:"url,omitempty"`
-	RemoteUrl        string `json:"remote_url,omitempty"`
-	Progress         string `json:"progress,omitempty"`
-	CompletionTokens int    `json:"completion_tokens,omitempty"` // 用于按倍率计费
-	TotalTokens      int    `json:"total_tokens,omitempty"`      // 用于按倍率计费
+	Code               int     `json:"code"`
+	TaskID             string  `json:"task_id"`
+	Status             string  `json:"status"`
+	Reason             string  `json:"reason,omitempty"`
+	Url                string  `json:"url,omitempty"`
+	RemoteUrl          string  `json:"remote_url,omitempty"`
+	Progress           string  `json:"progress,omitempty"`
+	CompletionTokens   int     `json:"completion_tokens,omitempty"` // 用于按倍率计费
+	TotalTokens        int     `json:"total_tokens,omitempty"`      // 用于按倍率计费
 	InputSeconds       float64 `json:"input_seconds,omitempty"`     // videoedit 等：上游实际输入时长（保留小数，对齐 Mio 计量）
 	OutputSeconds      float64 `json:"output_seconds,omitempty"`    // videoedit 等：上游实际输出时长
 	InputImageCount    float64 `json:"input_image_count,omitempty"` // Quenepa 等：上游实际输入图数

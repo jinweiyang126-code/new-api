@@ -30,6 +30,8 @@ export const PRICING_CSV_HEADERS = [
   'completion_ratio',
   'cache_ratio',
   'create_cache_ratio',
+  'explicit_cache',
+  'explicit_cache_ratio',
   'image_ratio',
   'audio_ratio',
   'audio_completion_ratio',
@@ -46,6 +48,8 @@ export type PricingCsvMaps = {
   completionRatio?: Record<string, number>
   cacheRatio?: Record<string, number>
   createCacheRatio?: Record<string, number>
+  explicitCacheModels?: string[]
+  explicitCacheRatio?: Record<string, number>
   imageRatio?: Record<string, number>
   audioRatio?: Record<string, number>
   audioCompletionRatio?: Record<string, number>
@@ -154,6 +158,7 @@ export function pricingMapsToCsv(maps: PricingCsvMaps): string {
     maps.completionRatio,
     maps.cacheRatio,
     maps.createCacheRatio,
+    maps.explicitCacheRatio,
     maps.imageRatio,
     maps.audioRatio,
     maps.audioCompletionRatio,
@@ -164,7 +169,9 @@ export function pricingMapsToCsv(maps: PricingCsvMaps): string {
     if (!bucket) continue
     for (const name of Object.keys(bucket)) names.add(name)
   }
+  for (const name of maps.explicitCacheModels ?? []) names.add(name)
   const sorted = [...names].sort((a, b) => a.localeCompare(b))
+  const explicitCacheSet = new Set(maps.explicitCacheModels ?? [])
   const lines = [PRICING_CSV_HEADERS.join(',')]
   for (const model of sorted) {
     const row = [
@@ -174,6 +181,8 @@ export function pricingMapsToCsv(maps: PricingCsvMaps): string {
       escapeCsvField(formatOptionalNumber(maps.completionRatio?.[model])),
       escapeCsvField(formatOptionalNumber(maps.cacheRatio?.[model])),
       escapeCsvField(formatOptionalNumber(maps.createCacheRatio?.[model])),
+      escapeCsvField(explicitCacheSet.has(model) ? '1' : ''),
+      escapeCsvField(formatOptionalNumber(maps.explicitCacheRatio?.[model])),
       escapeCsvField(formatOptionalNumber(maps.imageRatio?.[model])),
       escapeCsvField(formatOptionalNumber(maps.audioRatio?.[model])),
       escapeCsvField(formatOptionalNumber(maps.audioCompletionRatio?.[model])),
@@ -229,6 +238,8 @@ export function parsePricingCsv(text: string): MioRouterPricingImport {
     completion_ratio: indexOf('completion_ratio'),
     cache_ratio: indexOf('cache_ratio'),
     create_cache_ratio: indexOf('create_cache_ratio'),
+    explicit_cache: indexOf('explicit_cache'),
+    explicit_cache_ratio: indexOf('explicit_cache_ratio'),
     image_ratio: indexOf('image_ratio'),
     audio_ratio: indexOf('audio_ratio'),
     audio_completion_ratio: indexOf('audio_completion_ratio'),
@@ -242,6 +253,8 @@ export function parsePricingCsv(text: string): MioRouterPricingImport {
   const completion_ratio: Record<string, number> = {}
   const cache_ratio: Record<string, number> = {}
   const create_cache_ratio: Record<string, number> = {}
+  const explicit_cache: Record<string, boolean> = {}
+  const explicit_cache_ratio: Record<string, number> = {}
   const image_ratio: Record<string, number> = {}
   const audio_ratio: Record<string, number> = {}
   const audio_completion_ratio: Record<string, number> = {}
@@ -264,6 +277,20 @@ export function parsePricingCsv(text: string): MioRouterPricingImport {
       putNumber(cache_ratio, model, cells[col.cache_ratio] ?? '')
     if (col.create_cache_ratio >= 0)
       putNumber(create_cache_ratio, model, cells[col.create_cache_ratio] ?? '')
+    if (col.explicit_cache >= 0) {
+      const raw = (cells[col.explicit_cache] ?? '').trim().toLowerCase()
+      if (raw === '1' || raw === 'true' || raw === 'yes') {
+        explicit_cache[model] = true
+      } else if (raw === '0' || raw === 'false' || raw === 'no') {
+        explicit_cache[model] = false
+      }
+    }
+    if (col.explicit_cache_ratio >= 0)
+      putNumber(
+        explicit_cache_ratio,
+        model,
+        cells[col.explicit_cache_ratio] ?? ''
+      )
     if (col.image_ratio >= 0)
       putNumber(image_ratio, model, cells[col.image_ratio] ?? '')
     if (col.audio_ratio >= 0)
@@ -296,6 +323,9 @@ export function parsePricingCsv(text: string): MioRouterPricingImport {
   if (Object.keys(cache_ratio).length) draft.cache_ratio = cache_ratio
   if (Object.keys(create_cache_ratio).length)
     draft.create_cache_ratio = create_cache_ratio
+  if (Object.keys(explicit_cache).length) draft.explicit_cache = explicit_cache
+  if (Object.keys(explicit_cache_ratio).length)
+    draft.explicit_cache_ratio = explicit_cache_ratio
   if (Object.keys(image_ratio).length) draft.image_ratio = image_ratio
   if (Object.keys(audio_ratio).length) draft.audio_ratio = audio_ratio
   if (Object.keys(audio_completion_ratio).length)
@@ -310,6 +340,8 @@ export function parsePricingCsv(text: string): MioRouterPricingImport {
     !draft.completion_ratio &&
     !draft.cache_ratio &&
     !draft.create_cache_ratio &&
+    !draft.explicit_cache &&
+    !draft.explicit_cache_ratio &&
     !draft.image_ratio &&
     !draft.audio_ratio &&
     !draft.audio_completion_ratio &&

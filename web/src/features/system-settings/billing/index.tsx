@@ -43,6 +43,8 @@ const defaultBillingSettings: BillingSettings = {
   ModelRatio: '',
   CacheRatio: '',
   CreateCacheRatio: '',
+  ExplicitCacheModels: '[]',
+  ExplicitCacheRatio: '{}',
   CompletionRatio: '',
   ImageRatio: '',
   AudioRatio: '',

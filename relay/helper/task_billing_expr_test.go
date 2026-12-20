@@ -26,6 +26,13 @@ func TestResolveTaskUsageFromRequest(t *testing.T) {
 	require.Equal(t, 8.0, usage.Seconds)
 	require.Equal(t, 3.0, usage.ImageCount)
 	require.Equal(t, "480p", usage.Resolution)
+
+	usage = ResolveTaskUsageFromRequest(relaycommon.TaskSubmitReq{}, map[string]float64{
+		"seconds":      5,
+		"resolution_p": 1080,
+	})
+	require.Equal(t, 5.0, usage.Seconds)
+	require.Equal(t, "1080p", usage.Resolution)
 }
 
 func TestNormalizeResolutionLabel(t *testing.T) {

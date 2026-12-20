@@ -110,6 +110,13 @@ const createModelSchema = (t: Translate) =>
     ModelRatio: createJsonStringField(t),
     CacheRatio: createJsonStringField(t),
     CreateCacheRatio: createJsonStringField(t),
+    ExplicitCacheModels: createJsonStringField(t, {
+      predicate: (parsed) =>
+        Array.isArray(parsed) &&
+        parsed.every((item) => typeof item === 'string'),
+      predicateMessage: 'Expected a JSON array of model names',
+    }),
+    ExplicitCacheRatio: createJsonStringField(t),
     CompletionRatio: createJsonStringField(t),
     ImageRatio: createJsonStringField(t),
     AudioRatio: createJsonStringField(t),
@@ -186,6 +193,8 @@ export function RatioSettingsCard({
     ModelRatio: normalizeJsonString(modelDefaults.ModelRatio),
     CacheRatio: normalizeJsonString(modelDefaults.CacheRatio),
     CreateCacheRatio: normalizeJsonString(modelDefaults.CreateCacheRatio),
+    ExplicitCacheModels: normalizeJsonString(modelDefaults.ExplicitCacheModels),
+    ExplicitCacheRatio: normalizeJsonString(modelDefaults.ExplicitCacheRatio),
     CompletionRatio: normalizeJsonString(modelDefaults.CompletionRatio),
     ImageRatio: normalizeJsonString(modelDefaults.ImageRatio),
     AudioRatio: normalizeJsonString(modelDefaults.AudioRatio),
@@ -224,6 +233,10 @@ export function RatioSettingsCard({
       ModelRatio: formatJsonForTextarea(modelDefaults.ModelRatio),
       CacheRatio: formatJsonForTextarea(modelDefaults.CacheRatio),
       CreateCacheRatio: formatJsonForTextarea(modelDefaults.CreateCacheRatio),
+      ExplicitCacheModels: formatJsonForTextarea(
+        modelDefaults.ExplicitCacheModels
+      ),
+      ExplicitCacheRatio: formatJsonForTextarea(modelDefaults.ExplicitCacheRatio),
       CompletionRatio: formatJsonForTextarea(modelDefaults.CompletionRatio),
       ImageRatio: formatJsonForTextarea(modelDefaults.ImageRatio),
       AudioRatio: formatJsonForTextarea(modelDefaults.AudioRatio),
@@ -257,6 +270,8 @@ export function RatioSettingsCard({
       ModelRatio: normalizeJsonString(modelDefaults.ModelRatio),
       CacheRatio: normalizeJsonString(modelDefaults.CacheRatio),
       CreateCacheRatio: normalizeJsonString(modelDefaults.CreateCacheRatio),
+      ExplicitCacheModels: normalizeJsonString(modelDefaults.ExplicitCacheModels),
+      ExplicitCacheRatio: normalizeJsonString(modelDefaults.ExplicitCacheRatio),
       CompletionRatio: normalizeJsonString(modelDefaults.CompletionRatio),
       ImageRatio: normalizeJsonString(modelDefaults.ImageRatio),
       AudioRatio: normalizeJsonString(modelDefaults.AudioRatio),
@@ -275,6 +290,10 @@ export function RatioSettingsCard({
       ModelRatio: formatJsonForTextarea(modelDefaults.ModelRatio),
       CacheRatio: formatJsonForTextarea(modelDefaults.CacheRatio),
       CreateCacheRatio: formatJsonForTextarea(modelDefaults.CreateCacheRatio),
+      ExplicitCacheModels: formatJsonForTextarea(
+        modelDefaults.ExplicitCacheModels
+      ),
+      ExplicitCacheRatio: formatJsonForTextarea(modelDefaults.ExplicitCacheRatio),
       CompletionRatio: formatJsonForTextarea(modelDefaults.CompletionRatio),
       ImageRatio: formatJsonForTextarea(modelDefaults.ImageRatio),
       AudioRatio: formatJsonForTextarea(modelDefaults.AudioRatio),
@@ -320,6 +339,8 @@ export function RatioSettingsCard({
         ModelRatio: normalizeJsonString(values.ModelRatio),
         CacheRatio: normalizeJsonString(values.CacheRatio),
         CreateCacheRatio: normalizeJsonString(values.CreateCacheRatio),
+        ExplicitCacheModels: normalizeJsonString(values.ExplicitCacheModels),
+        ExplicitCacheRatio: normalizeJsonString(values.ExplicitCacheRatio),
         CompletionRatio: normalizeJsonString(values.CompletionRatio),
         ImageRatio: normalizeJsonString(values.ImageRatio),
         AudioRatio: normalizeJsonString(values.AudioRatio),

@@ -149,10 +149,18 @@ func validatePrompt(prompt string) *dto.TaskError {
 // overflow quota calculation into a negative charge.
 const MaxTaskDurationSeconds = 3600
 
+func isWan3VideoModel(model string) bool {
+	name := strings.ToLower(strings.TrimSpace(model))
+	return name == "wan3.0-video" || name == "wan3.0-video-prime" || strings.HasPrefix(name, "wan3.0-video")
+}
+
 func validateTaskDurationBounds(req TaskSubmitReq) *dto.TaskError {
 	seconds := req.Duration
 	if seconds == 0 && req.Seconds != "" {
 		seconds, _ = strconv.Atoi(req.Seconds)
+	}
+	if seconds == -1 && isWan3VideoModel(req.Model) {
+		return nil
 	}
 	if seconds < 0 || seconds > MaxTaskDurationSeconds {
 		return createTaskError(fmt.Errorf("seconds must be between 1 and %d", MaxTaskDurationSeconds), "invalid_seconds", http.StatusBadRequest, true)

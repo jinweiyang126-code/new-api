@@ -83,6 +83,10 @@ import {
   parsePricingCsv,
   pricingMapsToCsv,
 } from './pricing-csv'
+import {
+  parseExplicitCacheModels,
+  stringifyExplicitCacheModels,
+} from './explicit-cache-settings'
 
 function parseNumberMapJson(raw: string | undefined): Record<string, number> {
   if (!raw?.trim()) return {}
@@ -126,6 +130,8 @@ type ModelFormValues = {
   ModelRatio: string
   CacheRatio: string
   CreateCacheRatio: string
+  ExplicitCacheModels: string
+  ExplicitCacheRatio: string
   CompletionRatio: string
   ImageRatio: string
   AudioRatio: string
@@ -150,6 +156,8 @@ type ModelJsonFieldName =
   | 'ModelRatio'
   | 'CacheRatio'
   | 'CreateCacheRatio'
+  | 'ExplicitCacheModels'
+  | 'ExplicitCacheRatio'
   | 'CompletionRatio'
   | 'ImageRatio'
   | 'AudioRatio'
@@ -181,6 +189,18 @@ const modelJsonFields: Array<{
     labelKey: 'Create cache ratio',
     descriptionKey:
       'Ratio applied when creating cache entries for supported models.',
+  },
+  {
+    name: 'ExplicitCacheModels',
+    labelKey: 'Explicit cache models',
+    descriptionKey:
+      'JSON array of model names that may use explicit cache. Other models keep implicit cache billing.',
+  },
+  {
+    name: 'ExplicitCacheRatio',
+    labelKey: 'Explicit cache hit ratio',
+    descriptionKey:
+      'JSON map of model → explicit cache hit ratio. Required for models on the explicit cache list.',
   },
   {
     name: 'CompletionRatio',
@@ -309,6 +329,8 @@ export const ModelRatioForm = memo(function ModelRatioForm({
           completionRatioJson: form.getValues('CompletionRatio'),
           cacheRatioJson: form.getValues('CacheRatio'),
           createCacheRatioJson: form.getValues('CreateCacheRatio'),
+          explicitCacheModelsJson: form.getValues('ExplicitCacheModels'),
+          explicitCacheRatioJson: form.getValues('ExplicitCacheRatio'),
           imageRatioJson: form.getValues('ImageRatio'),
           audioRatioJson: form.getValues('AudioRatio'),
           audioCompletionRatioJson: form.getValues('AudioCompletionRatio'),
@@ -324,6 +346,7 @@ export const ModelRatioForm = memo(function ModelRatioForm({
           | 'CompletionRatio'
           | 'CacheRatio'
           | 'CreateCacheRatio'
+          | 'ExplicitCacheRatio'
           | 'ImageRatio'
           | 'AudioRatio'
           | 'AudioCompletionRatio',
@@ -339,6 +362,15 @@ export const ModelRatioForm = memo(function ModelRatioForm({
       setNum('CompletionRatio', merged.completionRatio)
       setNum('CacheRatio', merged.cacheRatio)
       setNum('CreateCacheRatio', merged.createCacheRatio)
+      setNum('ExplicitCacheRatio', merged.explicitCacheRatio)
+      form.setValue(
+        'ExplicitCacheModels',
+        stringifyExplicitCacheModels(merged.explicitCacheModels),
+        {
+          shouldDirty: true,
+          shouldValidate: true,
+        }
+      )
       setNum('ImageRatio', merged.imageRatio)
       setNum('AudioRatio', merged.audioRatio)
       setNum('AudioCompletionRatio', merged.audioCompletionRatio)
@@ -394,6 +426,12 @@ export const ModelRatioForm = memo(function ModelRatioForm({
       completionRatio: parseNumberMapJson(form.getValues('CompletionRatio')),
       cacheRatio: parseNumberMapJson(form.getValues('CacheRatio')),
       createCacheRatio: parseNumberMapJson(form.getValues('CreateCacheRatio')),
+      explicitCacheModels: parseExplicitCacheModels(
+        form.getValues('ExplicitCacheModels')
+      ),
+      explicitCacheRatio: parseNumberMapJson(
+        form.getValues('ExplicitCacheRatio')
+      ),
       imageRatio: parseNumberMapJson(form.getValues('ImageRatio')),
       audioRatio: parseNumberMapJson(form.getValues('AudioRatio')),
       audioCompletionRatio: parseNumberMapJson(
@@ -599,6 +637,8 @@ export const ModelRatioForm = memo(function ModelRatioForm({
               savedModelRatio={savedValues.ModelRatio}
               savedCacheRatio={savedValues.CacheRatio}
               savedCreateCacheRatio={savedValues.CreateCacheRatio}
+              savedExplicitCacheModels={savedValues.ExplicitCacheModels}
+              savedExplicitCacheRatio={savedValues.ExplicitCacheRatio}
               savedCompletionRatio={savedValues.CompletionRatio}
               savedImageRatio={savedValues.ImageRatio}
               savedAudioRatio={savedValues.AudioRatio}
@@ -609,6 +649,8 @@ export const ModelRatioForm = memo(function ModelRatioForm({
               modelRatio={form.watch('ModelRatio')}
               cacheRatio={form.watch('CacheRatio')}
               createCacheRatio={form.watch('CreateCacheRatio')}
+              explicitCacheModels={form.watch('ExplicitCacheModels')}
+              explicitCacheRatio={form.watch('ExplicitCacheRatio')}
               completionRatio={form.watch('CompletionRatio')}
               imageRatio={form.watch('ImageRatio')}
               audioRatio={form.watch('AudioRatio')}

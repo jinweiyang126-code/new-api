@@ -217,7 +217,9 @@ func maybeCaptureStreamUsageWithCache(data string, best **dto.Usage, bestData *s
 	}
 	u := streamResponse.Usage
 	hasCache := u.PromptCacheHitTokens > 0 || u.PromptTokensDetails.CachedTokens > 0 ||
-		(u.InputTokensDetails != nil && u.InputTokensDetails.CachedTokens > 0)
+		u.PromptTokensDetails.CacheCreationTokensTotal() > 0 ||
+		u.PromptTokensDetails.CacheType != "" ||
+		(u.InputTokensDetails != nil && (u.InputTokensDetails.CachedTokens > 0 || u.InputTokensDetails.CacheCreationTokensTotal() > 0 || u.InputTokensDetails.CacheType != ""))
 	if !hasCache {
 		return
 	}
@@ -256,6 +258,10 @@ func mergeStreamUsageCache(dst, src *dto.Usage) {
 	if dst.InputTokensDetails == nil && src.InputTokensDetails != nil {
 		cp := *src.InputTokensDetails
 		dst.InputTokensDetails = &cp
+	}
+	dst.PromptTokensDetails.CopyCacheFieldsFrom(src.PromptTokensDetails)
+	if src.InputTokensDetails != nil {
+		dst.PromptTokensDetails.CopyCacheFieldsFrom(*src.InputTokensDetails)
 	}
 }
 

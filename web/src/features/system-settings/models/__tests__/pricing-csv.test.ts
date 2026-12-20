@@ -151,6 +151,35 @@ describe('pricingMapsToCsv / parsePricingCsv', () => {
     expect(Object.keys(merged.cacheRatio).length + Object.keys(merged.imageRatio).length).toBeGreaterThan(0)
   })
 
+  it('exports and imports explicit cache columns', () => {
+    const csv = pricingMapsToCsv({
+      modelRatio: { 'mtree/Quenepa3.8_max': 1 },
+      cacheRatio: { 'mtree/Quenepa3.8_max': 0.125 },
+      createCacheRatio: { 'mtree/Quenepa3.8_max': 1.25 },
+      explicitCacheModels: ['mtree/Quenepa3.8_max'],
+      explicitCacheRatio: { 'mtree/Quenepa3.8_max': 0.085 },
+    })
+    expect(csv).toContain('explicit_cache')
+    expect(csv).toContain('explicit_cache_ratio')
+
+    const draft = parsePricingCsv(csv)
+    expect(draft.explicit_cache?.['mtree/Quenepa3.8_max']).toBe(true)
+    expect(draft.explicit_cache_ratio?.['mtree/Quenepa3.8_max']).toBe(0.085)
+
+    const merged = mergeMioRouterPricingImport(
+      draft,
+      {
+        cacheRatioJson: '{}',
+        createCacheRatioJson: '{}',
+        explicitCacheModelsJson: '[]',
+        explicitCacheRatioJson: '{}',
+      },
+      { overwrite: true }
+    )
+    expect(merged.explicitCacheModels).toContain('mtree/Quenepa3.8_max')
+    expect(merged.explicitCacheRatio['mtree/Quenepa3.8_max']).toBe(0.085)
+  })
+
   it('still accepts short CSV headers without cache/image/audio columns', () => {
     const draft = parsePricingCsv(
       [
