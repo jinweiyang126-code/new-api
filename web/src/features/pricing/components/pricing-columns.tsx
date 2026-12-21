@@ -33,6 +33,7 @@ import {
   getDynamicDisplayGroupRatio,
   getDynamicPricingSummary,
 } from '../lib/dynamic-price'
+import { getTaskPricingSummary } from '../lib/task-price'
 import { parseTags } from '../lib/filters'
 import { isTokenBasedModel } from '../lib/model-helpers'
 import {
@@ -42,6 +43,7 @@ import {
 } from '../lib/price'
 import type { PricingModel, TokenUnit } from '../types'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
+import { TaskPriceInline } from './task-pricing-table'
 
 // ----------------------------------------------------------------------------
 // Pricing Table Columns
@@ -114,15 +116,27 @@ export function usePricingColumns(
       ),
       cell: ({ row }) => {
         const model = row.original
+        const groupRatio = getDynamicDisplayGroupRatio(model, selectedGroup)
+        const taskSummary = getTaskPricingSummary(model, {
+          showRechargePrice,
+          priceRate,
+          usdExchangeRate,
+          groupRatioMultiplier: groupRatio,
+        })
+        if (taskSummary) {
+          return (
+            <div className='max-w-full min-w-0'>
+              <TaskPriceInline summary={taskSummary} className='text-xs' />
+            </div>
+          )
+        }
+
         const dynamicSummary = getDynamicPricingSummary(model, {
           tokenUnit,
           showRechargePrice,
           priceRate,
           usdExchangeRate,
-          groupRatioMultiplier: getDynamicDisplayGroupRatio(
-            model,
-            selectedGroup
-          ),
+          groupRatioMultiplier: groupRatio,
         })
 
         if (dynamicSummary) {
@@ -243,6 +257,22 @@ export function usePricingColumns(
       header: t('Cached'),
       cell: ({ row }) => {
         const model = row.original
+        if (
+          getTaskPricingSummary(model, {
+            showRechargePrice,
+            priceRate,
+            usdExchangeRate,
+            groupRatioMultiplier: getDynamicDisplayGroupRatio(
+              model,
+              selectedGroup
+            ),
+          })
+        ) {
+          return (
+            <span className='text-muted-foreground/50 text-xs'>-</span>
+          )
+        }
+
         const dynamicSummary = getDynamicPricingSummary(model, {
           tokenUnit,
           showRechargePrice,

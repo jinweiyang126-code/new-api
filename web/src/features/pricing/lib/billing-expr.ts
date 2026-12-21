@@ -782,8 +782,11 @@ export function buildRequestRuleExpr(groups: RequestRuleGroup[]): string {
 export const TASK_USAGE_VAR_NAMES = [
   'seconds',
   'duration',
+  'input_seconds',
+  'output_seconds',
   'resolution',
   'image_count',
+  'input_image_count',
   'audio',
 ] as const
 

@@ -26,6 +26,10 @@ import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import {
+  getTaskPricingModeLabelKey,
+  getTaskPricingSummary,
+} from '../lib/task-price'
+import {
   BILLING_PRICING_VARS,
   MATCH_CONTAINS,
   MATCH_EQ,
@@ -43,6 +47,7 @@ import {
   type RequestRuleGroup,
   type TierCondition,
 } from '../lib/billing-expr'
+import { TaskPricingTable } from './task-pricing-table'
 
 type DynamicPricingBreakdownProps = {
   billingExpr: string | null | undefined
@@ -193,6 +198,42 @@ export function DynamicPricingBreakdown({
   )
 
   if (!expr) return null
+
+  const taskSummary = getTaskPricingSummary(
+    {
+      id: 0,
+      model_name: '',
+      quota_type: 0,
+      model_ratio: 0,
+      completion_ratio: 0,
+      enable_groups: [],
+      billing_mode: 'tiered_expr',
+      billing_expr: expr,
+    },
+    { groupRatioMultiplier: 1 }
+  )
+  if (taskSummary) {
+    return (
+      <section className={cn('min-w-0', !compact && 'py-3 sm:py-4')}>
+        {!compact && (
+          <div className='mb-3 flex items-start gap-2 sm:mb-4'>
+            <span className='mt-0.5 inline-flex size-6 items-center justify-center rounded-lg bg-amber-100 text-amber-700 shadow-sm dark:bg-amber-500/20 dark:text-amber-300'>
+              <TagIcon className='size-3.5' />
+            </span>
+            <div>
+              <div className='text-foreground text-base font-medium'>
+                {t(getTaskPricingModeLabelKey(taskSummary) || 'Dynamic Pricing')}
+              </div>
+              <div className='text-muted-foreground text-xs'>
+                {t('Prices vary by resolution and duration')}
+              </div>
+            </div>
+          </div>
+        )}
+        <TaskPricingTable summary={taskSummary} compact={compact} />
+      </section>
+    )
+  }
 
   if (!hasTiers) {
     return (
