@@ -22,6 +22,7 @@ import { StatusBadge, type StatusVariant } from '@/components/status-badge'
 
 import { isDynamicPricingModel } from '../lib/dynamic-price'
 import { isTokenBasedModel } from '../lib/model-helpers'
+import { getModelBillingModeLabelKey } from '../lib/task-price'
 import type { PricingModel } from '../types'
 
 interface ModelBillingModeBadgeProps {
@@ -31,20 +32,18 @@ interface ModelBillingModeBadgeProps {
 
 export function ModelBillingModeBadge(props: ModelBillingModeBadgeProps) {
   const { t } = useTranslation()
-  let label = t('Per Request')
+  const labelKey = getModelBillingModeLabelKey(props.model)
   let variant: StatusVariant = 'purple'
 
   if (isDynamicPricingModel(props.model)) {
-    label = t('Dynamic Pricing')
     variant = 'warning'
   } else if (isTokenBasedModel(props.model)) {
-    label = t('Token-based')
     variant = 'info'
   }
 
   return (
     <StatusBadge
-      label={label}
+      label={t(labelKey)}
       variant={variant}
       copyable={false}
       size='sm'

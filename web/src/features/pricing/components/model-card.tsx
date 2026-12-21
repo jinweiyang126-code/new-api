@@ -28,13 +28,17 @@ import { DEFAULT_TOKEN_UNIT } from '../constants'
 import {
   getDynamicDisplayGroupRatio,
   getDynamicPricingSummary,
-  isDynamicPricingModel,
 } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
 import { isTokenBasedModel } from '../lib/model-helpers'
 import { formatPrice, formatRequestPrice } from '../lib/price'
+import {
+  getModelBillingModeLabelKey,
+  getTaskPricingSummary,
+} from '../lib/task-price'
 import type { PricingModel, TokenUnit } from '../types'
 import { ModelPerfBadge, type ModelPerfBadgeData } from './model-perf-badge'
+import { TaskPriceInline } from './task-pricing-table'
 
 export interface ModelCardProps {
   model: PricingModel
@@ -45,12 +49,6 @@ export interface ModelCardProps {
   showRechargePrice?: boolean
   selectedGroup?: string
   perf?: ModelPerfBadgeData
-}
-
-function billingLabel(model: PricingModel, t: (key: string) => string): string {
-  if (isDynamicPricingModel(model)) return t('Dynamic Pricing')
-  if (isTokenBasedModel(model)) return t('Token-based')
-  return t('Per Request')
 }
 
 export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
@@ -73,18 +71,28 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
     props.model.billing_mode === 'tiered_expr' &&
     Boolean(props.model.billing_expr)
   const hasCachedPrice = isTokenBased && props.model.cache_ratio != null
-  const dynamicSummary = isDynamicPricing
-    ? getDynamicPricingSummary(props.model, {
-        tokenUnit,
+  const displayGroupRatio = getDynamicDisplayGroupRatio(
+    props.model,
+    props.selectedGroup
+  )
+  const taskSummary = isDynamicPricing
+    ? getTaskPricingSummary(props.model, {
         showRechargePrice,
         priceRate,
         usdExchangeRate,
-        groupRatioMultiplier: getDynamicDisplayGroupRatio(
-          props.model,
-          props.selectedGroup
-        ),
+        groupRatioMultiplier: displayGroupRatio,
       })
     : null
+  const dynamicSummary =
+    isDynamicPricing && !taskSummary
+      ? getDynamicPricingSummary(props.model, {
+          tokenUnit,
+          showRechargePrice,
+          priceRate,
+          usdExchangeRate,
+          groupRatioMultiplier: displayGroupRatio,
+        })
+      : null
 
   const primaryGroup = groups[0]
   const bottomTagPool = [props.model.vendor_name, ...endpoints, ...tags].filter(
@@ -99,7 +107,9 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   let priceSummary: ReactNode
-  if (dynamicSummary) {
+  if (taskSummary) {
+    priceSummary = <TaskPriceInline summary={taskSummary} />
+  } else if (dynamicSummary) {
     if (dynamicSummary.isSpecialExpression) {
       priceSummary = (
         <span className='min-w-0'>
@@ -241,13 +251,25 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
             </button>
           </div>
 
-          <div className='mt-1 flex -translate-y-[6px] flex-nowrap items-baseline gap-x-2 text-sm whitespace-nowrap min-[480px]:gap-x-4'>
+          <div
+            className={
+              taskSummary
+                ? 'mt-1 flex -translate-y-[6px] flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11px] leading-4'
+                : 'mt-1 flex -translate-y-[6px] flex-nowrap items-baseline gap-x-2 text-sm whitespace-nowrap min-[480px]:gap-x-4'
+            }
+          >
             {priceSummary}
           </div>
         </div>
       </div>
 
-      <p className='mt-6 line-clamp-3 h-16 shrink-0 overflow-hidden text-sm leading-[21px] text-[#606060] dark:text-[#a3a3a3]'>
+      <p
+        className={
+          taskSummary
+            ? 'mt-3 line-clamp-2 h-11 shrink-0 overflow-hidden text-sm leading-[21px] text-[#606060] dark:text-[#a3a3a3]'
+            : 'mt-6 line-clamp-3 h-16 shrink-0 overflow-hidden text-sm leading-[21px] text-[#606060] dark:text-[#a3a3a3]'
+        }
+      >
         {props.model.description || t('No description available.')}
       </p>
 
@@ -260,7 +282,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
               </span>
             ) : null}
             <span className='text-[#33b1ff]'>
-              {billingLabel(props.model, t)}
+              {t(getModelBillingModeLabelKey(props.model))}
             </span>
           </div>
           {(bottomTags.length > 0 || hiddenCount > 0) && (
