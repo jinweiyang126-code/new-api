@@ -3,7 +3,9 @@ package controller
 import (
 	"errors"
 	"fmt"
+	"net/http"
 
+	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/middleware"
 	"github.com/QuantumNous/new-api/model"
@@ -94,4 +96,29 @@ func PlaygroundVideoFetch(c *gin.Context) {
 		return
 	}
 	RelayTaskFetch(c)
+}
+
+// PlaygroundImageAsset serves first-frame images uploaded in the Experience
+// Center. It is unauthenticated because upstream providers fetch it directly;
+// the random token is the only access control.
+func PlaygroundImageAsset(c *gin.Context) {
+	token := c.Param("token")
+	if !relaycommon.IsValidPlaygroundImageToken(token) {
+		c.Status(http.StatusNotFound)
+		return
+	}
+	contentType, data, ok, err := relaycommon.GetPlaygroundImage(token)
+	if err != nil {
+		common.SysError("load playground image failed: " + err.Error())
+		c.Status(http.StatusInternalServerError)
+		return
+	}
+	if !ok {
+		c.Status(http.StatusNotFound)
+		return
+	}
+	c.Header("Cache-Control", "no-store")
+	c.Header("X-Content-Type-Options", "nosniff")
+	c.Header("X-Robots-Tag", "noindex")
+	c.Data(http.StatusOK, contentType, data)
 }
