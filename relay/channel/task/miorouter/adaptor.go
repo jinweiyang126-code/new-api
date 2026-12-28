@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/constant"
 	taskdto "github.com/QuantumNous/new-api/dto"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/pkg/billingexpr"
@@ -57,6 +58,8 @@ type mioOutput struct {
 	VideoURL        json.RawMessage `json:"video_url"`
 	ImageURL        json.RawMessage `json:"image_url"`
 	Images          json.RawMessage `json:"images"`
+	OutputImages    json.RawMessage `json:"output_images"`
+	Data            json.RawMessage `json:"data"`
 	GeneratedPrompt string          `json:"generated_prompt"`
 	Code            json.RawMessage `json:"code"`
 	Message         string          `json:"message"`
@@ -78,7 +81,19 @@ func (a *TaskAdaptor) Init(info *relaycommon.RelayInfo) {
 }
 
 func (a *TaskAdaptor) ValidateRequestAndSetAction(c *gin.Context, info *relaycommon.RelayInfo) *taskdto.TaskError {
-	return relaycommon.ValidateMultipartDirect(c, info)
+	if taskErr := relaycommon.ValidateMultipartDirect(c, info); taskErr != nil {
+		return taskErr
+	}
+	modelName := strings.TrimSpace(info.OriginModelName)
+	if modelName == "" {
+		if req, err := relaycommon.GetTaskRequest(c); err == nil {
+			modelName = strings.TrimSpace(req.Model)
+		}
+	}
+	if isImageOutputKind(detectPayloadKind(modelName)) {
+		info.Action = constant.TaskActionImageGenerate
+	}
+	return nil
 }
 
 func (a *TaskAdaptor) EstimateBilling(c *gin.Context, info *relaycommon.RelayInfo) map[string]float64 {
@@ -638,7 +653,7 @@ func parseMioResponse(body []byte) (mioResponse, error) {
 }
 
 func extractMediaURLs(out mioOutput) []string {
-	for _, raw := range []json.RawMessage{out.VideoURL, out.ImageURL, out.Images} {
+	for _, raw := range []json.RawMessage{out.VideoURL, out.ImageURL, out.Images, out.OutputImages, out.Data} {
 		if urls := extractURLList(raw); len(urls) > 0 {
 			return urls
 		}

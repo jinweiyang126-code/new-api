@@ -76,6 +76,15 @@ func detectPayloadKind(modelName string) payloadKind {
 	}
 }
 
+func isImageOutputKind(kind payloadKind) bool {
+	switch kind {
+	case kindImageGen, kindQuenepaImage, kindBerry07Image, kindImageEdit, kindFaceSwap:
+		return true
+	default:
+		return false
+	}
+}
+
 func buildGenerationPayload(kind payloadKind, modelName string, req *relaycommon.TaskSubmitReq, imageURL string, images []string) map[string]any {
 	var payload map[string]any
 	switch kind {

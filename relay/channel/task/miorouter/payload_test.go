@@ -31,6 +31,29 @@ func TestDetectPayloadKind(t *testing.T) {
 	require.Equal(t, kindImageEdit, detectPayloadKind("mtree/Quenepa_image_edit2.1_pro"))
 }
 
+func TestIsImageOutputKind(t *testing.T) {
+	for _, m := range []string{
+		"mtree/Zimage2.0_pro",
+		"mtree/Zimage1.0_pro",
+		"mtree/Quenepa_image_3.0_pro",
+		"mtree/Quenepa_image_edit_pro",
+		"mtree/Berry0.7_image",
+		"mtree/Faces_swap",
+		"mtree/Head_swap",
+	} {
+		require.True(t, isImageOutputKind(detectPayloadKind(m)), m)
+	}
+	for _, m := range []string{
+		"mtree/Berry1.0",
+		"mtree/Berry0.7_i2v",
+		"mtree/Berry0.7_videoedit",
+		"mtree/Zimage1.0_pro_prompt",
+		"mtree/Blueberry1.1",
+	} {
+		require.False(t, isImageOutputKind(detectPayloadKind(m)), m)
+	}
+}
+
 func TestBuildBlueberryPayload(t *testing.T) {
 	req := &relaycommon.TaskSubmitReq{Prompt: "move slowly", Size: "1920x1080"}
 	payload := buildBlueberryPayload(req, "https://cdn/a.png")
