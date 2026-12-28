@@ -664,6 +664,8 @@ func handleConfigUpdate(key, value string) bool {
 	} else if configName == "billing_setting" {
 		InvalidatePricingCache()
 		ratio_setting.InvalidateExposedDataCache()
+	} else if configName == "miorouter" {
+		InvalidatePricingCache()
 	}
 
 	return true // 已处理

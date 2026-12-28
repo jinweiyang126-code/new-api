@@ -24,6 +24,7 @@ import { ClaudeSettingsCard } from './claude-settings-card'
 import { GeminiSettingsCard } from './gemini-settings-card'
 import { GlobalSettingsCard } from './global-settings-card'
 import { GrokSettingsCard } from './grok-settings-card'
+import { MioRouterSettingsCard } from './miorouter-settings-card'
 import { RoutingReliabilitySection } from './routing-reliability-section'
 
 function formatJsonForEditor(value: string, fallback: string) {
@@ -141,6 +142,23 @@ const MODELS_SECTIONS = [
             settings['grok.violation_deduction_enabled'] ?? true,
           'grok.violation_deduction_amount':
             settings['grok.violation_deduction_amount'] ?? 0.05,
+        }}
+      />
+    ),
+  },
+  {
+    id: 'miorouter',
+    titleKey: 'MioRouter',
+    build: (settings: ModelSettings) => (
+      <MioRouterSettingsCard
+        defaultValues={{
+          miorouter: {
+            unclassified_model_keywords:
+              settings['miorouter.unclassified_model_keywords'],
+            chat_model_keywords: settings['miorouter.chat_model_keywords'],
+            image_model_keywords: settings['miorouter.image_model_keywords'],
+            video_model_keywords: settings['miorouter.video_model_keywords'],
+          },
         }}
       />
     ),
