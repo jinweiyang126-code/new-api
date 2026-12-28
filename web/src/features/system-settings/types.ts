@@ -209,6 +209,10 @@ export type ModelSettings = {
   'claude.thinking_adapter_budget_tokens_percentage': number
   'grok.violation_deduction_enabled': boolean
   'grok.violation_deduction_amount': number
+  'miorouter.unclassified_model_keywords': string
+  'miorouter.chat_model_keywords': string
+  'miorouter.image_model_keywords': string
+  'miorouter.video_model_keywords': string
   ModelPrice: string
   ModelRatio: string
   CacheRatio: string

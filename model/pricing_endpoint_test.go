@@ -190,6 +190,36 @@ func TestPricingNativeChannelEndpointTypesUnchanged(t *testing.T) {
 	assert.Equal(t, []constant.EndpointType{constant.EndpointTypeAnthropic, constant.EndpointTypeOpenAI}, byModel["claude-3-5-sonnet"])
 }
 
+func TestPricingMioRouterEndpointTypesFollowModelKind(t *testing.T) {
+	resetPricingEndpointTestTables(t)
+
+	insertPricingEndpointChannel(t, 501, constant.ChannelTypeMioRouter, dto.ChannelOtherSettings{})
+	for _, modelName := range []string{
+		"mtree/Papaya2.0",
+		"mtree/Quenepa_image_2.0",
+		"mtree/Berry1.0",
+		"mtree/Berry0.2_pro_prompt",
+	} {
+		insertPricingEndpointAbility(t, 501, modelName)
+	}
+	require.NoError(t, DB.Create(&Model{
+		ModelName: "mtree/Quenepa_image_2.0",
+		Endpoints: `{"image-generation": "/v1/images/generations"}`,
+		Status:    1,
+		NameRule:  NameRuleExact,
+	}).Error)
+
+	byModel := pricingEndpointTypesByModel(t)
+
+	assert.Equal(t, []constant.EndpointType{constant.EndpointTypeOpenAI}, byModel["mtree/Papaya2.0"])
+	assert.Equal(t, []constant.EndpointType{constant.EndpointTypeImageGeneration}, byModel["mtree/Quenepa_image_2.0"])
+	assert.Equal(t, []constant.EndpointType{constant.EndpointTypeOpenAIVideo}, byModel["mtree/Berry1.0"])
+	assert.Equal(t, []constant.EndpointType{
+		constant.EndpointTypeOpenAIVideo,
+		constant.EndpointTypeOpenAI,
+	}, byModel["mtree/Berry0.2_pro_prompt"])
+}
+
 func TestInitChannelCacheInvalidatesPricingCache(t *testing.T) {
 	resetPricingEndpointTestTables(t)
 

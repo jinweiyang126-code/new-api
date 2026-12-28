@@ -12,6 +12,7 @@ import (
 	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/setting/billing_setting"
+	"github.com/QuantumNous/new-api/setting/model_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 	"github.com/QuantumNous/new-api/types"
 )
@@ -112,6 +113,11 @@ func GetModelSupportEndpointTypes(model string) []constant.EndpointType {
 }
 
 func getPricingEndpointTypesForAbility(ability AbilityWithChannel, advancedCustomConfigs map[int]*dto.AdvancedCustomConfig) []constant.EndpointType {
+	if ability.ChannelType == constant.ChannelTypeMioRouter {
+		if endpoints := getMioRouterEndpointTypes(ability.Model); endpoints != nil {
+			return endpoints
+		}
+	}
 	if ability.ChannelType != constant.ChannelTypeAdvancedCustom {
 		return common.GetEndpointTypesByChannelType(ability.ChannelType, ability.Model)
 	}
@@ -119,6 +125,21 @@ func getPricingEndpointTypesForAbility(ability AbilityWithChannel, advancedCusto
 		return config.SupportedEndpointTypesForModel(ability.Model)
 	}
 	return common.GetEndpointTypesByChannelType(ability.ChannelType, ability.Model)
+}
+
+// getMioRouterEndpointTypes returns nil for unclassified models so they keep
+// the channel-type default.
+func getMioRouterEndpointTypes(modelName string) []constant.EndpointType {
+	switch model_setting.GetMioRouterModelKind(modelName) {
+	case model_setting.MioRouterModelKindChat:
+		return []constant.EndpointType{constant.EndpointTypeOpenAI}
+	case model_setting.MioRouterModelKindImage:
+		return []constant.EndpointType{constant.EndpointTypeImageGeneration}
+	case model_setting.MioRouterModelKindVideo:
+		return []constant.EndpointType{constant.EndpointTypeOpenAIVideo}
+	default:
+		return nil
+	}
 }
 
 // loadPricingAdvancedCustomConfigs runs inside updatePricing while
