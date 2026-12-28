@@ -1877,6 +1877,8 @@
     "Failed to initialize OAuth": "Échec de l'initialisation d'OAuth",
     "Failed to initialize system": "Échec de l'initialisation du système",
     "Failed to load": "Échec du chargement",
+    "Failed to load. The link may have expired.": "Échec du chargement. Le lien a peut-être expiré",
+    "Download failed. The link may have expired.": "Échec du téléchargement. Le lien a peut-être expiré",
     "Failed to load API keys": "Échec du chargement des Clés API",
     "Failed to load billing history": "Échec du chargement de l'historique de facturation",
     "Failed to load enabled models": "Échec du chargement des modèles activés",

@@ -309,6 +309,8 @@ export interface TaskLog {
   progress_message_en?: string
   data?: string | Record<string, unknown> // JSON string or object
   fail_reason?: string
+  /** Generated image/video URL; only returned for the viewer's own tasks. */
+  result_url?: string
   status: string // NOT_START, SUBMITTED, IN_PROGRESS, SUCCESS, FAILURE, QUEUED, UNKNOWN
   other?: string
   created_at?: number
