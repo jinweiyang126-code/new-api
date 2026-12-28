@@ -327,6 +327,34 @@ func TestParseTaskResultSucceeded(t *testing.T) {
 	require.Equal(t, "https://cdn.example/v.mp4", info.Url)
 }
 
+func TestParseTaskResultZimageOutputImages(t *testing.T) {
+	a := &TaskAdaptor{}
+	body := []byte(`{
+		"code":"200",
+		"message":"Success",
+		"output":{
+			"task_status":"SUCCEEDED",
+			"data":["https://files.miorouter.com/a.png?sig=1"],
+			"task_id":"task_8754691",
+			"output_images":["https://files.miorouter.com/a.png?sig=1"]
+		},
+		"request_id":"177bb7f3"
+	}`)
+	info, err := a.ParseTaskResult(body)
+	require.NoError(t, err)
+	require.Equal(t, "SUCCESS", string(info.Status))
+	require.Equal(t, "https://files.miorouter.com/a.png?sig=1", info.Url)
+}
+
+func TestParseTaskResultDataOnly(t *testing.T) {
+	a := &TaskAdaptor{}
+	body := []byte(`{"output":{"task_id":"t","task_status":"SUCCEEDED","data":["https://files.miorouter.com/b.png"]}}`)
+	info, err := a.ParseTaskResult(body)
+	require.NoError(t, err)
+	require.Equal(t, "SUCCESS", string(info.Status))
+	require.Equal(t, "https://files.miorouter.com/b.png", info.Url)
+}
+
 func TestParseTaskResultSucceededWaitsForURL(t *testing.T) {
 	a := &TaskAdaptor{}
 	body := []byte(`{"output":{"task_id":"tid-1","task_status":"SUCCEEDED","video_url":null}}`)
