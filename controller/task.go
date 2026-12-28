@@ -32,7 +32,15 @@ func GetAllTask(c *gin.Context) {
 	items := model.TaskGetAllTasks(pageInfo.GetStartIdx(), pageInfo.GetPageSize(), queryParams)
 	total := model.TaskCountAllTasks(queryParams)
 	pageInfo.SetTotal(int(total))
-	pageInfo.SetItems(tasksToDto(items, true))
+	dtos := tasksToDto(items, true)
+	// Admins must not preview or download other users' generated content.
+	viewerID := c.GetInt("id")
+	for _, item := range dtos {
+		if item.UserId != viewerID {
+			item.ResultURL = ""
+		}
+	}
+	pageInfo.SetItems(dtos)
 	common.ApiSuccess(c, pageInfo)
 }
 

@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { ColumnDef } from '@tanstack/react-table'
-import { Music } from 'lucide-react'
+import { Eye, Music } from 'lucide-react'
 /* eslint-disable react-refresh/only-export-components */
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,6 +27,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import { formatTimestampToDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth-store'
 
 import { TASK_ACTIONS, TASK_STATUS } from '../../constants'
 import { taskActionMapper, taskStatusMapper } from '../../lib/mappers'
@@ -36,6 +37,7 @@ import {
   type AudioClip,
 } from '../dialogs/audio-preview-dialog'
 import { FailReasonDialog } from '../dialogs/fail-reason-dialog'
+import { TaskResultPreviewDialog } from '../dialogs/task-result-preview-dialog'
 import { LogCostDisplay } from '../log-cost-display'
 import { useUsageLogsContext } from '../usage-logs-provider'
 import {
@@ -337,6 +339,8 @@ export function useTaskLogsColumns(isAdmin: boolean): ColumnDef<TaskLog>[] {
         const failDetail = getTaskFailDetail(log)
         const status = log.status
         const [dialogOpen, setDialogOpen] = useState(false)
+        const [previewOpen, setPreviewOpen] = useState(false)
+        const currentUserId = useAuthStore((s) => s.auth.user?.id)
 
         const isSunoSuccess =
           log.platform === 'suno' && status === TASK_STATUS.SUCCESS
@@ -354,26 +358,39 @@ export function useTaskLogsColumns(isAdmin: boolean): ColumnDef<TaskLog>[] {
           }
         }
 
-        const isVideoTask =
+        const isMediaTask =
           log.action === TASK_ACTIONS.GENERATE ||
           log.action === TASK_ACTIONS.TEXT_GENERATE ||
           log.action === TASK_ACTIONS.FIRST_TAIL_GENERATE ||
           log.action === TASK_ACTIONS.REFERENCE_GENERATE ||
-          log.action === TASK_ACTIONS.REMIX_GENERATE
+          log.action === TASK_ACTIONS.REMIX_GENERATE ||
+          log.action === TASK_ACTIONS.IMAGE_GENERATE
         const isSuccess = status === TASK_STATUS.SUCCESS
-        const isUrl = failDetail.startsWith('http')
+        const resultUrl =
+          typeof log.result_url === 'string' ? log.result_url.trim() : ''
+        const isOwner = currentUserId != null && log.user_id === currentUserId
 
-        if (isSuccess && isVideoTask && isUrl) {
-          const videoUrl = `/v1/videos/${log.task_id}/content`
+        if (isSuccess && isMediaTask && resultUrl && isOwner) {
           return (
-            <a
-              href={videoUrl}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-foreground text-xs hover:underline'
-            >
-              {t('Click to preview video')}
-            </a>
+            <>
+              <button
+                type='button'
+                className='group flex items-center gap-1 text-left text-xs'
+                onClick={() => setPreviewOpen(true)}
+              >
+                <Eye className='text-muted-foreground size-3' />
+                <span className='text-foreground leading-snug group-hover:underline'>
+                  {t('Preview')} / {t('Download')}
+                </span>
+              </button>
+              <TaskResultPreviewDialog
+                open={previewOpen}
+                onOpenChange={setPreviewOpen}
+                taskId={log.task_id}
+                resultUrl={resultUrl}
+                isImage={log.action === TASK_ACTIONS.IMAGE_GENERATE}
+              />
+            </>
           )
         }
 

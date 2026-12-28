@@ -1875,6 +1875,8 @@
     "Failed to initialize OAuth": "Не удалось инициализировать OAuth",
     "Failed to initialize system": "Не удалось инициализировать систему",
     "Failed to load": "Не удалось загрузить",
+    "Failed to load. The link may have expired.": "Не удалось загрузить. Возможно, срок действия ссылки истёк",
+    "Download failed. The link may have expired.": "Не удалось скачать. Возможно, срок действия ссылки истёк",
     "Failed to load API keys": "Не удалось загрузить API ключи",
     "Failed to load billing history": "Не удалось загрузить историю платежей",
     "Failed to load enabled models": "Не удалось загрузить включённые модели",

@@ -1887,6 +1887,8 @@
     "Failed to initialize OAuth": "Failed to initialize OAuth",
     "Failed to initialize system": "Failed to initialize system",
     "Failed to load": "Failed to load",
+    "Failed to load. The link may have expired.": "Failed to load. The link may have expired.",
+    "Download failed. The link may have expired.": "Download failed. The link may have expired.",
     "Failed to load API keys": "Failed to load API keys",
     "Failed to load billing history": "Failed to load billing history",
     "Failed to load enabled models": "Failed to load enabled models",
