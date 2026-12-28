@@ -5,6 +5,7 @@ import (
 	"github.com/QuantumNous/new-api/controller"
 	"github.com/QuantumNous/new-api/middleware"
 	"github.com/QuantumNous/new-api/relay"
+	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	relayconstant "github.com/QuantumNous/new-api/relay/constant"
 	"github.com/QuantumNous/new-api/relaykit/types"
 
@@ -59,6 +60,9 @@ func SetRelayRouter(router *gin.Engine) {
 			controller.ListModels(c, constant.ChannelTypeOpenAI)
 		})
 	}
+
+	// Public on purpose: upstream providers fetch uploaded first-frame images here.
+	router.GET(relaycommon.PlaygroundImageRoutePrefix+":token", middleware.RouteTag("relay"), controller.PlaygroundImageAsset)
 
 	playgroundRouter := router.Group("/pg")
 	playgroundRouter.Use(middleware.RouteTag("relay"))

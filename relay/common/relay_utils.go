@@ -238,16 +238,20 @@ func ValidateMultipartDirect(c *gin.Context, info *RelayInfo) *dto.TaskError {
 		return createTaskError(fmt.Errorf("model field is required"), "missing_model", http.StatusBadRequest, true)
 	}
 
-	if req.HasImage() {
-		hasInputReference = true
-	}
-
 	if taskErr := validatePrompt(prompt); taskErr != nil {
 		return taskErr
 	}
 
 	if taskErr := validateTaskDurationBounds(req); taskErr != nil {
 		return taskErr
+	}
+
+	if taskErr := attachPlaygroundUploadedImage(c, info, &req); taskErr != nil {
+		return taskErr
+	}
+
+	if req.HasImage() {
+		hasInputReference = true
 	}
 
 	action := constant.TaskActionTextGenerate
@@ -318,6 +322,10 @@ func ValidateBasicTaskRequest(c *gin.Context, info *RelayInfo, action string) *d
 	if len(req.Images) == 0 && strings.TrimSpace(req.Image) != "" {
 		// 兼容单图上传
 		req.Images = []string{req.Image}
+	}
+
+	if taskErr := attachPlaygroundUploadedImage(c, info, &req); taskErr != nil {
+		return taskErr
 	}
 
 	storeTaskRequest(c, info, action, req)
