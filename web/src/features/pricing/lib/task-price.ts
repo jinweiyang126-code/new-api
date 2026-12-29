@@ -43,9 +43,13 @@ const EMPTY_EXTRAS: ExtraTokenValues = {
 }
 
 const RESOLUTION_EQ_RE = /\bresolution\s*==\s*(['"])([^'"]+)\1/g
+const INPUT_IMAGE_COUNT_CMP_RE =
+  /\binput_image_count\s*(?:>=|<=|==|!=|>|<)\s*(\d+)|\b(\d+)\s*(?:>=|<=|==|!=|>|<)\s*input_image_count\b/g
 const UNMATCHED_RESOLUTION = '__task_default__'
 const COMMON_DEFAULT_RESOLUTIONS = ['480p', '480P', '720p', '720P']
+const COMMON_DEFAULT_IMAGE_RESOLUTIONS = ['1k', '1K', '2k', '2K', '4k', '4K']
 const PRICE_EPSILON = 1e-9
+const INPUT_IMAGE_PROBE_CAP = 32
 
 export type TaskPriceOptions = {
   showRechargePrice?: boolean
@@ -60,6 +64,8 @@ export type TaskPriceRow = {
   outputPerSecond: number | null
   perSecond: number | null
   perImage: number | null
+  perInputImage: number | null
+  inputImages: string | null
 }
 
 export type TaskPricingSummary = {
@@ -68,6 +74,8 @@ export type TaskPricingSummary = {
   usesSeconds: boolean
   usesSplitDuration: boolean
   usesImages: boolean
+  usesInputImageTiers: boolean
+  usesInputImageSurcharge: boolean
   splitInputOutput: boolean
 }
 
@@ -145,7 +153,43 @@ type ResolutionProbe = {
   value: string
 }
 
-function resolveResolutionProbes(expr: string): ResolutionProbe[] {
+function resolutionProbeUsage(
+  resolution: string,
+  usesImages: boolean
+): TaskUsageValues {
+  if (usesImages) {
+    return {
+      seconds: 0,
+      duration: 0,
+      inputSeconds: 0,
+      outputSeconds: 0,
+      resolution,
+      imageCount: 1,
+      inputImageCount: 0,
+      audio: 0,
+    }
+  }
+  return {
+    seconds: 1,
+    duration: 1,
+    inputSeconds: 1,
+    outputSeconds: 1,
+    resolution,
+    imageCount: 0,
+    inputImageCount: 0,
+    audio: 0,
+  }
+}
+
+function defaultResolutionCandidates(usesImages: boolean): string[] {
+  if (!usesImages) return COMMON_DEFAULT_RESOLUTIONS
+  return [...COMMON_DEFAULT_IMAGE_RESOLUTIONS, ...COMMON_DEFAULT_RESOLUTIONS]
+}
+
+function resolveResolutionProbes(
+  expr: string,
+  usesImages: boolean
+): ResolutionProbe[] {
   if (!/\bresolution\b/.test(expr)) {
     return [{ label: null, value: '480p' }]
   }
@@ -155,30 +199,15 @@ function resolveResolutionProbes(expr: string): ResolutionProbe[] {
     label: resolution,
     value: resolution,
   }))
-  const fallbackCost = evalTaskCost(expr, {
-    seconds: 1,
-    duration: 1,
-    inputSeconds: 1,
-    outputSeconds: 1,
-    resolution: UNMATCHED_RESOLUTION,
-    imageCount: 0,
-    inputImageCount: 0,
-    audio: 0,
-  })
+  const fallbackCost = evalTaskCost(
+    expr,
+    resolutionProbeUsage(UNMATCHED_RESOLUTION, usesImages)
+  )
 
   if (fallbackCost != null) {
     const namedCosts = named
       .map((resolution) =>
-        evalTaskCost(expr, {
-          seconds: 1,
-          duration: 1,
-          inputSeconds: 1,
-          outputSeconds: 1,
-          resolution,
-          imageCount: 0,
-          inputImageCount: 0,
-          audio: 0,
-        })
+        evalTaskCost(expr, resolutionProbeUsage(resolution, usesImages))
       )
       .filter((cost): cost is number => cost != null)
     const matchesNamed = namedCosts.some((cost) =>
@@ -186,18 +215,12 @@ function resolveResolutionProbes(expr: string): ResolutionProbe[] {
     )
     if (!matchesNamed) {
       const defaultValue =
-        COMMON_DEFAULT_RESOLUTIONS.find((candidate) => {
+        defaultResolutionCandidates(usesImages).find((candidate) => {
           if (named.includes(candidate)) return false
-          const cost = evalTaskCost(expr, {
-            seconds: 1,
-            duration: 1,
-            inputSeconds: 1,
-            outputSeconds: 1,
-            resolution: candidate,
-            imageCount: 0,
-            inputImageCount: 0,
-            audio: 0,
-          })
+          const cost = evalTaskCost(
+            expr,
+            resolutionProbeUsage(candidate, usesImages)
+          )
           return cost != null && nearlyEqual(cost, fallbackCost)
         }) ?? UNMATCHED_RESOLUTION
       const defaultLabel =
@@ -243,6 +266,171 @@ function positiveOrNull(value: number | null): number | null {
     return null
   }
   return value
+}
+
+function collectInputImageThresholds(expr: string): number[] {
+  const found: number[] = []
+  const seen = new Set<number>()
+  INPUT_IMAGE_COUNT_CMP_RE.lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = INPUT_IMAGE_COUNT_CMP_RE.exec(expr)) !== null) {
+    const value = Number(match[1] || match[2])
+    if (!Number.isFinite(value) || seen.has(value)) continue
+    seen.add(value)
+    found.push(value)
+  }
+  return found
+}
+
+function imageCostAt(
+  expr: string,
+  resolution: string,
+  inputImageCount: number
+): number | null {
+  return evalTaskCost(
+    expr,
+    usageForResolution(resolution, {
+      imageCount: 1,
+      inputImageCount,
+    })
+  )
+}
+
+type ImageInputTier = {
+  label: string
+  perImage: number
+}
+
+type ImageInputPricing = {
+  perImage: number | null
+  perInputImage: number | null
+  tiers: ImageInputTier[]
+}
+
+function analyzeImageInputPricing(
+  expr: string,
+  resolution: string
+): ImageInputPricing {
+  const usesInputImages = /\binput_image_count\b/.test(expr)
+  const cost0 = imageCostAt(expr, resolution, 0)
+  if (!usesInputImages) {
+    return {
+      perImage: positiveOrNull(cost0),
+      perInputImage: null,
+      tiers: [],
+    }
+  }
+
+  const thresholds = collectInputImageThresholds(expr)
+  const maxThreshold = thresholds.reduce((max, value) => Math.max(max, value), 0)
+  const probeMax = Math.min(
+    INPUT_IMAGE_PROBE_CAP,
+    Math.max(4, maxThreshold + 1)
+  )
+  const costs: Array<number | null> = []
+  for (let count = 0; count <= probeMax; count++) {
+    costs.push(imageCostAt(expr, resolution, count))
+  }
+
+  const finiteCosts = costs.filter((cost): cost is number => cost != null)
+  if (finiteCosts.length === 0) {
+    return { perImage: null, perInputImage: null, tiers: [] }
+  }
+
+  if (finiteCosts.every((cost) => nearlyEqual(cost, finiteCosts[0]))) {
+    return {
+      perImage: positiveOrNull(finiteCosts[0]),
+      perInputImage: null,
+      tiers: [],
+    }
+  }
+
+  const firstCost = costs[0]
+  const secondCost = costs[1]
+  if (firstCost != null && secondCost != null) {
+    const delta = secondCost - firstCost
+    if (delta > PRICE_EPSILON) {
+      let linear = true
+      for (let count = 2; count <= probeMax; count++) {
+        const cost = costs[count]
+        if (cost == null || !nearlyEqual(cost, firstCost + count * delta)) {
+          linear = false
+          break
+        }
+      }
+      if (linear) {
+        return {
+          perImage: positiveOrNull(firstCost),
+          perInputImage: positiveOrNull(delta),
+          tiers: [],
+        }
+      }
+    }
+  }
+
+  let start = 0
+  if (
+    thresholds.length > 0 &&
+    costs[0] != null &&
+    costs[1] != null &&
+    nearlyEqual(costs[0], costs[1])
+  ) {
+    start = 1
+  }
+
+  const tiers: ImageInputTier[] = []
+  let index = start
+  while (index <= probeMax) {
+    const price = costs[index]
+    if (price == null || price <= PRICE_EPSILON) {
+      index++
+      continue
+    }
+    let end = index
+    while (
+      end < probeMax &&
+      costs[end + 1] != null &&
+      nearlyEqual(costs[end + 1] as number, price)
+    ) {
+      end++
+    }
+    let label: string
+    if (end === probeMax) {
+      label = `${index}+`
+    } else if (index === end) {
+      label = String(index)
+    } else {
+      label = `${index}-${end}`
+    }
+    tiers.push({ label, perImage: price })
+    index = end + 1
+  }
+
+  if (tiers.length <= 1) {
+    return {
+      perImage: positiveOrNull(tiers[0]?.perImage ?? cost0),
+      perInputImage: null,
+      tiers: [],
+    }
+  }
+
+  return {
+    perImage: null,
+    perInputImage: null,
+    tiers,
+  }
+}
+
+function emptyTaskPriceRow(resolution: string | null): TaskPriceRow {
+  return {
+    resolution,
+    inputPerSecond: null,
+    outputPerSecond: null,
+    perSecond: null,
+    perImage: null,
+    perInputImage: null,
+    inputImages: null,
+  }
 }
 
 function isTaskExprModel(model: PricingModel): boolean {
@@ -304,14 +492,13 @@ export function getTaskPricingSummary(
   const usesSeconds =
     usesSplitDuration || /\b(seconds|duration)\b/.test(expr)
   const usesImages = /\b(image_count|input_image_count)\b/.test(expr)
-  const probes = resolveResolutionProbes(expr)
+  const probes = resolveResolutionProbes(expr, usesImages)
 
   const rows: TaskPriceRow[] = []
   for (const probe of probes) {
     let inputPerSecond: number | null = null
     let outputPerSecond: number | null = null
     let perSecond: number | null = null
-    let perImage: number | null = null
 
     if (usesSplitDuration) {
       inputPerSecond = positiveOrNull(
@@ -358,33 +545,56 @@ export function getTaskPricingSummary(
       outputPerSecond = perSecond
     }
 
-    if (usesImages) {
-      perImage = positiveOrNull(
-        evalTaskCost(
-          expr,
-          usageForResolution(probe.value, {
-            imageCount: 1,
-            inputImageCount: 0,
-          })
-        )
-      )
+    const imagePricing = usesImages
+      ? analyzeImageInputPricing(expr, probe.value)
+      : { perImage: null, perInputImage: null, tiers: [] }
+
+    const baseRow: TaskPriceRow = {
+      ...emptyTaskPriceRow(probe.label),
+      inputPerSecond: applyDisplayAdjustments(inputPerSecond, options),
+      outputPerSecond: applyDisplayAdjustments(outputPerSecond, options),
+      perSecond: applyDisplayAdjustments(perSecond, options),
     }
 
+    if (imagePricing.tiers.length > 0) {
+      for (const tier of imagePricing.tiers) {
+        const perImage = applyDisplayAdjustments(tier.perImage, options)
+        if (
+          baseRow.inputPerSecond == null &&
+          baseRow.outputPerSecond == null &&
+          baseRow.perSecond == null &&
+          perImage == null
+        ) {
+          continue
+        }
+        rows.push({
+          ...baseRow,
+          perImage,
+          inputImages: tier.label,
+        })
+      }
+      continue
+    }
+
+    const perImage = applyDisplayAdjustments(imagePricing.perImage, options)
+    const perInputImage = applyDisplayAdjustments(
+      imagePricing.perInputImage,
+      options
+    )
     if (
-      inputPerSecond == null &&
-      outputPerSecond == null &&
-      perSecond == null &&
-      perImage == null
+      baseRow.inputPerSecond == null &&
+      baseRow.outputPerSecond == null &&
+      baseRow.perSecond == null &&
+      perImage == null &&
+      perInputImage == null
     ) {
       continue
     }
 
     rows.push({
-      resolution: probe.label,
-      inputPerSecond: applyDisplayAdjustments(inputPerSecond, options),
-      outputPerSecond: applyDisplayAdjustments(outputPerSecond, options),
-      perSecond: applyDisplayAdjustments(perSecond, options),
-      perImage: applyDisplayAdjustments(perImage, options),
+      ...baseRow,
+      perImage,
+      perInputImage,
     })
   }
 
@@ -403,6 +613,8 @@ export function getTaskPricingSummary(
     usesSeconds,
     usesSplitDuration,
     usesImages,
+    usesInputImageTiers: rows.some((row) => Boolean(row.inputImages)),
+    usesInputImageSurcharge: rows.some((row) => row.perInputImage != null),
     splitInputOutput,
   }
 }

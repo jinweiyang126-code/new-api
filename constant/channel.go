@@ -61,6 +61,7 @@ const (
 	ChannelTypeBasicRouter    = 61
 	ChannelTypeMioRouter      = 62
 	ChannelTypeHappyWan       = 63
+	ChannelTypeQoder          = 64
 	ChannelTypeDummy          // this one is only for count, do not add any channel after this
 
 )
@@ -130,6 +131,7 @@ var ChannelBaseURLs = []string{
 	"https://api.basicrouter.ai/api",            //61 BasicRouter
 	"https://api.miorouter.com",                 //62 MioRouter
 	"",                                          //63 HappyWan (workspace host required, e.g. https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com)
+	"https://api.qoder.com/api/v1/torch",        //64 Qoder VideoGen torch API
 }
 
 var ChannelTypeNames = map[int]string{
@@ -193,6 +195,7 @@ var ChannelTypeNames = map[int]string{
 	ChannelTypeBasicRouter:    "BasicRouter",
 	ChannelTypeMioRouter:      "MioRouter",
 	ChannelTypeHappyWan:       "HappyWan",
+	ChannelTypeQoder:          "Qoder",
 }
 
 func GetChannelTypeName(channelType int) string {

@@ -22,11 +22,14 @@ import { describe, test } from 'node:test'
 import {
   coerceVideoDuration,
   coerceVideoResolution,
+  getDefaultVideoDuration,
+  getVideoDurationSliderSpec,
   getVideoDurationsForModel,
   getVideoResolutionsForModel,
   isNoiseUpstreamMessage,
   isVideoDurationAllowed,
   isVideoModelAllowedForMode,
+  isVideoModelHDRSupported,
   isVideoModelImageRequired,
   sanitizeVideoFailureMessage,
 } from '../video-constraints'
@@ -41,8 +44,9 @@ describe('video-constraints', () => {
     assert.equal(isVideoDurationAllowed('kling-2.5-turbo-video', '5'), true)
   })
 
-  test('coerce snaps invalid kling duration to 5', () => {
+  test('coerce snaps invalid kling duration to the nearest allowed value', () => {
     assert.equal(coerceVideoDuration('kling-2.5-turbo-video', '4'), '5')
+    assert.equal(coerceVideoDuration('kling-2.5-turbo-video', '8'), '10')
     assert.equal(coerceVideoDuration('kling-2.5-turbo-video', '10'), '10')
   })
 
@@ -64,20 +68,43 @@ describe('video-constraints', () => {
     assert.match(clarified, /Duration 4s is not supported/)
   })
 
-  test('Blueberry is not trapped by the generic berry duration rule', () => {
-    assert.deepEqual(getVideoDurationsForModel('mtree/Blueberry1.1'), [
-      '3',
-      '5',
-      '8',
-      '10',
-      '12',
-      '15',
-    ])
+  test('Blueberry accepts every integer second from 3 to 15', () => {
+    assert.equal(getVideoDurationSliderSpec('mtree/Blueberry1.1').min, 3)
+    assert.equal(getVideoDurationSliderSpec('mtree/Blueberry1.1').max, 15)
+    assert.equal(isVideoDurationAllowed('mtree/Blueberry1.1', '7'), true)
     assert.equal(coerceVideoDuration('mtree/Blueberry1.1', '10'), '10')
-    assert.deepEqual(getVideoDurationsForModel('mtree/Berry1.0_HD'), [
+    assert.equal(coerceVideoDuration('mtree/Blueberry1.1', '20'), '15')
+  })
+
+  test('Berry1.0 accepts integer seconds from 2 to 30', () => {
+    assert.equal(getVideoDurationSliderSpec('mtree/Berry1.0_HD').min, 2)
+    assert.equal(getVideoDurationSliderSpec('mtree/Berry1.0_HD').max, 30)
+    assert.equal(isVideoDurationAllowed('mtree/Berry1.0_HD', '18'), true)
+    assert.equal(isVideoDurationAllowed('mtree/Berry1.0_HD', '8'), true)
+    assert.equal(coerceVideoDuration('mtree/Berry1.0', '1'), '2')
+    assert.equal(coerceVideoDuration('mtree/Berry1.0', '31'), '30')
+    assert.equal(getDefaultVideoDuration('mtree/Berry1.0'), '5')
+  })
+
+  test('Berry0.5 still only allows 5 and 10 seconds', () => {
+    assert.deepEqual(getVideoDurationsForModel('mtree/Berry0.5_i2v_preview'), [
       '5',
-      '8',
+      '10',
     ])
+    assert.equal(coerceVideoDuration('mtree/Berry0.5_i2v_preview', '8'), '10')
+  })
+
+  test('wan3.0-video uses the same 2-30s range as Berry1.0', () => {
+    assert.equal(getVideoDurationSliderSpec('wan3.0-video').min, 2)
+    assert.equal(getVideoDurationSliderSpec('wan3.0-video-prime').max, 30)
+    assert.equal(isVideoDurationAllowed('wan3.0-video', '20'), true)
+  })
+
+  test('Redberry is not trapped by the generic berry duration rule', () => {
+    assert.equal(getVideoDurationSliderSpec('mtree/Redberry1.0').min, 2)
+    assert.equal(getVideoDurationSliderSpec('mtree/Redberry1.0').max, 15)
+    assert.equal(isVideoDurationAllowed('mtree/Redberry1.0', '7'), true)
+    assert.equal(coerceVideoDuration('mtree/Redberry1.0', '20'), '15')
   })
 
   test('Berry1.0 HD/FHD resolution options follow Mio videoPricing.sr', () => {
@@ -105,22 +132,13 @@ describe('video-constraints', () => {
       isVideoModelAllowedForMode('mtree/Berry0.2_i2v_lora', 'i2v-first-frame'),
       true
     )
-    assert.equal(
-      isVideoModelAllowedForMode('mtree/Berry1.0', 't2v'),
-      true
-    )
-    assert.equal(
-      isVideoModelAllowedForMode('mtree/Flashvsr', 't2v'),
-      false
-    )
+    assert.equal(isVideoModelAllowedForMode('mtree/Berry1.0', 't2v'), true)
+    assert.equal(isVideoModelAllowedForMode('mtree/Flashvsr', 't2v'), false)
     assert.equal(
       isVideoModelAllowedForMode('mtree/Flashvsr', 'i2v-first-frame'),
       false
     )
-    assert.equal(
-      isVideoModelAllowedForMode('mtree/Faces_swap', 't2v'),
-      false
-    )
+    assert.equal(isVideoModelAllowedForMode('mtree/Faces_swap', 't2v'), false)
     assert.equal(
       isVideoModelAllowedForMode('mtree/deepseek_v4.1_flash', 't2v'),
       false
@@ -129,5 +147,26 @@ describe('video-constraints', () => {
       isVideoModelAllowedForMode('mtree/Berry0.7_image', 'i2v-first-frame'),
       false
     )
+  })
+
+  test('Qoder video_happywan uses 2-45s and Prime adds 4K plus HDR', () => {
+    assert.equal(getVideoDurationSliderSpec('video_happywan').min, 2)
+    assert.equal(getVideoDurationSliderSpec('video_happywan').max, 45)
+    assert.equal(getVideoDurationSliderSpec('video_happywan_prime').max, 45)
+    assert.deepEqual(getVideoResolutionsForModel('video_happywan'), [
+      '480p',
+      '720p',
+      '1080p',
+    ])
+    assert.deepEqual(getVideoResolutionsForModel('video_happywan_prime'), [
+      '480p',
+      '720p',
+      '1080p',
+      '4k',
+    ])
+    assert.equal(isVideoModelHDRSupported('video_happywan'), false)
+    assert.equal(isVideoModelHDRSupported('video_happywan_prime'), true)
+    assert.equal(coerceVideoResolution('video_happywan', '4k'), '720p')
+    assert.equal(coerceVideoResolution('video_happywan_prime', '4k'), '4k')
   })
 })

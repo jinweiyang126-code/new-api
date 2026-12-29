@@ -84,8 +84,7 @@ export function getImagePriceRatio(
 
   let qualityRatio = 1
   if (modelName === 'dall-e-3' && quality === 'hd') {
-    qualityRatio =
-      size === '1024x1792' || size === '1792x1024' ? 1.5 : 2
+    qualityRatio = size === '1024x1792' || size === '1792x1024' ? 1.5 : 2
   }
 
   return sizeRatio * qualityRatio
@@ -102,6 +101,13 @@ export function getVideoSizeMultiplier(
   modelName?: string
 ): number {
   const lower = (modelName ?? '').toLowerCase()
+  if (lower.includes('video_happywan')) {
+    const r = resolution.toLowerCase()
+    if (r === '4k') return 8
+    if (r === '1080p') return 4
+    if (r === '720p') return 2
+    return 1
+  }
   if (lower.includes('berry') || lower.includes('mtree/')) {
     const r = resolution.toLowerCase()
     if (r === '720p' || r === '1080p') return 2
@@ -149,10 +155,7 @@ function formatUsd(usd: number): string {
   })
 }
 
-function resolveGroupRatio(
-  model: PricingModel,
-  userGroup?: string
-): number {
+function resolveGroupRatio(model: PricingModel, userGroup?: string): number {
   return getDisplayGroupRatio(model, userGroup)
 }
 
@@ -174,11 +177,7 @@ export function estimateImageUnitCost(params: {
   }
 
   const groupRatio = resolveGroupRatio(model, userGroup)
-  const imageRatio = getImagePriceRatio(
-    model.model_name,
-    aspectRatio,
-    quality
-  )
+  const imageRatio = getImagePriceRatio(model.model_name, aspectRatio, quality)
   const usd = (model.model_price || 0) * groupRatio * imageRatio
   return { kind: 'per_image', usd, formatted: formatUsd(usd) }
 }
@@ -194,17 +193,21 @@ export function estimateVideoUnitCost(params: {
   aspectRatio: string
   /** Preview duration in seconds; default 1 so display stays “/ second”. */
   seconds?: number
+  hdr?: boolean
 }): EstimatedCost {
-  const { model, userGroup, resolution, aspectRatio, seconds = 1 } = params
+  const {
+    model,
+    userGroup,
+    resolution,
+    aspectRatio,
+    seconds = 1,
+    hdr = false,
+  } = params
   if (!model) return { kind: 'unknown' }
 
   const groupRatio = resolveGroupRatio(model, userGroup)
   const expr = model.billing_expr || ''
-  if (
-    model.billing_mode === 'tiered_expr' &&
-    expr &&
-    exprUsesTaskVars(expr)
-  ) {
+  if (model.billing_mode === 'tiered_expr' && expr && exprUsesTaskVars(expr)) {
     const evaluated = evalExprLocally(expr, 0, 0, EMPTY_EXTRA_TOKENS, {
       seconds,
       duration: seconds,
@@ -213,12 +216,12 @@ export function estimateVideoUnitCost(params: {
       outputSeconds: seconds,
       resolution,
       imageCount: 1,
+      hdr: hdr ? 1 : 0,
     })
     if (!evaluated.error) {
       const usd = evaluated.cost * groupRatio
       // When previewing 1s, keep /second wording; otherwise still show unit cost.
-      const perSecond =
-        seconds > 0 ? usd / seconds : usd
+      const perSecond = seconds > 0 ? usd / seconds : usd
       return {
         kind: 'per_second',
         usd: perSecond,

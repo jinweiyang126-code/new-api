@@ -98,4 +98,69 @@ describe('getTaskPricingSummary', () => {
       getModelBillingModeLabelKey(taskModel('image-task', 'image_count * 0.02'))
     ).toBe('Per-image billing')
   })
+
+  it('keeps a single per-image price when input images are unused', () => {
+    const summary = getTaskPricingSummary(
+      taskModel('image-task', 'image_count * 0.02')
+    )
+    expect(summary?.rows).toHaveLength(1)
+    expect(summary?.rows[0]?.perImage).toBeCloseTo(0.02, 6)
+    expect(summary?.rows[0]?.inputImages).toBeNull()
+    expect(summary?.usesInputImageTiers).toBe(false)
+  })
+
+  it('lists edit-model prices for each billed input-image count', () => {
+    const summary = getTaskPricingSummary(
+      taskModel(
+        'mtree/Quenepa_image_edit_pro',
+        'tier("Quenepa_image_edit_pro", image_count * (input_image_count >= 3 ? 0.04416 : (input_image_count >= 2 ? 0.04128 : 0.0384)))'
+      )
+    )
+    expect(summary?.usesInputImageTiers).toBe(true)
+    expect(summary?.rows.map((row) => row.inputImages)).toEqual(['1', '2', '3+'])
+    expect(summary?.rows[0]?.perImage).toBeCloseTo(0.0384, 6)
+    expect(summary?.rows[1]?.perImage).toBeCloseTo(0.04128, 6)
+    expect(summary?.rows[2]?.perImage).toBeCloseTo(0.04416, 6)
+  })
+
+  it('lists edit2.1 input-image tiers instead of only the starting price', () => {
+    const summary = getTaskPricingSummary(
+      taskModel(
+        'mtree/Quenepa_image_edit2.1_pro',
+        'tier("Quenepa_image_edit2.1_pro", image_count * (input_image_count >= 3 ? 0.05376 : (input_image_count >= 2 ? 0.05088 : 0.048)))'
+      )
+    )
+    expect(summary?.rows.map((row) => row.inputImages)).toEqual(['1', '2', '3+'])
+    expect(summary?.rows[0]?.perImage).toBeCloseTo(0.048, 6)
+    expect(summary?.rows[1]?.perImage).toBeCloseTo(0.05088, 6)
+    expect(summary?.rows[2]?.perImage).toBeCloseTo(0.05376, 6)
+  })
+
+  it('shows output and input image unit prices for additive image billing', () => {
+    const summary = getTaskPricingSummary(
+      taskModel(
+        'mtree/Quenepa_image_3.0',
+        'tier("Quenepa_image_3.0", image_count * 0.0288 + input_image_count * 0.00288)'
+      )
+    )
+    expect(summary?.rows).toHaveLength(1)
+    expect(summary?.rows[0]?.perImage).toBeCloseTo(0.0288, 6)
+    expect(summary?.rows[0]?.perInputImage).toBeCloseTo(0.00288, 6)
+    expect(summary?.usesInputImageSurcharge).toBe(true)
+  })
+
+  it('shows 1k fallback, 2k, and input-image surcharge for image 3.0 pro', () => {
+    const summary = getTaskPricingSummary(
+      taskModel(
+        'mtree/Quenepa_image_3.0_pro',
+        'tier("Quenepa_image_3.0_pro", image_count * (resolution == "2k" ? 0.072 : 0.0384) + input_image_count * 0.00288)'
+      )
+    )
+    expect(summary?.usesResolution).toBe(true)
+    expect(summary?.rows.map((row) => row.resolution)).toEqual(['1k', '2k'])
+    expect(summary?.rows[0]?.perImage).toBeCloseTo(0.0384, 6)
+    expect(summary?.rows[1]?.perImage).toBeCloseTo(0.072, 6)
+    expect(summary?.rows[0]?.perInputImage).toBeCloseTo(0.00288, 6)
+    expect(summary?.rows[1]?.perInputImage).toBeCloseTo(0.00288, 6)
+  })
 })

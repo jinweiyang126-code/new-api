@@ -107,6 +107,7 @@ export function getChannelTypeIcon(type: number): string {
     61: 'OpenAI', // BasicRouter
     62: 'OpenAI', // MioRouter
     63: 'Qwen', // HappyWan (Alibaba Model Studio)
+    64: 'Qoder', // Qoder VideoGen
 
     // Tools & Platforms
     37: 'Dify', // Dify

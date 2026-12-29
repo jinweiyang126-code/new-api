@@ -1490,6 +1490,7 @@
     "Duration Value": "期間値",
     "Dynamic Pricing": "ダイナミック価格設定",
     "Prices vary by resolution and duration": "価格は解像度と長さで変動します",
+    "Prices vary by image count and resolution": "価格は入力画像数と解像度で変動します",
     "Prices shown per second": "価格は秒単位で表示",
     "e.g. ¥ or HK$": "例: ¥ または HK$",
     "e.g. 401, 403, 429, 500-599": "例：401, 403, 429, 500-599",
@@ -3370,6 +3371,12 @@
     "Per 1M tokens": "1Mトークンあたり",
     "per request": "リクエストごと",
     "Per image": "画像ごと",
+    "Per input image": "入力画像ごと",
+    "Input images": "入力画像",
+    "{{count}} input image": "入力画像 {{count}} 枚",
+    "{{count}} input images": "入力画像 {{count}} 枚",
+    "{{count}}+ input images": "入力画像 {{count}} 枚以上",
+    "{{from}}-{{to}} input images": "入力画像 {{from}}-{{to}} 枚",
     "Per request": "リクエストごと",
     "Per second": "秒ごと",
     "Per Request": "リクエストごと",
@@ -5416,6 +5423,14 @@
     "Task / video variables (USD)": "タスク / 動画変数（USD）",
     "Task estimator": "タスク見積もり",
     "This model does not support {{seconds}}s clips. Allowed: {{allowed}}s": "このモデルは {{seconds}} 秒クリップ非対応。許可: {{allowed}} 秒",
-    "This model requires a first-frame image. Switch to Image to video mode.": "このモデルには先頭フレーム画像が必要です。画像→動画モードに切り替えてください。"
+    "This model requires a first-frame image. Switch to Image to video mode.": "このモデルには先頭フレーム画像が必要です。画像→動画モードに切り替えてください。",
+    "Dynamic range": "Dynamic range",
+    "HDR": "HDR",
+    "SDR": "SDR",
+    "Qoder": "Qoder",
+    "Qoder Service Account Key": "Qoder Service Account Key",
+    "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.": "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.",
+    "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)": "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)",
+    "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr.": "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr."
   }
 }

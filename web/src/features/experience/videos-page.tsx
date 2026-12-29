@@ -55,6 +55,7 @@ import {
 } from './api'
 import { ExperienceShell } from './components/experience-shell'
 import { OptionChip } from './components/option-chip'
+import { VideoDurationSlider } from './components/video-duration-slider'
 import {
   IMAGE_VIDEO_STUDIO_URL,
   VIDEO_POLL_INTERVAL_HIDDEN_MS,
@@ -66,9 +67,10 @@ import {
   coerceVideoDuration,
   coerceVideoResolution,
   filterVideoModelsForMode,
-  getVideoDurationsForModel,
+  getVideoDurationSupportLabel,
   getVideoResolutionsForModel,
   isVideoDurationAllowed,
+  isVideoModelHDRSupported,
   isVideoModelImageRequired,
   sanitizeVideoFailureMessage,
   type ExperienceVideoMode,
@@ -151,6 +153,7 @@ export function ExperienceVideosPage() {
   const [resolution, setResolution] = useState('720p')
   const [ratio, setRatio] = useState('16:9')
   const [duration, setDuration] = useState('5')
+  const [hdr, setHdr] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [previewState, setPreviewState] = useState<PreviewState>('empty')
   const [progressLabel, setProgressLabel] = useState('')
@@ -163,20 +166,22 @@ export function ExperienceVideosPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const videoObjectUrlRef = useRef<string | null>(null)
 
-  const { availableModels, displayText: estimatedCostText, isLoading } =
-    useExperiencePricing({
-      mode: 'videos',
-      modelName: model,
-      resolution,
-      aspectRatio: ratio,
-    })
+  const {
+    availableModels,
+    displayText: estimatedCostText,
+    isLoading,
+  } = useExperiencePricing({
+    mode: 'videos',
+    modelName: model,
+    resolution,
+    aspectRatio: ratio,
+    seconds: Number.parseInt(duration, 10) || 5,
+    hdr,
+  })
 
   const modeFilteredModels = useMemo(
     () =>
-      filterVideoModelsForMode(
-        availableModels,
-        mode as ExperienceVideoMode
-      ),
+      filterVideoModelsForMode(availableModels, mode as ExperienceVideoMode),
     [availableModels, mode]
   )
 
@@ -199,11 +204,6 @@ export function ExperienceVideosPage() {
     }
   }, [modelOptions, model])
 
-  const durationOptions = useMemo(
-    () => getVideoDurationsForModel(model),
-    [model]
-  )
-
   const resolutionOptions = useMemo(
     () =>
       getVideoResolutionsForModel(model).map((value) => ({
@@ -224,6 +224,12 @@ export function ExperienceVideosPage() {
   }, [model])
 
   useEffect(() => {
+    if (!isVideoModelHDRSupported(model)) {
+      setHdr(false)
+    }
+  }, [model])
+
+  useEffect(() => {
     return () => {
       abortRef.current?.abort()
       if (videoObjectUrlRef.current) {
@@ -234,7 +240,11 @@ export function ExperienceVideosPage() {
   }, [])
 
   const isImageToVideo = mode === 'i2v-first-frame'
-  const settingsSummary = `${resolution} · ${ratio} · ${duration}s`
+  const hdrSupported = isVideoModelHDRSupported(model)
+  const settingsSummary =
+    hdrSupported && hdr
+      ? `${resolution} · HDR · ${ratio} · ${duration}s`
+      : `${resolution} · ${ratio} · ${duration}s`
   const canGenerate = Boolean(model) && !isLoading
 
   const clearVideoUrl = () => {
@@ -305,12 +315,10 @@ export function ExperienceVideosPage() {
       return
     }
     if (!isVideoDurationAllowed(model, duration)) {
-      const allowed = getVideoDurationsForModel(model).join(', ')
       toast.error(
-        t(
-          'This model does not support {{seconds}}s clips. Allowed: {{allowed}}s',
-          { seconds: duration, allowed }
-        )
+        t('This model supports {{range}}', {
+          range: getVideoDurationSupportLabel(model),
+        })
       )
       setDuration(coerceVideoDuration(model, duration))
       return
@@ -334,6 +342,7 @@ export function ExperienceVideosPage() {
         prompt: prompt.trim(),
         seconds: duration,
         size: mapVideoPixelSize(resolution, ratio),
+        ...(hdrSupported && hdr ? { metadata: { dynamic_range: 'hdr' } } : {}),
       }
 
       const submitted =
@@ -354,9 +363,7 @@ export function ExperienceVideosPage() {
       }
 
       setTaskMeta(submitted)
-      setProgressLabel(
-        formatVideoStatusLabel(submitted.status || 'queued', t)
-      )
+      setProgressLabel(formatVideoStatusLabel(submitted.status || 'queued', t))
       setProgressPercent(submitted.progress ?? 0)
 
       const completed =
@@ -402,7 +409,10 @@ export function ExperienceVideosPage() {
               items={modelOptions}
               onValueChange={(v) => setModel(v ?? modelOptions[0]?.value ?? '')}
             >
-              <SelectTrigger className='w-full' disabled={modelOptions.length === 0}>
+              <SelectTrigger
+                className='w-full'
+                disabled={modelOptions.length === 0}
+              >
                 <SelectValue
                   placeholder={
                     isLoading ? t('Loading models…') : t('Select model')
@@ -434,7 +444,7 @@ export function ExperienceVideosPage() {
               }))}
               onValueChange={(v) => setMode(v ?? MODE_OPTIONS[1].value)}
             >
-              <SelectTrigger className='w-auto min-w-[11rem] max-w-[70%]'>
+              <SelectTrigger className='w-auto max-w-[70%] min-w-[11rem]'>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -487,7 +497,7 @@ export function ExperienceVideosPage() {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder={t('Enter a prompt')}
-              className='field-sizing-fixed min-h-0 max-h-none h-full flex-1 resize-none'
+              className='field-sizing-fixed h-full max-h-none min-h-0 flex-1 resize-none'
             />
           </div>
         </>
@@ -558,21 +568,25 @@ export function ExperienceVideosPage() {
                   </div>
                 </div>
 
-                <div className='grid gap-2'>
-                  <p className='text-sm font-medium'>{t('Clip duration')}</p>
-                  <div className='grid grid-cols-4 gap-2'>
-                    {durationOptions.map((item) => (
-                      <OptionChip
-                        key={item}
-                        selected={duration === item}
-                        onClick={() => setDuration(item)}
-                        className='min-w-0'
-                      >
-                        {item}s
+                <VideoDurationSlider
+                  model={model}
+                  duration={duration}
+                  onDurationChange={setDuration}
+                />
+
+                {hdrSupported ? (
+                  <div className='grid gap-2'>
+                    <p className='text-sm font-medium'>{t('Dynamic range')}</p>
+                    <div className='flex flex-wrap gap-2'>
+                      <OptionChip selected={!hdr} onClick={() => setHdr(false)}>
+                        {t('SDR')}
                       </OptionChip>
-                    ))}
+                      <OptionChip selected={hdr} onClick={() => setHdr(true)}>
+                        {t('HDR')}
+                      </OptionChip>
+                    </div>
                   </div>
-                </div>
+                ) : null}
               </PopoverContent>
             </Popover>
 
@@ -630,7 +644,7 @@ export function ExperienceVideosPage() {
 
           {previewState === 'result' && videoObjectUrl ? (
             <div className='bg-background border-border/70 flex flex-1 flex-col overflow-hidden rounded-lg border'>
-              <div className='bg-black flex min-h-0 flex-1 items-center justify-center'>
+              <div className='flex min-h-0 flex-1 items-center justify-center bg-black'>
                 <video
                   src={videoObjectUrl}
                   controls

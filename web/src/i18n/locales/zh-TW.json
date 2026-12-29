@@ -1492,6 +1492,7 @@
     "Duration Value": "有效期數值",
     "Dynamic Pricing": "動態收費",
     "Prices vary by resolution and duration": "價格隨解析度和時長變化",
+    "Prices vary by image count and resolution": "價格隨輸入圖數量和解析度變化",
     "Prices shown per second": "價格按秒顯示",
     "e.g. ¥ or HK$": "例如，¥ 或 HK$",
     "e.g. 401, 403, 429, 500-599": "例如 401、403、429、500-599",
@@ -3382,6 +3383,12 @@
     "Per 1M tokens": "每 1M tokens",
     "per request": "每次請求",
     "Per image": "每張",
+    "Per input image": "每張輸入圖",
+    "Input images": "輸入圖",
+    "{{count}} input image": "{{count}} 張輸入圖",
+    "{{count}} input images": "{{count}} 張輸入圖",
+    "{{count}}+ input images": "{{count}} 張及以上輸入圖",
+    "{{from}}-{{to}} input images": "{{from}}-{{to}} 張輸入圖",
     "Per request": "每次請求",
     "Per second": "每秒",
     "Per Request": "按次計費",
@@ -5465,6 +5472,14 @@
     "Task / video variables (USD)": "任務 / 影片變數（USD）",
     "Task estimator": "任務估價",
     "This model does not support {{seconds}}s clips. Allowed: {{allowed}}s": "此模型不支援 {{seconds}} 秒影片。可選：{{allowed}} 秒",
-    "This model requires a first-frame image. Switch to Image to video mode.": "此模型需要首幀圖片。請切換到「圖生影片」模式。"
+    "This model requires a first-frame image. Switch to Image to video mode.": "此模型需要首幀圖片。請切換到「圖生影片」模式。",
+    "Dynamic range": "Dynamic range",
+    "HDR": "HDR",
+    "SDR": "SDR",
+    "Qoder": "Qoder",
+    "Qoder Service Account Key": "Qoder Service Account Key",
+    "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.": "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.",
+    "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)": "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)",
+    "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr.": "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr."
   }
 }

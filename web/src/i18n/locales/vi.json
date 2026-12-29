@@ -1490,6 +1490,7 @@
     "Duration Value": "Giá trị thời lượng",
     "Dynamic Pricing": "Giá linh hoạt",
     "Prices vary by resolution and duration": "Giá thay đổi theo độ phân giải và thời lượng",
+    "Prices vary by image count and resolution": "Giá thay đổi theo số ảnh đầu vào và độ phân giải",
     "Prices shown per second": "Giá hiển thị theo giây",
     "e.g. ¥ or HK$": "ví dụ ¥ hoặc HK$",
     "e.g. 401, 403, 429, 500-599": "vd. 401, 403, 429, 500-599",
@@ -3370,6 +3371,12 @@
     "Per 1M tokens": "Mỗi 1M tokens",
     "per request": "theo yêu cầu",
     "Per image": "Mỗi ảnh",
+    "Per input image": "Mỗi ảnh đầu vào",
+    "Input images": "Ảnh đầu vào",
+    "{{count}} input image": "{{count}} ảnh đầu vào",
+    "{{count}} input images": "{{count}} ảnh đầu vào",
+    "{{count}}+ input images": "{{count}}+ ảnh đầu vào",
+    "{{from}}-{{to}} input images": "{{from}}-{{to}} ảnh đầu vào",
     "Per request": "Mỗi yêu cầu",
     "Per second": "Mỗi giây",
     "Per Request": "Theo yêu cầu",
@@ -5416,6 +5423,14 @@
     "Task / video variables (USD)": "Biến task / video (USD)",
     "Task estimator": "Ước tính task",
     "This model does not support {{seconds}}s clips. Allowed: {{allowed}}s": "Model này không hỗ trợ clip {{seconds}}s. Cho phép: {{allowed}}s",
-    "This model requires a first-frame image. Switch to Image to video mode.": "Model này cần ảnh khung hình đầu. Hãy chuyển sang chế độ Image to video."
+    "This model requires a first-frame image. Switch to Image to video mode.": "Model này cần ảnh khung hình đầu. Hãy chuyển sang chế độ Image to video.",
+    "Dynamic range": "Dynamic range",
+    "HDR": "HDR",
+    "SDR": "SDR",
+    "Qoder": "Qoder",
+    "Qoder Service Account Key": "Qoder Service Account Key",
+    "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.": "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.",
+    "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)": "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)",
+    "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr.": "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr."
   }
 }

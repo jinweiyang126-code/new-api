@@ -95,7 +95,11 @@ export function isImageTaskResponse(
   response: ImageGenerationResponse | ImageTaskResponse
 ): response is ImageTaskResponse {
   if (!response || typeof response !== 'object') return false
-  if ('data' in response && Array.isArray(response.data) && response.data.length > 0) {
+  if (
+    'data' in response &&
+    Array.isArray(response.data) &&
+    response.data.length > 0
+  ) {
     return false
   }
   const task = response as ImageTaskResponse
@@ -149,7 +153,11 @@ function urlsFromUnknown(value: unknown): string[] {
     const obj = value as Record<string, unknown>
     for (const key of ['url', 'b64_json', 'imageUrl', 'image_url', 'src']) {
       if (!(key in obj)) continue
-      if (key === 'b64_json' && typeof obj.b64_json === 'string' && obj.b64_json) {
+      if (
+        key === 'b64_json' &&
+        typeof obj.b64_json === 'string' &&
+        obj.b64_json
+      ) {
         return [`data:image/png;base64,${obj.b64_json}`]
       }
       const found = urlsFromUnknown(obj[key])
@@ -159,7 +167,9 @@ function urlsFromUnknown(value: unknown): string[] {
   return []
 }
 
-export function mapImageTaskToItems(task: ImageTaskResponse): GeneratedImageItem[] {
+export function mapImageTaskToItems(
+  task: ImageTaskResponse
+): GeneratedImageItem[] {
   const revised = task.metadata?.revised_prompt
   const urls = [
     ...urlsFromUnknown(task.metadata?.images),
@@ -212,6 +222,9 @@ export async function submitVideoWithReference(
   form.append('prompt', payload.prompt)
   if (payload.seconds) form.append('seconds', payload.seconds)
   if (payload.size) form.append('size', payload.size)
+  if (payload.metadata && Object.keys(payload.metadata).length > 0) {
+    form.append('metadata', JSON.stringify(payload.metadata))
+  }
   form.append('input_reference', payload.file)
 
   const res = await api.post(EXPERIENCE_API.VIDEO_SUBMIT, form, {

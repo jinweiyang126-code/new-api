@@ -24,6 +24,12 @@ For commercial licensing, please contact support@quantumnous.com
 export const CHANNEL_TYPE_NEW_API = 60
 export const CHANNEL_TYPE_BASIC_ROUTER = 61
 export const CHANNEL_TYPE_MIOROUTER = 62
+export const CHANNEL_TYPE_QODER = 64
+
+export const QODER_VIDEO_MODELS = [
+  'video_happywan',
+  'video_happywan_prime',
+] as const
 
 export const CHANNEL_TYPES = {
   0: 'Unknown',
@@ -86,12 +92,13 @@ export const CHANNEL_TYPES = {
   61: 'BasicRouter',
   62: 'MioRouter',
   63: 'HappyWan',
+  64: 'Qoder',
 } as const
 
 const CHANNEL_TYPE_DISPLAY_ORDER: number[] = [
-  1, 14, 33, 24, 43, 3, 41, 48, 60, 61, 62, 63, 58, 42, 34, 20, 4, 40, 27, 25, 17,
-  26, 15, 46, 23, 18, 45, 31, 35, 49, 19, 47, 37, 38, 39, 11, 8, 57, 59, 22, 21,
-  44, 2, 5, 36, 50, 51, 52, 53, 54, 55, 56,
+  1, 14, 33, 24, 43, 3, 41, 48, 60, 61, 62, 63, 64, 58, 42, 34, 20, 4, 40, 27,
+  25, 17, 26, 15, 46, 23, 18, 45, 31, 35, 49, 19, 47, 37, 38, 39, 11, 8, 57, 59,
+  22, 21, 44, 2, 5, 36, 50, 51, 52, 53, 54, 55, 56,
 ]
 
 export const CHANNEL_TYPE_OPTIONS: { value: number; label: string }[] = (() => {
@@ -394,7 +401,7 @@ export const FIELD_DESCRIPTIONS = {
 
 export const MODEL_FETCHABLE_TYPES = new Set([
   1, 4, 14, 17, 20, 23, 24, 25, 26, 27, 31, 34, 35, 40, 42, 43, 47, 48, 57, 58,
-  59, 60, 61, 62,
+  59, 60, 61, 62, 64,
 ])
 
 export const TYPE_TO_KEY_PROMPT: Record<number, string> = {
@@ -411,6 +418,7 @@ export const TYPE_TO_KEY_PROMPT: Record<number, string> = {
   61: 'BasicRouter API Key',
   62: 'MioRouter API Key',
   63: 'DashScope / Model Studio API Key',
+  64: 'Qoder Service Account Key',
 }
 
 export const CHANNEL_TYPE_WARNINGS: Record<number, string> = {
@@ -418,4 +426,5 @@ export const CHANNEL_TYPE_WARNINGS: Record<number, string> = {
   8: 'If connecting to upstream One API or New API relay projects, use OpenAI type instead unless you know what you are doing',
   37: 'Dify channels only support chatflow and agent, and agent does not support images',
   63: 'HappyWan requires a Model Studio workspace Base URL (maas.aliyuncs.com). Do not reuse dashscope-intl or mix Qwen/Wan models on this channel.',
+  64: 'Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.',
 }

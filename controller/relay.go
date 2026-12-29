@@ -618,10 +618,11 @@ func RelayTask(c *gin.Context) {
 			bc.TaskImageCount = snap.TaskImageCount
 			bc.TaskInputImageCount = snap.TaskInputImageCount
 			bc.TaskAudio = snap.TaskAudio
+			bc.TaskHDR = snap.TaskHDR
 			bc.TaskExprMode = true
 			bc.PerCallBilling = true
-		} else if relayInfo.ChannelType == constant.ChannelTypeHappyWan {
-			// HappyWan bills by actual video seconds from upstream usage; allow
+		} else if relayInfo.ChannelType == constant.ChannelTypeHappyWan || relayInfo.ChannelType == constant.ChannelTypeQoder {
+			// HappyWan / Qoder bill by requested or actual video seconds; allow
 			// AdjustBillingOnComplete true-up even when model_price UsePrice is on.
 			bc.PerCallBilling = false
 		}

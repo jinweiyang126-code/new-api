@@ -98,7 +98,7 @@ func smokeTestExpr(exprStr string) error {
 			{Seconds: 8, Duration: 8, Resolution: "720p", ImageCount: 1},
 			{Seconds: 1, Duration: 1, Resolution: "720p", ImageCount: 3},
 			{Seconds: 5, Duration: 5, Resolution: "2k", ImageCount: 1},
-			{Seconds: 5, Duration: 5, Resolution: "4k", ImageCount: 1, Audio: 1},
+			{Seconds: 5, Duration: 5, Resolution: "4k", ImageCount: 1, Audio: 1, HDR: 1},
 			{Seconds: 1, Duration: 1, Resolution: "1k", ImageCount: 1, InputImageCount: 2},
 		}
 	}

@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ENDPOINT_TYPES } from '@/features/pricing/constants'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
+import { formatCurrencyFromUSD } from '@/lib/currency'
 import { useAuthStore } from '@/stores/auth-store'
 
 import {
@@ -42,6 +43,8 @@ type VideoEstimateArgs = {
   modelName: string
   resolution: string
   aspectRatio: string
+  seconds?: number
+  hdr?: boolean
 }
 
 type Args = ImageEstimateArgs | VideoEstimateArgs
@@ -73,6 +76,8 @@ export function useExperiencePricing(args: Args) {
   const aspectRatio = args.aspectRatio
   const quality = args.mode === 'images' ? args.quality : undefined
   const resolution = args.mode === 'videos' ? args.resolution : undefined
+  const seconds = args.mode === 'videos' ? args.seconds : undefined
+  const hdr = args.mode === 'videos' ? args.hdr : undefined
 
   const estimate = useMemo(() => {
     if (args.mode === 'images') {
@@ -88,12 +93,16 @@ export function useExperiencePricing(args: Args) {
       userGroup,
       resolution: resolution ?? '720p',
       aspectRatio,
+      seconds: seconds && seconds > 0 ? seconds : 1,
+      hdr,
     })
   }, [
     args.mode,
     aspectRatio,
     quality,
     resolution,
+    seconds,
+    hdr,
     pricingModel,
     userGroup,
   ])
@@ -103,15 +112,28 @@ export function useExperiencePricing(args: Args) {
     switch (estimate.kind) {
       case 'per_image':
         return t('{{amount}} / image', { amount: estimate.formatted })
-      case 'per_second':
-        return t('{{amount}} / second', { amount: estimate.formatted })
+      case 'per_second': {
+        const unitText = t('{{amount}} / second', {
+          amount: estimate.formatted,
+        })
+        if (!seconds || seconds <= 0 || estimate.usd == null) return unitText
+        const totalText = formatCurrencyFromUSD(estimate.usd * seconds, {
+          digitsLarge: 4,
+          digitsSmall: 4,
+          abbreviate: false,
+        })
+        return `${unitText} · ${t('{{amount}} / {{seconds}}s', {
+          amount: totalText,
+          seconds,
+        })}`
+      }
       case 'usage_based':
         return t('Depends on actual usage')
       case 'unknown':
       default:
         return '—'
     }
-  }, [estimate, isLoading, t])
+  }, [estimate, isLoading, seconds, t])
 
   return {
     availableModels,

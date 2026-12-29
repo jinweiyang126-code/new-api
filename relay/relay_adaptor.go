@@ -38,12 +38,13 @@ import (
 	taskali "github.com/QuantumNous/new-api/relay/channel/task/ali"
 	taskbasicrouter "github.com/QuantumNous/new-api/relay/channel/task/basicrouter"
 	taskdoubao "github.com/QuantumNous/new-api/relay/channel/task/doubao"
-	taskhappywan "github.com/QuantumNous/new-api/relay/channel/task/happywan"
-	taskmiorouter "github.com/QuantumNous/new-api/relay/channel/task/miorouter"
 	taskGemini "github.com/QuantumNous/new-api/relay/channel/task/gemini"
 	"github.com/QuantumNous/new-api/relay/channel/task/hailuo"
+	taskhappywan "github.com/QuantumNous/new-api/relay/channel/task/happywan"
 	taskjimeng "github.com/QuantumNous/new-api/relay/channel/task/jimeng"
 	"github.com/QuantumNous/new-api/relay/channel/task/kling"
+	taskmiorouter "github.com/QuantumNous/new-api/relay/channel/task/miorouter"
+	taskqoder "github.com/QuantumNous/new-api/relay/channel/task/qoder"
 	tasksora "github.com/QuantumNous/new-api/relay/channel/task/sora"
 	"github.com/QuantumNous/new-api/relay/channel/task/suno"
 	taskvertex "github.com/QuantumNous/new-api/relay/channel/task/vertex"
@@ -183,6 +184,8 @@ func GetTaskAdaptor(platform constant.TaskPlatform) channel.TaskAdaptor {
 			return &taskmiorouter.TaskAdaptor{}
 		case constant.ChannelTypeHappyWan:
 			return &taskhappywan.TaskAdaptor{}
+		case constant.ChannelTypeQoder:
+			return &taskqoder.TaskAdaptor{}
 		}
 	}
 	return nil

@@ -22,6 +22,14 @@ import { QUOTA_TYPE_VALUES, TOKEN_UNIT_DIVISORS } from '../constants'
 import type { PricingModel, TokenUnit, PriceType } from '../types'
 import { getConfiguredGroupRatio, getDisplayGroupRatio } from './model-helpers'
 
+// Plaza prices must keep billed precision. Sub-dollar amounts use 6 digits so
+// listing prices such as $0.01248 are not rounded to $0.0125.
+const PLAZA_PRICE_FORMAT = {
+  digitsLarge: 4,
+  digitsSmall: 6,
+  abbreviate: false,
+} as const
+
 // ----------------------------------------------------------------------------
 // Price Calculation Utilities
 // ----------------------------------------------------------------------------
@@ -165,11 +173,7 @@ export function formatPrice(
   )
 
   const price = priceInUSD / TOKEN_UNIT_DIVISORS[tokenUnit]
-  return formatCurrencyFromUSD(price, {
-    digitsLarge: 4,
-    digitsSmall: 6,
-    abbreviate: false,
-  })
+  return formatCurrencyFromUSD(price, PLAZA_PRICE_FORMAT)
 }
 
 /**
@@ -200,11 +204,7 @@ export function formatGroupPrice(
   )
 
   const price = priceInUSD / TOKEN_UNIT_DIVISORS[tokenUnit]
-  return formatCurrencyFromUSD(price, {
-    digitsLarge: 4,
-    digitsSmall: 6,
-    abbreviate: false,
-  })
+  return formatCurrencyFromUSD(price, PLAZA_PRICE_FORMAT)
 }
 
 /**
@@ -232,11 +232,7 @@ export function formatFixedPrice(
     usdExchangeRate
   )
 
-  return formatCurrencyFromUSD(priceInUSD, {
-    digitsLarge: 4,
-    digitsSmall: 4,
-    abbreviate: false,
-  })
+  return formatCurrencyFromUSD(priceInUSD, PLAZA_PRICE_FORMAT)
 }
 
 /**
@@ -264,9 +260,5 @@ export function formatRequestPrice(
     usdExchangeRate
   )
 
-  return formatCurrencyFromUSD(priceInUSD, {
-    digitsLarge: 4,
-    digitsSmall: 4,
-    abbreviate: false,
-  })
+  return formatCurrencyFromUSD(priceInUSD, PLAZA_PRICE_FORMAT)
 }

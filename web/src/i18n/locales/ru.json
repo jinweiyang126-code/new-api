@@ -1490,6 +1490,7 @@
     "Duration Value": "Значение срока",
     "Dynamic Pricing": "Динамическое ценообразование",
     "Prices vary by resolution and duration": "Цена зависит от разрешения и длительности",
+    "Prices vary by image count and resolution": "Цена зависит от числа изображений и разрешения",
     "Prices shown per second": "Цены указаны за секунду",
     "e.g. ¥ or HK$": "напр. ¥ или HK$",
     "e.g. 401, 403, 429, 500-599": "напр. 401, 403, 429, 500-599",
@@ -3370,6 +3371,12 @@
     "Per 1M tokens": "За 1M токенов",
     "per request": "за запрос",
     "Per image": "За изображение",
+    "Per input image": "За входное изображение",
+    "Input images": "Входные изображения",
+    "{{count}} input image": "{{count}} входное изображение",
+    "{{count}} input images": "{{count}} входных изображения",
+    "{{count}}+ input images": "{{count}}+ входных изображений",
+    "{{from}}-{{to}} input images": "{{from}}-{{to}} входных изображений",
     "Per request": "За запрос",
     "Per second": "За секунду",
     "Per Request": "За запрос",
@@ -5416,6 +5423,14 @@
     "Task / video variables (USD)": "Переменные задачи / видео (USD)",
     "Task estimator": "Оценка задачи",
     "This model does not support {{seconds}}s clips. Allowed: {{allowed}}s": "Эта модель не поддерживает клипы {{seconds}}с. Доступно: {{allowed}}с",
-    "This model requires a first-frame image. Switch to Image to video mode.": "Этой модели нужно изображение первого кадра. Переключитесь в режим Image to video."
+    "This model requires a first-frame image. Switch to Image to video mode.": "Этой модели нужно изображение первого кадра. Переключитесь в режим Image to video.",
+    "Dynamic range": "Dynamic range",
+    "HDR": "HDR",
+    "SDR": "SDR",
+    "Qoder": "Qoder",
+    "Qoder Service Account Key": "Qoder Service Account Key",
+    "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.": "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.",
+    "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)": "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)",
+    "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr.": "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr."
   }
 }

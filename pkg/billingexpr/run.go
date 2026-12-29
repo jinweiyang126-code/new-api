@@ -109,6 +109,7 @@ func runProgram(prog *vm.Program, params TokenParams, request RequestInput, usag
 		"image_count":       imageCount,
 		"input_image_count": inputImageCount,
 		"audio":             usage.Audio,
+		"hdr":               usage.HDR,
 		"tier": func(name string, value float64) float64 {
 			trace.MatchedTier = name
 			trace.Cost = value

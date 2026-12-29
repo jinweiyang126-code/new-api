@@ -318,6 +318,7 @@ export type TaskUsageValues = {
   imageCount?: number
   inputImageCount?: number
   audio?: number
+  hdr?: number
 }
 
 export function evalExprLocally(
@@ -360,6 +361,7 @@ export function evalExprLocally(
       image_count: imageCount,
       input_image_count: taskUsage.inputImageCount ?? 0,
       audio: taskUsage.audio ?? 0,
+      hdr: taskUsage.hdr ?? 0,
       tier: tierFn,
       max: Math.max,
       min: Math.min,
@@ -399,7 +401,7 @@ export function exprUsesExtraVars(exprStr: string): boolean {
 
 export function exprUsesTaskVars(exprStr: string): boolean {
   if (!exprStr) return false
-  return /\b(seconds|duration|input_seconds|output_seconds|resolution|image_count|input_image_count|audio)\b/.test(
+  return /\b(seconds|duration|input_seconds|output_seconds|resolution|image_count|input_image_count|audio|hdr)\b/.test(
     exprStr
   )
 }
