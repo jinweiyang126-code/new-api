@@ -91,6 +91,22 @@ func TestUsesTaskUsageVars(t *testing.T) {
 	if !billingexpr.UsesTaskUsageVars(`(input_seconds + output_seconds) * 0.075`) {
 		t.Fatal("expected input/output seconds expr to use task vars")
 	}
+	hdrExpr := `seconds * (hdr == 1 ? 0.2 : 0.1)`
+	if !billingexpr.UsesTaskUsageVars(hdrExpr) {
+		t.Fatal("expected hdr expr to use task vars")
+	}
+	cost, _, err := billingexpr.RunExprWithUsage(
+		hdrExpr,
+		billingexpr.TokenParams{},
+		billingexpr.RequestInput{},
+		billingexpr.TaskUsage{Seconds: 5, HDR: 1},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(cost-1.0) > 1e-9 {
+		t.Fatalf("cost=%v want=1", cost)
+	}
 }
 
 func TestTaskExpr_InputOutputSeconds(t *testing.T) {

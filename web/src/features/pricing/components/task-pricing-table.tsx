@@ -39,6 +39,32 @@ function resolutionLabel(
   return row.resolution
 }
 
+function inputImagesLabel(
+  label: string | null,
+  t: (key: string, options?: Record<string, unknown>) => string
+): string | null {
+  if (!label) return null
+  if (label.endsWith('+')) {
+    return t('{{count}}+ input images', { count: Number(label.slice(0, -1)) })
+  }
+  if (label.includes('-')) {
+    const [from, to] = label.split('-')
+    return t('{{from}}-{{to}} input images', { from, to })
+  }
+  const count = Number(label)
+  if (count === 1) return t('{{count}} input image', { count })
+  return t('{{count}} input images', { count })
+}
+
+function sharedInputImageSurcharge(summary: TaskPricingSummary): number | null {
+  const values = summary.rows
+    .map((row) => row.perInputImage)
+    .filter((value): value is number => value != null)
+  if (values.length === 0) return null
+  const first = values[0]
+  return values.every((value) => Math.abs(value - first) <= 1e-9) ? first : null
+}
+
 export function TaskPricingTable(props: TaskPricingTableProps) {
   const { t } = useTranslation()
   const thClass =
@@ -47,6 +73,9 @@ export function TaskPricingTable(props: TaskPricingTableProps) {
   const showSeconds = props.summary.usesSeconds
   const showImages = props.summary.usesImages
   const showResolution = props.summary.usesResolution
+  const showInputImageTiers = props.summary.usesInputImageTiers
+  const showInputImageSurcharge = props.summary.usesInputImageSurcharge
+  const sharedSurcharge = sharedInputImageSurcharge(props.summary)
 
   return (
     <div className={cn('min-w-0', props.className)}>
@@ -56,7 +85,7 @@ export function TaskPricingTable(props: TaskPricingTableProps) {
         headerRowClassName='hover:bg-transparent'
         data={props.summary.rows}
         getRowKey={(row, index) =>
-          `${row.resolution || 'default'}-${index}`
+          `${row.resolution || 'default'}-${row.inputImages || 'image'}-${index}`
         }
         columns={[
           ...(showResolution
@@ -67,6 +96,18 @@ export function TaskPricingTable(props: TaskPricingTableProps) {
                   className: thClass,
                   cellClassName: 'py-2.5',
                   cell: (row: TaskPriceRow) => resolutionLabel(row, t),
+                },
+              ]
+            : []),
+          ...(showInputImageTiers
+            ? [
+                {
+                  id: 'input-images',
+                  header: t('Input images'),
+                  className: thClass,
+                  cellClassName: 'py-2.5',
+                  cell: (row: TaskPriceRow) =>
+                    inputImagesLabel(row.inputImages, t) || '-',
                 },
               ]
             : []),
@@ -116,11 +157,31 @@ export function TaskPricingTable(props: TaskPricingTableProps) {
                 },
               ]
             : []),
+          ...(showInputImageSurcharge && sharedSurcharge == null
+            ? [
+                {
+                  id: 'per-input-image',
+                  header: t('Per input image'),
+                  className: `${thClass} text-right`,
+                  cellClassName: 'py-2.5 text-right font-mono',
+                  cell: (row: TaskPriceRow) =>
+                    formatTaskUnitPrice(row.perInputImage),
+                },
+              ]
+            : []),
         ]}
       />
       {showSeconds && (
         <p className='text-muted-foreground/40 mt-1.5 text-[10px]'>
           {t('Prices shown per second')}
+        </p>
+      )}
+      {showInputImageSurcharge && sharedSurcharge != null && (
+        <p className='text-muted-foreground/70 mt-1.5 text-xs'>
+          {t('Per input image')}:{' '}
+          <span className='text-foreground font-mono font-semibold'>
+            {formatTaskUnitPrice(sharedSurcharge)}
+          </span>
         </p>
       )}
     </div>
@@ -133,6 +194,7 @@ export function TaskPriceInline(props: {
 }) {
   const { t } = useTranslation()
   const showSplit = props.summary.splitInputOutput
+  const sharedSurcharge = sharedInputImageSurcharge(props.summary)
 
   return (
     <span
@@ -147,6 +209,7 @@ export function TaskPriceInline(props: {
             ? t('Default')
             : row.resolution
           : null
+        const inputLabel = inputImagesLabel(row.inputImages, t)
         const perSecondValue =
           row.perSecond ?? row.outputPerSecond ?? row.inputPerSecond
         const price = showSplit
@@ -158,18 +221,42 @@ export function TaskPriceInline(props: {
           perSecondValue != null || showSplit
             ? t('Per second')
             : t('Per image')
+        const rowSurcharge =
+          sharedSurcharge == null ? row.perInputImage : null
 
         return (
           <span
-            key={row.resolution || 'default'}
+            key={`${row.resolution || 'default'}-${row.inputImages || 'image'}`}
             className='text-muted-foreground whitespace-nowrap'
           >
             {label ? `${label} ` : null}
+            {inputLabel ? `${inputLabel} ` : null}
             <span className='text-foreground font-semibold'>{price}</span>
             <span className='text-muted-foreground/70'>/{unit}</span>
+            {rowSurcharge != null ? (
+              <>
+                {' '}
+                <span className='text-foreground font-semibold'>
+                  {formatTaskUnitPrice(rowSurcharge)}
+                </span>
+                <span className='text-muted-foreground/70'>
+                  /{t('Per input image')}
+                </span>
+              </>
+            ) : null}
           </span>
         )
       })}
+      {sharedSurcharge != null ? (
+        <span className='text-muted-foreground whitespace-nowrap'>
+          <span className='text-foreground font-semibold'>
+            {formatTaskUnitPrice(sharedSurcharge)}
+          </span>
+          <span className='text-muted-foreground/70'>
+            /{t('Per input image')}
+          </span>
+        </span>
+      ) : null}
     </span>
   )
 }

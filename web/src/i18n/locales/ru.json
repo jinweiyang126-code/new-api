@@ -1488,6 +1488,7 @@
     "Duration Value": "Значение срока",
     "Dynamic Pricing": "Динамическое ценообразование",
     "Prices vary by resolution and duration": "Цена зависит от разрешения и длительности",
+    "Prices vary by image count and resolution": "Цена зависит от числа изображений и разрешения",
     "Prices shown per second": "Цены указаны за секунду",
     "e.g. ¥ or HK$": "напр. ¥ или HK$",
     "e.g. 401, 403, 429, 500-599": "напр. 401, 403, 429, 500-599",
@@ -3363,6 +3364,12 @@
     "Per 1M tokens": "За 1M токенов",
     "per request": "за запрос",
     "Per image": "За изображение",
+    "Per input image": "За входное изображение",
+    "Input images": "Входные изображения",
+    "{{count}} input image": "{{count}} входное изображение",
+    "{{count}} input images": "{{count}} входных изображения",
+    "{{count}}+ input images": "{{count}}+ входных изображений",
+    "{{from}}-{{to}} input images": "{{from}}-{{to}} входных изображений",
     "Per request": "За запрос",
     "Per second": "За секунду",
     "Per Request": "За запрос",
@@ -5404,6 +5411,14 @@
     "Paste CSV or choose a .csv file. Columns: model, model_price, model_ratio, completion_ratio, cache_ratio, create_cache_ratio, image_ratio, audio_ratio, audio_completion_ratio, billing_mode, billing_expr, notes. Empty cells leave existing values. Click Save afterward.": "Вставьте CSV или выберите файл .csv. Столбцы: model, model_price, model_ratio, completion_ratio, cache_ratio, create_cache_ratio, image_ratio, audio_ratio, audio_completion_ratio, billing_mode, billing_expr, notes. Пустые ячейки сохраняют текущие значения. Затем нажмите «Сохранить».",
     "Merge into editor": "Объединить в редакторе",
     "Overwrite existing keys": "Перезаписать существующие ключи",
-    "Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.": "Вставьте JSON импорта тарифов (например docs/testing/miorouter-mtree-pricing-import.json или happywan-official-pricing-import.json). Объединяет ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; видеомодели обычно используют tiered_expr. Затем нажмите «Сохранить»."
+    "Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.": "Вставьте JSON импорта тарифов (например docs/testing/miorouter-mtree-pricing-import.json или happywan-official-pricing-import.json). Объединяет ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; видеомодели обычно используют tiered_expr. Затем нажмите «Сохранить».",
+    "Dynamic range": "Dynamic range",
+    "HDR": "HDR",
+    "SDR": "SDR",
+    "Qoder": "Qoder",
+    "Qoder Service Account Key": "Qoder Service Account Key",
+    "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.": "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.",
+    "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)": "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)",
+    "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr.": "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr."
   }
 }

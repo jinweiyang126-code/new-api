@@ -18,74 +18,176 @@ For commercial licensing, please contact support@quantumnous.com
 */
 
 /** Fallback durations when the model family is unknown. Avoids 4s (invalid for Kling). */
-export const DEFAULT_VIDEO_DURATIONS = ['5', '6', '8', '10', '12', '15'] as const
+export const DEFAULT_VIDEO_DURATIONS = [
+  '5',
+  '6',
+  '8',
+  '10',
+  '12',
+  '15',
+] as const
 
 export const DEFAULT_VIDEO_DURATION = '5'
 
-type DurationRule = {
+type RangeDurationRule = {
+  kind: 'range'
   /** Case-insensitive substring match against the model id. */
   match: string
-  durations: readonly string[]
-  defaultDuration: string
+  min: number
+  max: number
+  defaultDuration: number
+}
+
+type EnumDurationRule = {
+  kind: 'enum'
+  /** Case-insensitive substring match against the model id. */
+  match: string
+  durations: readonly number[]
+  defaultDuration: number
+}
+
+type DurationRule = RangeDurationRule | EnumDurationRule
+
+export type VideoDurationSliderSpec = {
+  min: number
+  max: number
+  defaultSeconds: number
+  /** When set, the slider snaps to these discrete seconds. */
+  allowedSeconds: number[] | null
 }
 
 /**
  * First matching rule wins. Keep more specific prefixes before generic ones.
- * Values mirror common BasicRouter / vendor limits; extend as upstream docs change.
+ * Range models accept every integer second in [min, max]; enum models only
+ * accept the listed values.
  */
 const DURATION_RULES: readonly DurationRule[] = [
   {
+    kind: 'enum',
     match: 'berry0.2',
-    durations: ['1', '5', '8'],
-    defaultDuration: '5',
+    durations: [1, 5, 8],
+    defaultDuration: 5,
   },
   // Before generic "berry" — "blueberry" contains "berry" as a substring.
   {
+    kind: 'range',
     match: 'blueberry',
-    durations: ['3', '5', '8', '10', '12', '15'],
-    defaultDuration: '5',
+    min: 3,
+    max: 15,
+    defaultDuration: 5,
+  },
+  // Before generic "berry" — "redberry" contains "berry" as a substring.
+  {
+    kind: 'range',
+    match: 'redberry',
+    min: 2,
+    max: 15,
+    defaultDuration: 5,
   },
   {
+    kind: 'range',
+    match: 'strawberry',
+    min: 2,
+    max: 45,
+    defaultDuration: 5,
+  },
+  {
+    kind: 'range',
+    match: 'berry1.0',
+    min: 2,
+    max: 30,
+    defaultDuration: 5,
+  },
+  {
+    kind: 'range',
+    match: 'berry0.7',
+    min: 2,
+    max: 15,
+    defaultDuration: 5,
+  },
+  {
+    kind: 'range',
+    match: 'berry0.6',
+    min: 2,
+    max: 15,
+    defaultDuration: 5,
+  },
+  {
+    kind: 'enum',
+    match: 'berry0.5',
+    durations: [5, 10],
+    defaultDuration: 5,
+  },
+  {
+    kind: 'enum',
     match: 'berry',
-    durations: ['5', '8'],
-    defaultDuration: '5',
+    durations: [5, 8],
+    defaultDuration: 5,
   },
   {
+    kind: 'range',
+    match: 'wan3.0-video',
+    min: 2,
+    max: 30,
+    defaultDuration: 5,
+  },
+  {
+    kind: 'range',
+    match: 'video_happywan',
+    min: 2,
+    max: 45,
+    defaultDuration: 5,
+  },
+  {
+    kind: 'enum',
     match: 'kling',
-    durations: ['5', '10'],
-    defaultDuration: '5',
+    durations: [5, 10],
+    defaultDuration: 5,
   },
   {
+    kind: 'enum',
     match: 'seedance',
-    durations: ['4', '5', '8', '12'],
-    defaultDuration: '5',
+    durations: [4, 5, 8, 12],
+    defaultDuration: 5,
   },
   {
+    kind: 'enum',
     match: 'hailuo',
-    durations: ['6', '10'],
-    defaultDuration: '6',
+    durations: [6, 10],
+    defaultDuration: 6,
   },
   {
+    kind: 'enum',
     match: 'minimax',
-    durations: ['6', '10'],
-    defaultDuration: '6',
+    durations: [6, 10],
+    defaultDuration: 6,
   },
   {
+    kind: 'enum',
     match: 'runway',
-    durations: ['5', '10'],
-    defaultDuration: '5',
+    durations: [5, 10],
+    defaultDuration: 5,
   },
   {
+    kind: 'enum',
     match: 'luma',
-    durations: ['5', '9'],
-    defaultDuration: '5',
+    durations: [5, 9],
+    defaultDuration: 5,
   },
   {
+    kind: 'enum',
     match: 'sora',
-    durations: ['4', '8', '12'],
-    defaultDuration: '4',
+    durations: [4, 8, 12],
+    defaultDuration: 4,
   },
 ]
+
+const DEFAULT_DURATION_RULE: EnumDurationRule = {
+  kind: 'enum',
+  match: '',
+  durations: DEFAULT_VIDEO_DURATIONS.map((value) => Number(value)),
+  defaultDuration: Number(DEFAULT_VIDEO_DURATION),
+}
 
 export type ExperienceVideoMode = 't2v' | 'i2v-first-frame'
 
@@ -179,44 +281,115 @@ export function filterVideoModelsForMode<T extends { model_name: string }>(
   return models.filter((m) => isVideoModelAllowedForMode(m.model_name, mode))
 }
 
-export function getVideoDurationsForModel(modelName: string): string[] {
+function findDurationRule(modelName: string): DurationRule {
   const lower = modelName.trim().toLowerCase()
-  if (!lower) return [...DEFAULT_VIDEO_DURATIONS]
+  if (!lower) return DEFAULT_DURATION_RULE
   for (const rule of DURATION_RULES) {
-    if (lower.includes(rule.match)) {
-      return [...rule.durations]
+    if (lower.includes(rule.match)) return rule
+  }
+  return DEFAULT_DURATION_RULE
+}
+
+function listSecondsForRule(rule: DurationRule): number[] {
+  if (rule.kind === 'enum') return [...rule.durations]
+  const seconds: number[] = []
+  for (let value = rule.min; value <= rule.max; value += 1) {
+    seconds.push(value)
+  }
+  return seconds
+}
+
+function nearestAllowedSeconds(
+  allowed: readonly number[],
+  seconds: number
+): number {
+  let best = allowed[0] ?? Number(DEFAULT_VIDEO_DURATION)
+  let bestDistance = Math.abs(seconds - best)
+  for (const value of allowed) {
+    const distance = Math.abs(seconds - value)
+    if (distance < bestDistance) {
+      best = value
+      bestDistance = distance
     }
   }
-  return [...DEFAULT_VIDEO_DURATIONS]
+  return best
+}
+
+function parseDurationSeconds(duration: string): number | null {
+  const parsed = Number.parseInt(duration, 10)
+  if (!Number.isFinite(parsed)) return null
+  return parsed
+}
+
+export function getVideoDurationSliderSpec(
+  modelName: string
+): VideoDurationSliderSpec {
+  const rule = findDurationRule(modelName)
+  if (rule.kind === 'range') {
+    return {
+      min: rule.min,
+      max: rule.max,
+      defaultSeconds: rule.defaultDuration,
+      allowedSeconds: null,
+    }
+  }
+  const allowedSeconds = [...rule.durations]
+  return {
+    min: allowedSeconds[0] ?? Number(DEFAULT_VIDEO_DURATION),
+    max: allowedSeconds.at(-1) ?? Number(DEFAULT_VIDEO_DURATION),
+    defaultSeconds: rule.defaultDuration,
+    allowedSeconds,
+  }
+}
+
+export function getVideoDurationsForModel(modelName: string): string[] {
+  return listSecondsForRule(findDurationRule(modelName)).map(String)
 }
 
 export function getDefaultVideoDuration(modelName: string): string {
-  const lower = modelName.trim().toLowerCase()
-  if (!lower) return DEFAULT_VIDEO_DURATION
-  for (const rule of DURATION_RULES) {
-    if (lower.includes(rule.match)) {
-      return rule.defaultDuration
-    }
-  }
-  return DEFAULT_VIDEO_DURATION
+  return String(findDurationRule(modelName).defaultDuration)
 }
 
-/** Keep current duration when still allowed; otherwise snap to the model default. */
+/** Snap seconds onto the model's legal range or nearest allowed enum value. */
+export function snapVideoDurationSeconds(
+  modelName: string,
+  seconds: number
+): number {
+  const rule = findDurationRule(modelName)
+  if (!Number.isFinite(seconds)) return rule.defaultDuration
+  if (rule.kind === 'range') {
+    if (seconds < rule.min) return rule.min
+    if (seconds > rule.max) return rule.max
+    return Math.round(seconds)
+  }
+  if (rule.durations.includes(seconds)) return seconds
+  return nearestAllowedSeconds(rule.durations, seconds)
+}
+
+/** Keep current duration when still allowed; otherwise snap to a legal value. */
 export function coerceVideoDuration(
   modelName: string,
   currentDuration: string
 ): string {
-  const allowed = getVideoDurationsForModel(modelName)
-  if (allowed.includes(currentDuration)) return currentDuration
-  const preferred = getDefaultVideoDuration(modelName)
-  return allowed.includes(preferred) ? preferred : (allowed[0] ?? DEFAULT_VIDEO_DURATION)
+  const parsed = parseDurationSeconds(currentDuration)
+  if (parsed == null) return getDefaultVideoDuration(modelName)
+  return String(snapVideoDurationSeconds(modelName, parsed))
 }
 
 export function isVideoDurationAllowed(
   modelName: string,
   duration: string
 ): boolean {
-  return getVideoDurationsForModel(modelName).includes(duration)
+  const parsed = parseDurationSeconds(duration)
+  if (parsed == null) return false
+  return snapVideoDurationSeconds(modelName, parsed) === parsed
+}
+
+/** Short label for the legal duration window, e.g. `2-30s` or `5s, 10s`. */
+export function getVideoDurationSupportLabel(modelName: string): string {
+  const spec = getVideoDurationSliderSpec(modelName)
+  if (!spec.allowedSeconds) return `${spec.min}-${spec.max}s`
+  return spec.allowedSeconds.map((value) => `${value}s`).join(', ')
 }
 
 /**
@@ -270,7 +443,22 @@ const RESOLUTION_RULES: readonly ResolutionRule[] = [
     resolutions: ['480p', '720p', '1080p'],
     defaultResolution: '720p',
   },
+  {
+    match: 'video_happywan_prime',
+    resolutions: ['480p', '720p', '1080p', '4k'],
+    defaultResolution: '720p',
+  },
+  {
+    match: 'video_happywan',
+    resolutions: ['480p', '720p', '1080p'],
+    defaultResolution: '720p',
+  },
 ]
+
+/** Prime Qoder models can request HDR; the base video_happywan model cannot. */
+export function isVideoModelHDRSupported(modelName: string): boolean {
+  return (modelName ?? '').trim().toLowerCase().includes('video_happywan_prime')
+}
 
 export function getVideoResolutionsForModel(modelName: string): string[] {
   const lower = modelName.trim().toLowerCase()
@@ -316,7 +504,9 @@ const NOISE_MESSAGES = new Set([
   'succeeded',
 ])
 
-export function isNoiseUpstreamMessage(message: string | undefined | null): boolean {
+export function isNoiseUpstreamMessage(
+  message: string | undefined | null
+): boolean {
   if (!message) return true
   return NOISE_MESSAGES.has(message.trim().toLowerCase())
 }

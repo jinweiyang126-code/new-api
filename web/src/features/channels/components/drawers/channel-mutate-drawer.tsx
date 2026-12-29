@@ -144,7 +144,9 @@ import {
   ERROR_MESSAGES,
   FIELD_DESCRIPTIONS,
   FIELD_PLACEHOLDERS,
+  CHANNEL_TYPE_QODER,
   MODEL_FETCHABLE_TYPES,
+  QODER_VIDEO_MODELS,
 } from '../../constants'
 import { useChannelMutateForm } from '../../hooks/use-channel-mutate-form'
 import {
@@ -301,6 +303,25 @@ const SENSITIVE_FORM_FIELDS = [
   'upstream_model_update_auto_sync_enabled',
   'upstream_model_update_ignored_models',
 ] satisfies (keyof ChannelFormValues)[]
+
+function channelBaseUrlHint(
+  currentType: number,
+  t: (key: string) => string
+): string {
+  if (currentType === 63) {
+    return t(
+      'Required workspace host, e.g. https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com (do not use dashscope-intl)'
+    )
+  }
+  if (currentType === 64) {
+    return t(
+      'Default: https://api.qoder.com/api/v1/torch (do not append /tasks)'
+    )
+  }
+  return t(
+    'Custom API base URL. For official channels, New API has built-in addresses. Only fill this for third-party proxy sites or special endpoints. Do not add /v1 or trailing slash.'
+  )
+}
 
 function readAdvancedSettingsPreference(): boolean {
   if (typeof window === 'undefined') return false
@@ -888,6 +909,9 @@ export function ChannelMutateDrawer({
 
   // Get basic models for the current channel type
   const basicModels = useMemo(() => {
+    if (currentType === CHANNEL_TYPE_QODER) {
+      return [...QODER_VIDEO_MODELS]
+    }
     if (!allModelsList.length) return []
     // Filter models based on common patterns for specific types
     if (currentType === 1) {
@@ -2788,13 +2812,7 @@ export function ChannelMutateDrawer({
                                       />
                                     </FormControl>
                                     <FormDescription>
-                                      {currentType === 63
-                                        ? t(
-                                            'Required workspace host, e.g. https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com (do not use dashscope-intl)'
-                                          )
-                                        : t(
-                                            'Custom API base URL. For official channels, New API has built-in addresses. Only fill this for third-party proxy sites or special endpoints. Do not add /v1 or trailing slash.'
-                                          )}
+                                      {channelBaseUrlHint(currentType, t)}
                                     </FormDescription>
                                     <FormMessage />
                                   </FormItem>
@@ -4242,9 +4260,7 @@ export function ChannelMutateDrawer({
                                         <SelectValue />
                                       </SelectTrigger>
                                     </FormControl>
-                                    <SelectContent
-                                      alignItemWithTrigger={false}
-                                    >
+                                    <SelectContent alignItemWithTrigger={false}>
                                       <SelectGroup>
                                         <SelectItem value='auto'>
                                           {t('Auto')}

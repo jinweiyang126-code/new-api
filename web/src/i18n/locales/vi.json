@@ -1488,6 +1488,7 @@
     "Duration Value": "Giá trị thời lượng",
     "Dynamic Pricing": "Giá linh hoạt",
     "Prices vary by resolution and duration": "Giá thay đổi theo độ phân giải và thời lượng",
+    "Prices vary by image count and resolution": "Giá thay đổi theo số ảnh đầu vào và độ phân giải",
     "Prices shown per second": "Giá hiển thị theo giây",
     "e.g. ¥ or HK$": "ví dụ ¥ hoặc HK$",
     "e.g. 401, 403, 429, 500-599": "vd. 401, 403, 429, 500-599",
@@ -3363,6 +3364,12 @@
     "Per 1M tokens": "Mỗi 1M tokens",
     "per request": "theo yêu cầu",
     "Per image": "Mỗi ảnh",
+    "Per input image": "Mỗi ảnh đầu vào",
+    "Input images": "Ảnh đầu vào",
+    "{{count}} input image": "{{count}} ảnh đầu vào",
+    "{{count}} input images": "{{count}} ảnh đầu vào",
+    "{{count}}+ input images": "{{count}}+ ảnh đầu vào",
+    "{{from}}-{{to}} input images": "{{from}}-{{to}} ảnh đầu vào",
     "Per request": "Mỗi yêu cầu",
     "Per second": "Mỗi giây",
     "Per Request": "Theo yêu cầu",
@@ -5404,6 +5411,14 @@
     "Paste CSV or choose a .csv file. Columns: model, model_price, model_ratio, completion_ratio, cache_ratio, create_cache_ratio, image_ratio, audio_ratio, audio_completion_ratio, billing_mode, billing_expr, notes. Empty cells leave existing values. Click Save afterward.": "Dán CSV hoặc chọn tệp .csv. Cột: model, model_price, model_ratio, completion_ratio, cache_ratio, create_cache_ratio, image_ratio, audio_ratio, audio_completion_ratio, billing_mode, billing_expr, notes. Ô trống giữ giá trị hiện có. Sau đó hãy Lưu.",
     "Merge into editor": "Gộp vào trình chỉnh sửa",
     "Overwrite existing keys": "Ghi đè khóa hiện có",
-    "Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.": "Dán JSON nhập giá (ví dụ docs/testing/miorouter-mtree-pricing-import.json hoặc happywan-official-pricing-import.json). Gộp ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; mô hình video thường dùng tiered_expr. Sau đó hãy Lưu."
+    "Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.": "Dán JSON nhập giá (ví dụ docs/testing/miorouter-mtree-pricing-import.json hoặc happywan-official-pricing-import.json). Gộp ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; mô hình video thường dùng tiered_expr. Sau đó hãy Lưu.",
+    "Dynamic range": "Dynamic range",
+    "HDR": "HDR",
+    "SDR": "SDR",
+    "Qoder": "Qoder",
+    "Qoder Service Account Key": "Qoder Service Account Key",
+    "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.": "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.",
+    "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)": "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)",
+    "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr.": "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr."
   }
 }

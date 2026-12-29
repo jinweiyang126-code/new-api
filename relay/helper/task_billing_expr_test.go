@@ -33,6 +33,17 @@ func TestResolveTaskUsageFromRequest(t *testing.T) {
 	})
 	require.Equal(t, 5.0, usage.Seconds)
 	require.Equal(t, "1080p", usage.Resolution)
+
+	usage = ResolveTaskUsageFromRequest(relaycommon.TaskSubmitReq{
+		Seconds: "5",
+		Size:    "3840x2160",
+		Metadata: map[string]interface{}{
+			"dynamic_range": "hdr",
+		},
+	}, nil)
+	require.Equal(t, 5.0, usage.Seconds)
+	require.Equal(t, "4k", usage.Resolution)
+	require.Equal(t, 1.0, usage.HDR)
 }
 
 func TestNormalizeResolutionLabel(t *testing.T) {

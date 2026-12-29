@@ -201,6 +201,19 @@ export const CHANNEL_TYPE_CONFIGS: Record<number, ChannelTypeConfig> = {
         'happywan, happywan-prime. Prefer task billing expr with input_seconds/output_seconds for prime split pricing.',
     },
   },
+  64: {
+    id: 64,
+    name: CHANNEL_TYPES[64],
+    icon: 'qoder',
+    defaultBaseUrl: 'https://api.qoder.com/api/v1/torch',
+    hints: {
+      baseUrl:
+        'Default: https://api.qoder.com/api/v1/torch (do not append /tasks)',
+      key: 'Qoder Service Account Key',
+      models:
+        'video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr.',
+    },
+  },
 }
 
 /**

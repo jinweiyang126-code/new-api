@@ -1488,6 +1488,7 @@
     "Duration Value": "期間値",
     "Dynamic Pricing": "ダイナミック価格設定",
     "Prices vary by resolution and duration": "価格は解像度と長さで変動します",
+    "Prices vary by image count and resolution": "価格は入力画像数と解像度で変動します",
     "Prices shown per second": "価格は秒単位で表示",
     "e.g. ¥ or HK$": "例: ¥ または HK$",
     "e.g. 401, 403, 429, 500-599": "例：401, 403, 429, 500-599",
@@ -3363,6 +3364,12 @@
     "Per 1M tokens": "1Mトークンあたり",
     "per request": "リクエストごと",
     "Per image": "画像ごと",
+    "Per input image": "入力画像ごと",
+    "Input images": "入力画像",
+    "{{count}} input image": "入力画像 {{count}} 枚",
+    "{{count}} input images": "入力画像 {{count}} 枚",
+    "{{count}}+ input images": "入力画像 {{count}} 枚以上",
+    "{{from}}-{{to}} input images": "入力画像 {{from}}-{{to}} 枚",
     "Per request": "リクエストごと",
     "Per second": "秒ごと",
     "Per Request": "リクエストごと",
@@ -5404,6 +5411,14 @@
     "Paste CSV or choose a .csv file. Columns: model, model_price, model_ratio, completion_ratio, cache_ratio, create_cache_ratio, image_ratio, audio_ratio, audio_completion_ratio, billing_mode, billing_expr, notes. Empty cells leave existing values. Click Save afterward.": "CSV を貼り付けるか .csv ファイルを選択してください。列: model, model_price, model_ratio, completion_ratio, cache_ratio, create_cache_ratio, image_ratio, audio_ratio, audio_completion_ratio, billing_mode, billing_expr, notes。空セルは既存値を維持します。マージ後に保存してください。",
     "Merge into editor": "エディタにマージ",
     "Overwrite existing keys": "既存キーを上書き",
-    "Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.": "料金インポート JSON を貼り付けてください（例: docs/testing/miorouter-mtree-pricing-import.json または happywan-official-pricing-import.json）。ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr をマージします。動画モデルは通常 tiered_expr を使います。マージ後に保存してください。"
+    "Paste a pricing import JSON (e.g. docs/testing/miorouter-mtree-pricing-import.json or happywan-official-pricing-import.json). Merges ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr; video models typically use tiered_expr. Click Save afterward.": "料金インポート JSON を貼り付けてください（例: docs/testing/miorouter-mtree-pricing-import.json または happywan-official-pricing-import.json）。ModelPrice / ModelRatio / CompletionRatio / CacheRatio / CreateCacheRatio / ImageRatio / AudioRatio / AudioCompletionRatio / BillingMode / BillingExpr をマージします。動画モデルは通常 tiered_expr を使います。マージ後に保存してください。",
+    "Dynamic range": "Dynamic range",
+    "HDR": "HDR",
+    "SDR": "SDR",
+    "Qoder": "Qoder",
+    "Qoder Service Account Key": "Qoder Service Account Key",
+    "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.": "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.",
+    "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)": "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)",
+    "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr.": "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr."
   }
 }

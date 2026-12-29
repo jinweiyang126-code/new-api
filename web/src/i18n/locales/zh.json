@@ -1497,6 +1497,7 @@
     "Duration Value": "有效期数值",
     "Dynamic Pricing": "动态计费",
     "Prices vary by resolution and duration": "价格随分辨率和时长变化",
+    "Prices vary by image count and resolution": "价格随输入图数量和分辨率变化",
     "Prices shown per second": "价格按秒显示",
     "e.g. ¥ or HK$": "例如，¥ 或 HK$",
     "e.g. 401, 403, 429, 500-599": "例如 401、403、429、500-599",
@@ -3407,6 +3408,12 @@
     "Per 1M tokens": "每 1M tokens",
     "per request": "每次请求",
     "Per image": "每张",
+    "Per input image": "每张输入图",
+    "Input images": "输入图",
+    "{{count}} input image": "{{count}} 张输入图",
+    "{{count}} input images": "{{count}} 张输入图",
+    "{{count}}+ input images": "{{count}} 张及以上输入图",
+    "{{from}}-{{to}} input images": "{{from}}-{{to}} 张输入图",
     "Per request": "每次请求",
     "Per second": "每秒",
     "Per Request": "按次计费",
@@ -5841,6 +5848,14 @@
     "Optional JSON array shown on the model square API tab. Overrides endpoint protocol baselines when set. Leave empty to use the protocol baseline.": "可选 JSON 数组，展示在模型广场 API 选项卡。填写后覆盖端点协议基线；留空则使用协议基线。",
     "DashScope / Model Studio API Key": "DashScope / 百炼 API Key",
     "Required workspace host, e.g. https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com (do not use dashscope-intl)": "必填业务空间专属域名，例如 https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com（不要用 dashscope-intl）",
-    "happywan, happywan-prime. Prefer task billing expr with input_seconds/output_seconds for prime split pricing.": "模型：happywan、happywan-prime。优速版建议用任务计费表达式（input_seconds/output_seconds）做输入输出分价。"
+    "happywan, happywan-prime. Prefer task billing expr with input_seconds/output_seconds for prime split pricing.": "模型：happywan、happywan-prime。优速版建议用任务计费表达式（input_seconds/output_seconds）做输入输出分价。",
+    "Dynamic range": "动态范围",
+    "HDR": "HDR",
+    "SDR": "SDR",
+    "Qoder": "Qoder",
+    "Qoder Service Account Key": "Qoder Service Account Key",
+    "Qoder uses the VideoGen torch API. Default Base URL is https://api.qoder.com/api/v1/torch. Authenticate with the Service Account Key.": "Qoder 使用 VideoGen torch API。默认 Base URL 为 https://api.qoder.com/api/v1/torch，请使用 Service Account Key 鉴权。",
+    "Default: https://api.qoder.com/api/v1/torch (do not append /tasks)": "默认：https://api.qoder.com/api/v1/torch（不要追加 /tasks）",
+    "video_happywan, video_happywan_prime. Prime supports 4K and HDR. Prefer task billing expr with seconds, resolution, and hdr.": "模型：video_happywan、video_happywan_prime。Prime 支持 4K 和 HDR。建议使用任务计费表达式（seconds、resolution、hdr）。"
   }
 }

@@ -225,7 +225,11 @@ export function DynamicPricingBreakdown({
                 {t(getTaskPricingModeLabelKey(taskSummary) || 'Dynamic Pricing')}
               </div>
               <div className='text-muted-foreground text-xs'>
-                {t('Prices vary by resolution and duration')}
+                {t(
+                  taskSummary.usesImages
+                    ? 'Prices vary by image count and resolution'
+                    : 'Prices vary by resolution and duration'
+                )}
               </div>
             </div>
           </div>

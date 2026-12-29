@@ -37,6 +37,7 @@ func ComputeTieredQuotaWithUsage(snap *BillingSnapshot, params TokenParams, requ
 			ImageCount:      snap.TaskImageCount,
 			InputImageCount: snap.TaskInputImageCount,
 			Audio:           snap.TaskAudio,
+			HDR:             snap.TaskHDR,
 		}
 	}
 	cost, trace, err := RunExprByHashWithUsage(snap.ExprString, snap.ExprHash, params, request, usage)

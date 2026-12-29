@@ -192,6 +192,9 @@ func taskBillingOther(task *model.Task) map[string]interface{} {
 			other["task_seconds"] = bc.TaskSeconds
 			other["task_resolution"] = bc.TaskResolution
 			other["task_image_count"] = bc.TaskImageCount
+			if bc.TaskHDR > 0 {
+				other["task_hdr"] = bc.TaskHDR
+			}
 		}
 	}
 	props := task.Properties

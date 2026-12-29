@@ -14,7 +14,7 @@ type RequestInput struct {
 
 // TaskUsage holds async-task dimensions for simple-env expressions
 // (seconds / input_seconds / output_seconds / resolution / image_count /
-// input_image_count / audio). Chat expressions ignore these.
+// input_image_count / audio / hdr). Chat expressions ignore these.
 type TaskUsage struct {
 	Seconds         float64
 	Duration        float64 // alias of Seconds when Duration is 0
@@ -24,6 +24,7 @@ type TaskUsage struct {
 	ImageCount      float64 // output image count (n); default 1
 	InputImageCount float64 // reference / input image count; default 0
 	Audio           float64 // 1 when request enables audio; 0 otherwise
+	HDR             float64 // 1 when request enables HDR; 0 otherwise
 }
 
 // TokenParams holds all token dimensions passed into an Expr evaluation.
@@ -77,6 +78,7 @@ type BillingSnapshot struct {
 	TaskImageCount      float64 `json:"task_image_count,omitempty"`
 	TaskInputImageCount float64 `json:"task_input_image_count,omitempty"`
 	TaskAudio           float64 `json:"task_audio,omitempty"`
+	TaskHDR             float64 `json:"task_hdr,omitempty"`
 }
 
 // TieredResult holds everything needed after running tiered settlement.

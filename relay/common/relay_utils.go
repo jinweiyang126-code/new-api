@@ -219,6 +219,7 @@ func ValidateMultipartDirect(c *gin.Context, info *RelayInfo) *dto.TaskError {
 	if err := common.UnmarshalBodyReusable(c, &req); err != nil {
 		return createTaskError(err, "invalid_json", http.StatusBadRequest, true)
 	}
+	mergeMultipartTaskMetadata(c, &req)
 
 	prompt = req.Prompt
 	model = req.Model
@@ -291,9 +292,39 @@ func isKnownTaskField(field string) bool {
 		"images":          true,
 		"size":            true,
 		"duration":        true,
+		"seconds":         true,
+		"metadata":        true,
 		"input_reference": true, // Sora 特有字段
 	}
 	return knownFields[field]
+}
+
+// mergeMultipartTaskMetadata copies extra multipart form fields into Metadata.
+// JSON Unmarshal of a multipart body drops unknown keys such as dynamic_range,
+// which Qoder i2v uses for HDR.
+func mergeMultipartTaskMetadata(c *gin.Context, req *TaskSubmitReq) {
+	if c == nil || c.Request == nil || req == nil {
+		return
+	}
+	if !strings.HasPrefix(c.GetHeader("Content-Type"), "multipart/form-data") {
+		return
+	}
+	form, err := common.ParseMultipartFormReusable(c)
+	if err != nil || form == nil {
+		return
+	}
+	if req.Metadata == nil {
+		req.Metadata = make(map[string]interface{})
+	}
+	for key, values := range form.Value {
+		if len(values) == 0 || isKnownTaskField(key) {
+			continue
+		}
+		if _, exists := req.Metadata[key]; exists {
+			continue
+		}
+		req.Metadata[key] = values[0]
+	}
 }
 
 func ValidateBasicTaskRequest(c *gin.Context, info *RelayInfo, action string) *dto.TaskError {

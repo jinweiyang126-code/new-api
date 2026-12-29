@@ -37,6 +37,7 @@ func ResolveTaskUsageFromRequest(req relaycommon.TaskSubmitReq, estimatedRatios 
 		ImageCount:      1,
 		InputImageCount: resolveInputImageCount(req),
 		Audio:           resolveTaskAudio(req),
+		HDR:             resolveTaskHDR(req),
 	}
 
 	seconds, _ := strconv.Atoi(strings.TrimSpace(req.Seconds))
@@ -72,6 +73,9 @@ func ResolveTaskUsageFromRequest(req relaycommon.TaskSubmitReq, estimatedRatios 
 		}
 		if n, ok := estimatedRatios["input_image_count"]; ok && n >= 0 {
 			usage.InputImageCount = n
+		}
+		if h, ok := estimatedRatios["hdr"]; ok && h > 0 {
+			usage.HDR = 1
 		}
 		if p, ok := estimatedRatios["resolution_p"]; ok && p > 0 {
 			usage.Resolution = fmt.Sprintf("%dp", int(p))
@@ -179,6 +183,39 @@ func resolveTaskAudio(req relaycommon.TaskSubmitReq) float64 {
 			if s == "1" || s == "true" || s == "yes" || s == "on" {
 				return 1
 			}
+		}
+	}
+	return 0
+}
+
+func resolveTaskHDR(req relaycommon.TaskSubmitReq) float64 {
+	if req.Metadata == nil {
+		return 0
+	}
+	if v, ok := req.Metadata["hdr"]; ok {
+		switch typed := v.(type) {
+		case bool:
+			if typed {
+				return 1
+			}
+		case float64:
+			if typed != 0 {
+				return 1
+			}
+		case int:
+			if typed != 0 {
+				return 1
+			}
+		case string:
+			s := strings.ToLower(strings.TrimSpace(typed))
+			if s == "1" || s == "true" || s == "yes" || s == "on" || s == "hdr" {
+				return 1
+			}
+		}
+	}
+	for _, key := range []string{"dynamic_range", "dynamicRange"} {
+		if v, ok := req.Metadata[key].(string); ok && strings.EqualFold(strings.TrimSpace(v), "hdr") {
+			return 1
 		}
 	}
 	return 0
@@ -295,6 +332,7 @@ func ModelPriceHelperPerCallTiered(c *gin.Context, info *relaycommon.RelayInfo, 
 		TaskImageCount:            usage.ImageCount,
 		TaskInputImageCount:       usage.InputImageCount,
 		TaskAudio:                 usage.Audio,
+		TaskHDR:                   usage.HDR,
 	}
 	info.TieredBillingSnapshot = snapshot
 

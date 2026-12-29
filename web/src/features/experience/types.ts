@@ -60,6 +60,7 @@ export type VideoSubmitRequest = {
   prompt: string
   seconds?: string
   size?: string
+  metadata?: Record<string, unknown>
 }
 
 export type VideoStatus =

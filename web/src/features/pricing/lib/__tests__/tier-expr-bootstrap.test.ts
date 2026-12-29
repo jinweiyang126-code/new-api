@@ -72,6 +72,23 @@ describe('evalExprLocally task vars', () => {
     expect(result.cost).toBeCloseTo(0.25, 6)
   })
 
+  it('evaluates hdr as a task billing variable', () => {
+    const expr = 'tier("qoder-prime", seconds * (hdr == 1 ? 0.2 : 0.1))'
+    expect(exprUsesTaskVars(expr)).toBe(true)
+    const sdr = evalExprLocally(expr, 0, 0, EMPTY_EXTRAS, {
+      seconds: 5,
+      hdr: 0,
+    })
+    const hdr = evalExprLocally(expr, 0, 0, EMPTY_EXTRAS, {
+      seconds: 5,
+      hdr: 1,
+    })
+    expect(sdr.error).toBeNull()
+    expect(hdr.error).toBeNull()
+    expect(sdr.cost).toBeCloseTo(0.5, 6)
+    expect(hdr.cost).toBeCloseTo(1.0, 6)
+  })
+
   it('evaluates happywan-prime split input/output rates', () => {
     const expr =
       'tier("happywan-prime", input_seconds * (resolution == "1080p" ? 0.168 : (resolution == "720p" ? 0.084 : 0.0408)) + output_seconds * (resolution == "1080p" ? 0.28 : (resolution == "720p" ? 0.14 : 0.068)))'

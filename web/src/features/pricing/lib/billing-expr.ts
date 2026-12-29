@@ -788,6 +788,7 @@ export const TASK_USAGE_VAR_NAMES = [
   'image_count',
   'input_image_count',
   'audio',
+  'hdr',
 ] as const
 
 const CHAT_TOKEN_VAR_NAMES = ['p', 'c', 'cr', 'cc', 'it', 'ct'] as const
